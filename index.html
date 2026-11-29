@@ -146,6 +146,12 @@ figcaption b{display:block;color:var(--ink);font-family:"Instrument Serif",serif
 .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;background:transparent;color:#fff;border:1px solid #444;font-size:30px;cursor:pointer;border-radius:2px}
 .lb-nav.prev{left:8px}
 .lb-nav.next{right:8px}
+.online{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:20px 56px;align-items:end;margin-top:64px;padding-top:32px;border-top:1px solid var(--ink)}
+.online p{margin:10px 0 0}
+.online .btn{color:var(--ink);justify-self:start}
+.online .btn:hover{background:var(--ink);color:var(--bg)}
+.online .tags{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;color:var(--soft)}
+@media(max-width:900px){.online{grid-template-columns:minmax(0,1fr)}}
 .bio{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px 72px;align-items:start}
 .bio blockquote{margin:28px 0 0;padding-left:20px;border-left:1px solid var(--ink);font-family:"Instrument Serif",serif;font-style:italic;font-size:26px;line-height:1.25}
 .sign{display:flex;align-items:center;gap:12px;margin-top:24px;font-family:"Instrument Serif",serif;font-size:22px}
@@ -313,6 +319,14 @@ footer .ico{font-size:30px;stroke-width:3;color:#cfcfcb;vertical-align:-4px;marg
       <figure><button class="shot" data-i="2"><img src="img/livret-01.jpg" alt="Couverture du livret de cours de 4ème" loading="lazy" width="900" height="1273"></button><figcaption><b>Livret de cours</b>Cours, exemples, exercices, défis</figcaption></figure>
       <figure><button class="shot" data-i="3"><img src="img/livret-02.jpg" alt="Sommaire du livret de cours de 4ème" loading="lazy" width="900" height="1273"></button><figcaption><b>Sommaire du livret</b>Tout le programme de l'année</figcaption></figure>
     </div>
+    <div class="online">
+      <div>
+        <h3>Carreaux, mon site d'entraînement gratuit</h3>
+        <p class="soft">Entre deux séances, les élèves s'entraînent en ligne : des exercices corrigés pas à pas, de la 6ème à la première spécialité, avec des paliers du plus simple au plus exigeant, des contrôles blancs et des brevets blancs.</p>
+        <div class="tags"><span>Gratuit</span><span>Sans inscription</span><span>Sur téléphone et ordinateur</span></div>
+      </div>
+      <a class="btn" href="https://claude.ai/artifact/UjLxgoTgYcT1TNMqpqfzfk" target="_blank" rel="noopener">Découvrir Carreaux <svg class="ico"><use href="#plane"/></svg></a>
+    </div>
   </div>
 </section>
 <div class="lightbox" id="lightbox" aria-hidden="true">
@@ -332,7 +346,7 @@ footer .ico{font-size:30px;stroke-width:3;color:#cfcfcb;vertical-align:-4px;marg
       </div>
       <div>
         <p>Kilian Thyes, professeur de mathématiques au collège des Chartreux Sainte-Famille à Saint-Étienne. J'enseigne depuis trois ans de la sixième à la troisième, et j'accompagne des lycéens en cours particuliers depuis plus de huit ans.</p>
-        <p>J'accorde une place centrale à la rédaction et à la méthode. Mes élèves travaillent avec mes propres fiches de cours, reliées d'une page à l'autre par un petit avion en papier, et avec un site d'exercices en ligne conçu pour eux.</p>
+        <p>J'accorde une place centrale à la rédaction et à la méthode. Mes élèves travaillent avec mes propres fiches de cours, reliées d'une page à l'autre par un petit avion en papier, et avec <a href="https://claude.ai/artifact/UjLxgoTgYcT1TNMqpqfzfk" target="_blank" rel="noopener" style="color:inherit">Carreaux</a>, un site d'exercices en ligne conçu pour eux.</p>
         <p class="soft">Ce qui me motive : le moment où un élève comprend enfin.</p>
         <div class="sign"><svg class="ico"><use href="#plane"/></svg>Kilian Thyes</div>
       </div>
