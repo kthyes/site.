@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kilianthyes.fr/sitemap.xml

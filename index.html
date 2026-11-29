@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours de maths en petit groupe à Saint-Étienne · Kilian Thyes</title>
+<meta name="description" content="Cours de mathématiques en petit groupe à Saint-Étienne, de la 6ème à la première, 4 élèves maximum. Séance d'essai offerte.">
+<link rel="canonical" href="https://kilianthyes.fr/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kilianthyes.fr/">
+<meta property="og:title" content="Kilian Thyes · Maths en petit groupe">
+<meta property="og:description" content="Cours de mathématiques en petit groupe à Saint-Étienne, de la 6ème à la première, 4 élèves maximum. Séance d'essai offerte.">
+<meta property="og:image" content="https://kilianthyes.fr/thumb.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Kilian Thyes – Maths en petit groupe","url":"https://kilianthyes.fr/","telephone":"+33642806550","email":"kilian.thyes.maths@gmail.com","areaServed":{"@type":"City","name":"Saint-Étienne"},"address":{"@type":"PostalAddress","addressLocality":"Saint-Étienne","postalCode":"42000","addressCountry":"FR"},"description":"Cours de mathématiques en présentiel, en petits groupes de 4 élèves maximum, de la 6ème à la première spécialité.","founder":{"@type":"Person","name":"Kilian Thyes","jobTitle":"Professeur de mathématiques"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE pro, sobre, classique, avec une signature personnelle
+   IDEA l'avion en papier de Kilian, tracé en trait fin, qui relie chaque partie de la page comme il relie ses fiches
+   PICTURE sur fond noir, l'avion en papier qui s'envole au bout d'une trajectoire ascendante ; un petit avion suit le menu
+   COLOUR noir #0b0b0b, blanc, gris de texte ; aucune couleur d'accent
+   TYPE Instrument Serif pour les titres + Inter pour le texte
+   LAYOUT laptop : bandeau noir, titre à gauche, avion à droite ; sections reliées par des trajectoires ; téléphone : menu plein écran */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f2);--soft:light-dark(#5c5c5c,#a3a3a0);--rule:light-dark(#e3e3e0,#262626);--alt:light-dark(#f6f6f4,#121212);--black:#0b0b0b;--white:#f7f7f5}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,6vw,72px)}
+h2{font-size:clamp(34px,4vw,48px)}
+h3{font-size:28px}
+p{margin:0 0 14px;max-width:62ch}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.dark{background:var(--black);color:var(--white)}
+.dark .soft{color:#b4b4b0}
+.soft{color:var(--soft)}
+.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round;overflow:visible}
+nav{position:sticky;top:0;z-index:20;background:var(--black);color:var(--white);border-bottom:1px solid #222}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Instrument Serif",serif;font-size:25px;color:var(--white);text-decoration:none}
+.brand .ico{font-size:44px;stroke-width:3;transition:transform .5s ease}
+.brand:hover .ico{transform:translate(6px,-4px) rotate(-8deg)}
+.links{position:relative;display:flex;gap:4px 30px}
+.links a{color:#bdbdb9;text-decoration:none;font-size:14px;font-weight:500;padding:10px 0;transition:color .25s}
+.links a:hover,.links a.on{color:#fff}
+.pin{position:absolute;left:0;top:31px;width:22px;height:12px;color:#fff;transition:transform .6s cubic-bezier(.6,0,.2,1),opacity .3s;opacity:0;pointer-events:none}
+.pin svg{width:22px;height:12px}
+.burger{display:none;width:48px;height:48px;border:1px solid #3a3a38;background:transparent;color:#fff;border-radius:2px;cursor:pointer;align-items:center;justify-content:center}
+.burger span,.burger span::before,.burger span::after{display:block;width:20px;height:1.5px;background:currentColor;position:relative;transition:transform .3s,background .3s}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0}
+.burger span::before{top:-6px}
+.burger span::after{top:6px}
+.burger[aria-expanded=true] span{background:transparent}
+.burger[aria-expanded=true] span::before{transform:translateY(6px) rotate(45deg)}
+.burger[aria-expanded=true] span::after{transform:translateY(-6px) rotate(-45deg)}
+.menu{position:fixed;inset:64px 0 0 0;background:var(--black);color:var(--white);z-index:19;padding:24px max(5vw,16px);display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .3s,transform .3s,visibility .3s}
+.menu.open{opacity:1;visibility:visible;transform:none}
+.menu a{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid #222;color:var(--white);text-decoration:none;font-family:"Instrument Serif",serif;font-size:36px;line-height:1.1}
+.menu a .ico{font-size:40px;stroke-width:3;opacity:.35;transition:transform .4s,opacity .4s}
+.menu a:hover .ico,.menu a.on .ico{opacity:1;transform:translateX(6px)}
+.menu .cta{margin-top:auto;font-family:Inter,sans-serif;font-size:15px;color:#b4b4b0;border:0}
+.btn{display:inline-flex;align-items:center;gap:10px;justify-content:center;min-height:50px;padding:12px 26px;border-radius:2px;font:inherit;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:1px solid currentColor;transition:background .2s,color .2s}
+.btn .ico{font-size:32px;stroke-width:3;transition:transform .4s}
+.btn:hover .ico{transform:translate(4px,-3px)}
+.btn.solid{background:var(--white);color:var(--black);border-color:var(--white)}
+.btn.solid:hover{background:transparent;color:var(--white)}
+.btn.line{color:var(--white);margin-left:10px}
+.btn.line:hover{background:var(--white);color:var(--black)}
+.btn:focus-visible,.copy:focus-visible,.links a:focus-visible,.menu a:focus-visible,.burger:focus-visible,summary:focus-visible{outline:2px solid #8a8a86;outline-offset:3px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;align-items:center}
+.hero .lead{font-size:18px;margin:22px 0 32px}
+.fig{position:relative;min-height:420px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:500 13px Inter,sans-serif;fill:#8f8f8b}
+.trace{stroke-dasharray:6 8}
+#trail{position:absolute;top:0;left:0;z-index:15;pointer-events:none;mix-blend-mode:difference;overflow:visible}
+body{position:relative}
+.fig .hnote{font:700 21px Kalam,cursive;fill:#f7f7f5;opacity:0;transition:opacity .8s;paint-order:stroke;stroke:#0b0b0b;stroke-width:6px}
+.hand{display:inline-flex;align-items:center;gap:8px;font:700 20px/1.1 Kalam,cursive;color:var(--ink);opacity:.82;transform:rotate(-3deg);transform-origin:left center}
+.hand svg{flex:none;width:44px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pricerow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.pricerow .hand{max-width:180px;font-size:18px}
+.hand-row{margin-bottom:6px}
+.hand.block{display:flex;margin-top:12px}
+.fly{animation:fly 5s ease-in-out infinite}
+@keyframes fly{50%{transform:translate(6px,-10px) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.fly{animation:none}.fig .hnote{transition:none}.pin{transition:none}html{scroll-behavior:auto}}
+.hero .figures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #2a2a2a;margin-top:56px}
+.figures div{padding:22px 20px 0 0}
+.figures div+div{padding-left:20px;border-left:1px solid #2a2a2a}
+.figures b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(36px,4vw,52px);line-height:1;white-space:nowrap}
+.figures span{font-size:14px;color:#b4b4b0}
+.flight{position:relative;height:64px;margin:0 0 36px;color:var(--ink)}
+.flight svg.path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.flight .p{position:absolute;right:-6px;top:-10px;width:44px;height:24px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px 56px;align-items:end;margin-bottom:44px}
+.head p{margin:0}
+.offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink)}
+.offer{padding:32px 28px 8px 0;display:flex;flex-direction:column}
+.offer+.offer{padding-left:28px;border-left:1px solid var(--rule)}
+.offer .k{font-size:13px;font-weight:600;color:var(--soft);margin-bottom:14px}
+.price{font-family:"Instrument Serif",serif;font-size:56px;line-height:1;margin:18px 0 4px;white-space:nowrap}
+.unit{font-size:14px;color:var(--soft);margin-bottom:18px}
+.offer ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.offer li{display:flex;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.offer li .ico{flex:none;font-size:22px;stroke-width:3.5;position:relative;top:5px}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:56px;border-top:1px solid var(--rule)}
+.levels>div{padding:22px 24px 0 0}
+.levels>div+div{padding-left:24px;border-left:1px solid var(--rule)}
+.levels h3{font-size:26px;margin-bottom:6px}
+.alt{background:var(--alt)}
+.timeline{position:relative;display:flex;height:64px;margin:8px 0 10px;border:1px solid var(--ink)}
+.timeline div{display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;border-right:1px solid var(--ink)}
+.timeline div:last-child{border-right:0}
+.timeline .on{background:var(--ink);color:var(--bg)}
+.scale{position:relative;height:20px;font-size:13px;color:var(--soft);margin-bottom:40px}
+.scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.scale span:first-child{transform:none}
+.scale span:last-child{transform:translateX(-100%)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
+.steps>div{padding:22px 24px 0 0}
+.steps>div+div{padding-left:24px;border-left:1px solid var(--rule)}
+.steps .n{font-family:"Instrument Serif",serif;font-size:40px;line-height:1}
+.steps .t{font-size:13px;color:var(--soft);font-weight:600;white-space:nowrap}
+.steps h3{font-size:24px;margin:10px 0 8px}
+.steps p{font-size:15px;color:var(--soft)}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.gallery figure{margin:0}
+.shot{display:block;width:100%;padding:0;border:1px solid var(--rule);background:#fff;cursor:zoom-in;border-radius:2px;overflow:hidden;transition:transform .35s,box-shadow .35s}
+.shot:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+.shot:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:900/1163;object-fit:cover;object-position:top}
+figcaption{padding-top:12px;font-size:14px;color:var(--soft)}
+figcaption b{display:block;color:var(--ink);font-family:"Instrument Serif",serif;font-weight:400;font-size:22px}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(8,8,8,.94);display:grid;place-items:center;padding:56px 64px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.lightbox.open{opacity:1;visibility:visible}
+.lightbox img{max-width:100%;max-height:calc(100vh - 112px);height:auto;background:#fff}
+.lb-close{position:absolute;top:12px;right:16px;min-height:44px;padding:8px 16px;background:transparent;color:#fff;border:1px solid #555;font:inherit;cursor:pointer;border-radius:2px}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;background:transparent;color:#fff;border:1px solid #444;font-size:30px;cursor:pointer;border-radius:2px}
+.lb-nav.prev{left:8px}
+.lb-nav.next{right:8px}
+.bio{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px 72px;align-items:start}
+.bio blockquote{margin:28px 0 0;padding-left:20px;border-left:1px solid var(--ink);font-family:"Instrument Serif",serif;font-style:italic;font-size:26px;line-height:1.25}
+.sign{display:flex;align-items:center;gap:12px;margin-top:24px;font-family:"Instrument Serif",serif;font-size:22px}
+.sign .ico{font-size:48px;stroke-width:2.6}
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px 72px}
+details{border-bottom:1px solid var(--rule)}
+details:first-child{border-top:1px solid var(--ink)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-weight:600;font-size:17px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary .ico{flex:none;font-size:30px;stroke-width:3;transition:transform .35s}
+details[open] summary .ico{transform:rotate(90deg)}
+details p{color:var(--soft);padding-bottom:16px;margin:0}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 72px;align-items:end}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid #2a2a2a}
+.row:first-child{border-top:1px solid #2a2a2a}
+.row small{display:block;font-size:13px;color:#9a9a96}
+.row strong{font-weight:500;font-size:19px;overflow-wrap:anywhere}
+.copy{min-height:44px;padding:8px 16px;border:1px solid #4a4a48;background:transparent;color:var(--white);font:inherit;font-size:14px;cursor:pointer;border-radius:2px}
+.copy:hover{border-color:var(--white)}
+.sample{font-size:13px;color:#8a8a86;margin:14px 0 0}
+.contact .flight{color:var(--white)}
+footer{background:var(--black);color:#8a8a86;font-size:14px;border-top:1px solid #222}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;justify-content:space-between;padding:24px max(5vw,16px)}
+footer .ico{font-size:30px;stroke-width:3;color:#cfcfcb;vertical-align:-4px;margin-right:8px}
+@media(max-width:900px){.hero .wrap,.head,.bio,.faq,.contact .wrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:320px}.offers,.levels{grid-template-columns:minmax(0,1fr)}.offer,.offer+.offer,.levels>div,.levels>div+div{padding:28px 0 12px;border-left:0}.offer+.offer,.levels>div+div{border-top:1px solid var(--rule)}.steps{grid-template-columns:minmax(0,1fr)}.steps>div,.steps>div+div{padding:22px 0 0;border-left:0}.steps>div+div{border-top:1px solid var(--rule)}.links{gap:4px 20px}}
+@media(max-width:1000px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.links{display:none}.burger{display:inline-flex}}
+@media(max-width:600px){.lightbox{padding:60px 8px}.lb-nav{top:auto;bottom:8px;transform:none}.gallery{gap:16px}}
+@media(max-width:600px){.btn.line{margin:12px 0 0}.hero .figures{grid-template-columns:repeat(2,minmax(0,1fr))}.figures div:nth-child(3){padding-left:0;border-left:0}.steps{grid-template-columns:minmax(0,1fr)}.steps>div,.steps>div+div{padding:22px 0 0;border-left:0}.steps>div+div{border-top:1px solid var(--rule)}.fig{min-height:260px}.flight{height:44px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="plane" viewBox="0 0 80 40">
+    <path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none"/>
+  </symbol>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#haut"><svg class="ico"><use href="#plane"/></svg>Kilian Thyes</a>
+    <div class="links" id="links">
+      <a href="#formules">Formules</a>
+      <a href="#methode">Méthode</a>
+      <a href="#supports">Supports</a>
+      <a href="#professeur">Le professeur</a>
+      <a href="#questions">Questions</a>
+      <a href="#contact">Contact</a>
+      <span class="pin" id="pin"><svg class="ico" viewBox="0 0 80 40"><use href="#plane"/></svg></span>
+    </div>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+  </div>
+</nav>
+<div class="menu" id="menu" aria-hidden="true">
+  <a href="#formules">Formules <svg class="ico"><use href="#plane"/></svg></a>
+  <a href="#methode">Méthode <svg class="ico"><use href="#plane"/></svg></a>
+  <a href="#supports">Supports <svg class="ico"><use href="#plane"/></svg></a>
+  <a href="#professeur">Le professeur <svg class="ico"><use href="#plane"/></svg></a>
+  <a href="#questions">Questions <svg class="ico"><use href="#plane"/></svg></a>
+  <a href="#contact">Contact <svg class="ico"><use href="#plane"/></svg></a>
+  <a class="cta" href="#contact">Séance d'essai offerte</a>
+</div>
+
+<header id="haut" class="hero dark band">
+  <div class="wrap">
+    <div>
+      <h1>Les mathématiques en petit groupe, <em>avec exigence.</em></h1>
+      <p class="lead soft">Des séances en présentiel à Saint-Étienne, de la 6ème à la première, quatre élèves au maximum, pour construire des bases solides, apprendre à rédiger et prendre de l'avance.</p>
+      <a class="btn solid" href="#contact">Réserver une séance d'essai <svg class="ico"><use href="#plane"/></svg></a>
+      <a class="btn line" href="#formules">Voir les formules</a>
+    </div>
+    <div class="fig" aria-hidden="true">
+    </div>
+  </div>
+  <div class="wrap figures">
+    <div><b>4</b><span>élèves au maximum</span></div>
+    <div><b>1h30</b><span>par semaine</span></div>
+    <div><b>18 €</b><span>de l'heure</span></div>
+    <div><b>1</b><span>séance d'essai offerte</span></div>
+  </div>
+</header>
+
+<section id="formules" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Formules</h2>
+      <p class="soft">Chaque groupe réunit des élèves du même niveau, pour avancer au même rythme. Le cours individuel reste possible pour un besoin particulier.</p>
+    </div>
+    <div class="offers">
+      <article class="offer">
+        <div class="k">Toute l'année</div>
+        <h3>Groupe hebdomadaire</h3>
+        <div class="pricerow"><div class="price">27 €</div><span class="hand"><svg viewBox="0 0 44 30"><path d="M42 20 C30 26 16 24 6 12"/><path d="M6 12 L7 21 M6 12 L14 14"/></svg>pour progresser toute l'année</span></div>
+        <div class="unit">la séance d'1h30, soit 270 € le trimestre</div>
+        <ul>
+          <li><svg class="ico"><use href="#plane"/></svg>Quatre élèves au maximum, même niveau</li>
+          <li><svg class="ico"><use href="#plane"/></svg>Créneau fixe, en fin de journée</li>
+          <li><svg class="ico"><use href="#plane"/></svg>Fiches de cours et exercices en ligne inclus</li>
+          <li><svg class="ico"><use href="#plane"/></svg>Règlement au trimestre, avec facture</li>
+        </ul>
+      </article>
+      <article class="offer">
+        <div class="k">Pendant les vacances</div>
+        <h3>Stage intensif</h3>
+        <div class="price">150 €</div>
+        <div class="unit">5 séances de 2h</div>
+        <ul>
+          <li><svg class="ico"><use href="#plane"/></svg>Un thème par stage</li>
+          <li><svg class="ico"><use href="#plane"/></svg>Reprendre les bases ou préparer l'année suivante</li>
+          <li><svg class="ico"><use href="#plane"/></svg>Ouvert à tous les élèves</li>
+          <li><svg class="ico"><use href="#plane"/></svg>Cinq élèves au maximum</li>
+        </ul>
+      </article>
+      <article class="offer">
+        <div class="k">Sur demande</div>
+        <h3>Cours individuel</h3>
+        <div class="price">Sur devis</div>
+        <div class="unit">à domicile</div>
+        <ul>
+          <li><svg class="ico"><use href="#plane"/></svg>Pour un besoin précis</li>
+          <li><svg class="ico"><use href="#plane"/></svg>Ou un emploi du temps particulier</li>
+          <li><svg class="ico"><use href="#plane"/></svg>Tarif et créneau à définir ensemble</li>
+        </ul>
+      </article>
+    </div>
+    <div class="levels">
+      <div><h3>6ème – 5ème</h3><p class="soft">Prendre de bonnes habitudes dès le début du collège : calcul, fractions, géométrie et rédaction.</p></div>
+      <div><h3>4ème – 3ème</h3><p class="soft">Consolider le calcul littéral, les fonctions et le raisonnement avant le lycée.</p></div>
+      <div><h3>Seconde</h3><p class="soft">Passer le cap du lycée sans décrocher : rigueur, méthode et autonomie.</p></div>
+      <div><h3>Première, spécialité</h3><p class="soft">Tenir le rythme de la spécialité mathématiques et viser haut.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="methode" class="band alt">
+  <div class="wrap">
+    <div class="head">
+      <h2>Une séance de 90 minutes</h2>
+      <p class="soft">Une structure identique chaque semaine : les élèves savent ce qu'ils viennent chercher, et chacun repart avec ses questions résolues.</p>
+    </div>
+    <div class="hand-row" style="padding-left:calc(15 / 90 * 100%)"><span class="hand">le cœur de la séance<svg viewBox="0 0 44 30"><path d="M4 6 C18 2 30 8 30 26"/><path d="M30 26 L24 19 M30 26 L35 18"/></svg></span></div>
+    <div class="timeline" aria-hidden="true">
+      <div style="flex:15">Cours</div>
+      <div class="on" style="flex:60">Exercices par niveau + entraide</div>
+      <div style="flex:15">Questions</div>
+    </div>
+    <div class="scale" aria-hidden="true"><span style="left:0">0</span><span style="left:16.667%">15</span><span style="left:83.333%">75</span><span style="left:100%">90 min</span></div>
+    <div class="steps">
+      <div><div class="n">1</div><div class="t">15 min</div><h3>Retour sur le cours</h3><p>On reprend l'essentiel vu en classe, à partir d'une fiche claire.</p></div>
+      <div><div class="n">2</div><div class="t">60 min</div><h3>Exercices et entraide</h3><p>Du plus simple au plus exigeant, chacun avance à son rythme. Les élèves s'expliquent les exercices entre eux pendant que je passe auprès de chacun : expliquer à un autre, c'est là qu'on comprend vraiment.</p></div>
+      <div><div class="n">3</div><div class="t">15 min</div><h3>Questions de chacun</h3><p>Un temps réservé aux questions personnelles, même celles qu'on n'ose pas poser en classe.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="supports" class="band">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Des supports faits main</h2><span class="hand block">écrit à la main, page par page</span></div>
+      <p class="soft">Chaque élève repart avec mes fiches : le cours expliqué simplement, puis des cas pratiques corrigés pas à pas. Cliquez pour agrandir.</p>
+    </div>
+    <div class="gallery">
+      <figure><button class="shot" data-i="0"><img src="img/fiche-1.jpg" alt="Fiche de cours Expression littérale" loading="lazy" width="900" height="1163"></button><figcaption><b>Fiche de cours</b>Expression littérale</figcaption></figure>
+      <figure><button class="shot" data-i="1"><img src="img/fiche-2.jpg" alt="Cas pratique corrigé sur les expressions littérales" loading="lazy" width="900" height="1163"></button><figcaption><b>Cas pratique corrigé</b>Simplifier une expression</figcaption></figure>
+      <figure><button class="shot" data-i="2"><img src="img/livret-01.jpg" alt="Couverture du livret de cours de 4ème" loading="lazy" width="900" height="1273"></button><figcaption><b>Livret de cours</b>Cours, exemples, exercices, défis</figcaption></figure>
+      <figure><button class="shot" data-i="3"><img src="img/livret-02.jpg" alt="Sommaire du livret de cours de 4ème" loading="lazy" width="900" height="1273"></button><figcaption><b>Sommaire du livret</b>Tout le programme de l'année</figcaption></figure>
+    </div>
+  </div>
+</section>
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button class="lb-close" id="lbClose" aria-label="Fermer">Fermer</button>
+  <button class="lb-nav prev" id="lbPrev" aria-label="Image précédente">‹</button>
+  <img id="lbImg" alt="">
+  <button class="lb-nav next" id="lbNext" aria-label="Image suivante">›</button>
+</div>
+
+<section id="professeur" class="band alt">
+  <div class="wrap">
+    <div class="bio">
+      <div>
+        <h2>Le professeur</h2>
+        <blockquote>Une démonstration bien écrite, c'est un raisonnement bien compris.</blockquote>
+        <span class="hand block"><svg viewBox="0 0 44 30"><path d="M40 26 C24 28 10 20 8 4"/><path d="M8 4 L4 12 M8 4 L14 10"/></svg>ma règle d'or</span>
+      </div>
+      <div>
+        <p>Kilian Thyes, professeur de mathématiques au collège des Chartreux Sainte-Famille à Saint-Étienne. J'enseigne depuis trois ans de la sixième à la troisième, et j'accompagne des lycéens en cours particuliers depuis plus de huit ans.</p>
+        <p>J'accorde une place centrale à la rédaction et à la méthode. Mes élèves travaillent avec mes propres fiches de cours, reliées d'une page à l'autre par un petit avion en papier, et avec un site d'exercices en ligne conçu pour eux.</p>
+        <p class="soft">Ce qui me motive : le moment où un élève comprend enfin.</p>
+        <div class="sign"><svg class="ico"><use href="#plane"/></svg>Kilian Thyes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="questions" class="band">
+  <div class="wrap">
+    <div class="faq">
+      <div>
+        <h2>Questions fréquentes</h2>
+        <p class="soft">Une autre question ? Écrivez-moi, je réponds rapidement.</p>
+      </div>
+      <div>
+        <details open><summary>Où ont lieu les séances ? <svg class="ico"><use href="#plane"/></svg></summary><p>À Saint-Étienne, près du lycée Saint-Paul, juste après les cours. Le lieu exact est communiqué à l'inscription.</p></details>
+        <details><summary>Mon enfant sera-t-il suivi d'aussi près qu'en cours particulier ? <svg class="ico"><use href="#plane"/></svg></summary><p>Avec quatre élèves au maximum, chacun est suivi individuellement, et chaque séance se termine par un temps de questions personnelles.</p></details>
+        <details><summary>Comment se passe la séance d'essai ? <svg class="ico"><use href="#plane"/></svg></summary><p>Elle est offerte et sans engagement. Si le format ne convient pas, on en reste là ou l'on passe en cours individuel.</p></details>
+        <details><summary>Que se passe-t-il en cas d'absence ? <svg class="ico"><use href="#plane"/></svg></summary><p>Prévenez au moins 24 heures avant : les fiches et exercices de la séance sont transmis pour rattraper.</p></details>
+        <details><summary>Comment se fait le règlement ? <svg class="ico"><use href="#plane"/></svg></summary><p>Au trimestre, par virement, avec une facture.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="band dark contact">
+  <div class="wrap">
+    <div>
+      <h2>Réserver une séance d'essai</h2>
+      <p class="soft" style="margin-top:16px">Indiquez le niveau et l'établissement de votre enfant : je vous propose un groupe et un créneau.</p>
+    </div>
+    <div>
+      <div class="row"><div><small>Téléphone</small><strong id="tel">06 42 80 65 50</strong></div><button class="copy" data-copy="tel">Copier</button></div>
+      <div class="row"><div><small>Email</small><strong id="mail">kilian.thyes.maths@gmail.com</strong></div><button class="copy" data-copy="mail">Copier</button></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><svg class="ico"><use href="#plane"/></svg>Kilian Thyes · Mathématiques en petit groupe · Saint-Étienne</span>
+    <span>Séance d'essai offerte</span>
+  </div>
+</footer>
+
+<svg id="trail" aria-hidden="true"><defs><mask id="trailMask" maskUnits="userSpaceOnUse"><path id="trailReveal" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/></mask></defs><path id="trailFaint" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="7 6 5 8 8 6 4 7" stroke-linecap="round" opacity=".28"/><path id="trailLive" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="7 6 5 8 8 6 4 7" stroke-linecap="round" mask="url(#trailMask)"/><g id="trailPlane"><svg x="-28" y="-14" width="56" height="28" viewBox="0 0 80 40" overflow="visible" fill="#000" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><use href="#plane"/></svg></g></svg>
+<script>
+{
+  const trail = document.getElementById('trail');
+  const faint = document.getElementById('trailFaint'), live = document.getElementById('trailLive'), reveal = document.getElementById('trailReveal');
+  const tplane = document.getElementById('trailPlane');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let P = [], LEN = [], YMAX = [], base = 1, heroEnd = 0, heroLen = 0, total = 0, cur = 0, tgt = 0, heroB = 0, heroT = 0, raf = 0;
+
+  const docTop = el => { const r = el.getBoundingClientRect(); return r.top + window.scrollY; };
+
+  function buildTrail() {
+    const W = document.documentElement.clientWidth;
+    const H = document.documentElement.scrollHeight;
+    trail.setAttribute('width', W); trail.setAttribute('height', H);
+    trail.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const pad = Math.max(W * .05, 16);
+    const contentL = Math.max((W - 1180) / 2, pad);
+    const xl = Math.max(8, contentL / 2), xr = W - xl;
+    base = W < 600 ? .75 : 1.4;
+    const pts = [];
+    const push = (x, y) => pts.push([x, y]);
+    const fig = document.querySelector('.hero .fig');
+    const fr = fig.getBoundingClientRect();
+    const fx = fr.left + window.scrollX, fy = fr.top + window.scrollY, fw = fr.width, fh = fr.height;
+    const heroEl = document.getElementById('haut');
+    heroT = docTop(heroEl); heroB = heroT + heroEl.offsetHeight;
+    const bez = (a, b, c, d, n, skipFirst = true) => {
+      for (let i = skipFirst ? 1 : 0; i <= n; i++) {
+        const t = i / n, u = 1 - t;
+        push(u*u*u*a[0] + 3*u*u*t*b[0] + 3*u*t*t*c[0] + t*t*t*d[0], u*u*u*a[1] + 3*u*u*t*b[1] + 3*u*t*t*c[1] + t*t*t*d[1]);
+      }
+    };
+    // a true round loop-the-loop at point p, moving along unit d, curling towards unit normal nn
+    const loopAt = (p, d, nn, rad) => {
+      for (let i = 1; i <= 72; i++) {
+        const th = 2 * Math.PI * i / 72;
+        push(p[0] + nn[0] * rad * (1 - Math.cos(th)) + d[0] * rad * Math.sin(th),
+             p[1] + nn[1] * rad * (1 - Math.cos(th)) + d[1] * rad * Math.sin(th));
+      }
+    };
+    // 1) start in the hero picture: a climb with one big round loop
+    const S = [fx + fw * .06, fy + fh * .86], M = [fx + fw * .44, fy + fh * .58], E = [fx + fw * .84, fy + fh * .2];
+    const dl = Math.hypot(1, .7), hd = [1 / dl, -.7 / dl], nrm = [hd[1], -hd[0]];
+    const HR = Math.min(fw, fh) * .14;
+    push(S[0], S[1]);
+    bez(S, [S[0] + fw * .18, S[1]], [M[0] - hd[0] * fw * .16, M[1] - hd[1] * fw * .16], M, 50);
+    loopAt(M, hd, nrm, HR);
+    bez(M, [M[0] + hd[0] * fw * .14, M[1] + hd[1] * fw * .14], [E[0] - fw * .12, E[1] + fh * .06], E, 50);
+    heroEnd = pts.length - 1;
+    const ex = E[0], ey = E[1];
+    // 2) leave the picture and drop into the right margin
+    const firstSec = document.getElementById('formules');
+    const by0 = docTop(firstSec);
+    bez([ex, ey], [ex + fw * .12, ey - fh * .02], [xr, ey + fh * .12], [xr, Math.min(ey + fh * .5, by0 - 90)], 40);
+    // 3) at each section boundary, cross the page with a round loop in the middle
+    const secs = ['formules', 'methode', 'supports', 'professeur', 'questions', 'contact'].map(id => document.getElementById(id));
+    let side = 1;
+    const r = W < 600 ? 19 : 28, half = W < 600 ? 34 : 44;
+    secs.forEach(sec => {
+      const yb = docTop(sec);
+      const xs = side > 0 ? xr : xl, xo = side > 0 ? xl : xr;
+      const last = pts[pts.length - 1];
+      if (yb - half > last[1]) push(xs, yb - half);
+      const mid = [(xs + xo) / 2, yb], dir = xo > xs ? 1 : -1;
+      bez([xs, yb - half], [xs, yb - half * .2], [xs + (mid[0] - xs) * .35, yb], mid, 40);
+      loopAt(mid, [dir, 0], [0, -1], r);
+      bez(mid, [mid[0] + (xo - mid[0]) * .65, yb], [xo, yb + half * .2], [xo, yb + half], 40);
+      side = -side;
+    });
+    // 4) land in the contact section
+    const ct = document.getElementById('contact');
+    const ctT = docTop(ct), ctH = ct.offsetHeight;
+    const last = pts[pts.length - 1];
+    push(last[0], ctT + ctH * .55);
+    heroLen = 0;
+    for (let i = 1; i <= heroEnd; i++) heroLen += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    // resample evenly, then add a slight hand-drawn wobble across the line
+    const rs = [pts[0]];
+    let acc = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let pos = 6 - acc;
+      while (pos <= seg) { const f = pos / seg; rs.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); pos += 6; }
+      acc = seg - (pos - 6);
+    }
+    rs.push(pts[pts.length - 1]);
+    const wob = s => 1.1 * Math.sin(s / 37 + 1.3) + .6 * Math.sin(s / 13 + 4.1) + .35 * Math.sin(s / 6.1 + 2.2);
+    for (let i = 1; i < rs.length - 1; i++) {
+      const a = rs[i - 1], b = rs[i + 1], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
+      const w = wob(i * 6);
+      rs[i] = [rs[i][0] - ty / tl * w, rs[i][1] + tx / tl * w];
+    }
+    pts.length = 0; rs.forEach(p => pts.push(p));
+    P = pts; LEN = [0]; YMAX = [pts[0][1]];
+    for (let i = 1; i < pts.length; i++) {
+      LEN.push(LEN[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      YMAX.push(Math.max(YMAX[i - 1], pts[i][1]));
+    }
+    total = LEN[LEN.length - 1];
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+    faint.setAttribute('d', d); live.setAttribute('d', d); reveal.setAttribute('d', d);
+    reveal.style.strokeDasharray = total;
+    tgt = targetLen();
+    if (reduce || !cur) cur = tgt;
+    render();
+  }
+
+  function targetLen() {
+    if (!P.length) return 0;
+    const yT = window.scrollY + window.innerHeight * .5;
+    if (window.scrollY < 4) return heroLen;
+    let lo = 0, hi = YMAX.length - 1;
+    if (yT >= YMAX[hi]) return total;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (YMAX[m] < yT) lo = m + 1; else hi = m; }
+    let l = LEN[lo];
+    if (lo > 0 && P[lo][1] > P[lo - 1][1] && P[lo - 1][1] < yT) {
+      const f = (yT - P[lo - 1][1]) / (P[lo][1] - P[lo - 1][1]);
+      l = LEN[lo - 1] + f * (LEN[lo] - LEN[lo - 1]);
+    }
+    return Math.max(l, heroLen);
+  }
+
+  function pointAt(l) {
+    let lo = 0, hi = LEN.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (LEN[m] < l) lo = m + 1; else hi = m; }
+    const i = Math.max(1, lo), a = P[i - 1], b = P[i];
+    const seg = LEN[i] - LEN[i - 1] || 1, f = Math.min(1, Math.max(0, (l - LEN[i - 1]) / seg));
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI];
+  }
+
+  function render() {
+    if (!P.length) return;
+    reveal.style.strokeDashoffset = total - cur;
+    const [x, y, ang] = pointAt(Math.max(cur, 1));
+    const big = base;
+    tplane.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${big.toFixed(2)})`);
+  }
+
+  function loop() {
+    const diff = tgt - cur;
+    cur += Math.abs(diff) < .5 ? diff : diff * .09;
+    render();
+    raf = Math.abs(tgt - cur) > .5 ? requestAnimationFrame(loop) : 0;
+  }
+  window.addEventListener('scroll', () => {
+    tgt = targetLen();
+    if (reduce) { cur = tgt; render(); return; }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+
+  let rt = 0;
+  const ro = new ResizeObserver(() => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { buildTrail(); placePin(); }); });
+  ro.observe(document.body);
+
+  const links = [...document.querySelectorAll('#links a')];
+  const menuLinks = [...document.querySelectorAll('#menu a:not(.cta)')];
+  const pin = document.getElementById('pin');
+  let current = null;
+  function placePin() {
+    const a = links.find(l => l.getAttribute('href') === '#' + current);
+    if (!a) { pin.style.opacity = 0; return; }
+    pin.style.opacity = 1;
+    pin.style.transform = `translateX(${a.offsetLeft + a.offsetWidth / 2 - 11}px)`;
+  }
+  function setActive(id) {
+    current = id;
+    links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + id));
+    menuLinks.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + id));
+    placePin();
+  }
+  const ids = ['formules', 'methode', 'supports', 'professeur', 'questions', 'contact'];
+
+  const shots = [...document.querySelectorAll('.shot img')];
+  const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lbImg');
+  let li = 0;
+  const show = i => { li = (i + shots.length) % shots.length; lbImg.src = shots[li].src; lbImg.alt = shots[li].alt; };
+  const openLb = i => { show(i); lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); document.getElementById('lbClose').focus(); };
+  const closeLb = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); };
+  document.querySelectorAll('.shot').forEach(b => b.addEventListener('click', () => openLb(+b.dataset.i)));
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  document.getElementById('lbPrev').addEventListener('click', e => { e.stopPropagation(); show(li - 1); });
+  document.getElementById('lbNext').addEventListener('click', e => { e.stopPropagation(); show(li + 1); });
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') show(li - 1);
+    if (e.key === 'ArrowRight') show(li + 1);
+  });
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ids.forEach(id => { const el = document.getElementById(id); if (el) spy.observe(el); });
+  const topSpy = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting && e.intersectionRatio > .5) setActive(null); });
+  }, { threshold: [.5] });
+  topSpy.observe(document.getElementById('haut'));
+  links.forEach(l => l.addEventListener('click', () => setActive(l.getAttribute('href').slice(1))));
+
+  const burger = document.getElementById('burger');
+  const menu = document.getElementById('menu');
+  const toggle = open => {
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    menu.classList.toggle('open', open);
+    menu.setAttribute('aria-hidden', !open);
+  };
+  burger.addEventListener('click', () => toggle(burger.getAttribute('aria-expanded') !== 'true'));
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggle(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 760) toggle(false); });
+
+  document.querySelectorAll('.copy').forEach(b => {
+    b.addEventListener('click', async () => {
+      const txt = document.getElementById(b.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(txt); b.textContent = 'Copié'; }
+      catch (e) { b.textContent = 'Sélectionnez le texte'; }
+      setTimeout(() => { b.textContent = 'Copier'; }, 1800);
+    });
+  });
+
+  if (document.fonts) document.fonts.ready.then(() => { buildTrail(); placePin(); });
+  window.addEventListener('load', buildTrail);
+}
+</script>
+</body>
+</html>
