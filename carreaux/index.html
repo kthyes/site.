@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carreaux, les maths du collège</title>
+<title>Carreaux, les maths du collège et du lycée</title>
 <link rel="canonical" href="https://kilianthyes.fr/carreaux/">
 <meta name="description" content="Carreaux, le site d'entraînement gratuit de M. Thyes : exercices corrigés pas à pas de la 6ème à la première spécialité.">
 <meta property="og:type" content="website">
@@ -372,7 +372,7 @@ form.shake{animation:shake .35s}
 .ev-box{display:grid;border:1.3px solid var(--ev);border-radius:2.4mm;padding:1.6mm 2mm}
 .ev-it{padding:.6mm 2mm;min-width:0}.ev-it+.ev-it{border-left:1px solid color-mix(in srgb,var(--ev) 45%,#fff)}
 .ev-box[style*="(1,"] .ev-it+.ev-it{border-left:0;border-top:1px solid color-mix(in srgb,var(--ev) 45%,#fff);padding-top:1.4mm}
-.ev-q{overflow-wrap:anywhere}.ev-q .dv{padding-top:0;display:inline}.ev-q .dv .k,.ev-q .dv .t1,.ev-q .dv .t2,.ev-q .ck,.ev-q .c1,.ev-q .c2{color:inherit}.ev-q .dv-svg{display:none}.ev-l{color:#111}.ev-pt{font-size:.85em;color:#555}
+.ev-q{overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:pretty}.ev-q .dv{padding-top:0;display:inline}.ev-q .dv .k,.ev-q .dv .t1,.ev-q .dv .t2,.ev-q .ck,.ev-q .c1,.ev-q .c2{color:inherit}.ev-q .dv-svg{display:none}.ev-l{color:#111}.ev-pt{font-size:.85em;color:#555}
 .ev-line{margin:1.6mm 0 0;color:#777;white-space:nowrap;overflow:hidden;letter-spacing:-.5px}
 .ev-vis svg{width:auto;max-width:100%;height:16mm;display:block;margin:1mm 0}
 .ev-p2 .ev-vis svg{height:21mm}.ev-p1 .ev-vis svg{height:34mm}
@@ -380,6 +380,7 @@ form.shake{animation:shake .35s}
 .ev-opts{display:flex;flex-wrap:wrap;gap:1mm 4mm;margin-top:1mm}
 .ev-grid{height:24mm;margin-top:1.4mm;border:1.3px solid var(--ev);background-image:linear-gradient(#E4E4E4 1px,transparent 1px),linear-gradient(90deg,#E4E4E4 1px,transparent 1px);background-size:4mm 4mm}
 .ev-p2 .ev-grid{height:36mm}.ev-p1 .ev-grid{height:50mm}
+.sg{border-collapse:collapse;margin:8px 0;font-size:.95em}.sg th,.sg td{border:1px solid var(--rule);padding:3px 8px;text-align:center;min-width:22px}.sg th{text-align:left;font-weight:600}
 .ev-corr h3{margin:14px 0 6px}.ev-corr ol{margin:0 0 8px;padding-left:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px}.ev-corr li{margin:2px 0}.ev-corrp .ev-corr{break-inside:avoid}.ev-ans{font-weight:700;color:var(--green)}.ev-ch{margin:10px 0 2px}.ev-m{margin:0 0 4px;color:#555;font-size:.9em}.ev-ex2{font-size:.88em;color:#333}.ev-ex2 p{margin:2px 0}
 @media print{.prof-tabs{display:none!important}.ev-page{margin:0;box-shadow:none}.ev-page,.ev-page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#ev-out{overflow:visible}}
 .mnav{display:flex;align-items:center;gap:2px;margin:0 auto 0 22px;position:relative;z-index:2}
@@ -2040,7 +2041,9 @@ function evGen(r,ch,note,diff){
  return plan.map(([n,pts],e)=>{const s=order[e],l=lv[Math.min(e,lv.length-1)]+(n===1&&note===5?1:0),items=[];
   for(let i=0;i<n;i++){let q,t=0;do{CUR=[];q=(l===1&&s.g0?s.g0:s.g).call(s,r,Math.min(4,l));t++}while((q.type==='cloze'||seen.has(q.text))&&t<12);
    if(q.type==='cloze'){CUR=[];q=s.g.call(s,r,Math.min(4,l+1))}seen.add(q.text);items.push({q,p:pts[i]})}
-  return{s,items,pts:pts.reduce((a,b)=>a+b,0),grid:/poser/.test(s.id)}})}
+  const VB=/^(Résous|Calcule|Développe et réduis|Développe|Factorise|Réduis|Simplifie)\s+/;let verb=null;
+  if(items.length>1&&items.every(it=>{const m=it.q.text.match(VB);return m&&(verb===null||verb===m[1])&&(verb=m[1])})){items.forEach(it=>{it.q={...it.q,text:it.q.text.replace(VB,'').replace(/\.\s*$/,'')}})}else verb=null;
+  return{s,items,verb,pts:pts.reduce((a,b)=>a+b,0),grid:/poser/.test(s.id)}})}
 function evPlane(c){return`<svg class="ev-plane" viewBox="0 0 150 70" aria-hidden="true"><path d="M4 64 C40 66 58 40 84 40 C100 40 104 54 94 56 C84 58 86 40 104 30 C114 24 122 20 128 17" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="2.5 4.5" stroke-linecap="round"/><g transform="translate(130 16) rotate(-26) scale(.42) translate(-75 -20)"><path d="M8 4.8 L75.2 20 L17.6 20 Z M8 35.2 L75.2 20 L17.6 20 Z" fill="${c}" fill-opacity=".22"/><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></svg>`}
 const evKeepCh=q=>q.choices.length<=2||q.choices.every(c=>!/[0-9x=+−×÷√]/.test(plainQ(c)));
 function evItem(it,j,grid){const q=it.q,lab=`<b class="ev-l">${LET[j]})</b> `;let body=`<div class="ev-q">${lab}${q.text}${it.p>1?` <i class="ev-pt">(${it.p} pts)</i>`:''}</div>`;
@@ -2055,8 +2058,8 @@ function evCard(o,ex,suj,c){const L=LEVELS.find(l=>l.id===o.level),ch=L.chapters
  <div class="ev-tit"><h2>${esc(o.title||ch.title)}</h2><span class="ev-note">…… / ${o.note}</span></div>
  <p class="ev-id">Nom, prénom : ………………………………… Classe : ……</p>
  <p class="ev-cons">${esc(o.cons)}</p>
- ${ex.map((e,i)=>{const n=e.items.length,mx=Math.max(...e.items.map(x=>plainQ(x.q.text).length+(x.q.type==='choice'&&evKeepCh(x.q)?30:0))),vis=e.items.some(x=>x.q.visual),cols=e.grid?Math.min(2,n):vis?Math.min(2,n):mx<=72?Math.min(3,n):1;
-  return`<div class="ev-ex"><p class="ev-exh"><span class="ev-exl">Exercice ${i+1}</span><span class="ev-exp">/ ${e.pts}</span> ${esc(e.s.t)}</p><div class="ev-box" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${e.items.map((it,j)=>`<div class="ev-it${it.q.visual&&!e.grid?' v':''}">${evItem(it,j,e.grid)}</div>`).join('')}</div></div>`}).join('')}
+ ${ex.map((e,i)=>{const n=e.items.length,mx=Math.max(...e.items.map(x=>plainQ(x.q.text).length+(x.q.type==='choice'&&evKeepCh(x.q)?30:0))),vis=e.items.some(x=>x.q.visual),lim=o.per===4?[14,40]:o.per===2?[50,100]:[70,140],cols=e.grid?Math.min(2,n):vis?Math.min(2,n):mx<=lim[0]?Math.min(3,n):mx<=lim[1]?Math.min(2,n):1;
+  return`<div class="ev-ex"><p class="ev-exh"><span class="ev-exl">Exercice ${i+1}</span><span class="ev-exp">/ ${e.pts}</span> ${e.verb?`<b>${e.verb}.</b>`:esc(e.s.t)}</p><div class="ev-box" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${e.items.map((it,j)=>`<div class="ev-it${it.q.visual&&!e.grid?' v':''}">${evItem(it,j,e.grid)}</div>`).join('')}</div></div>`}).join('')}
  </div></div>`}
 function evCorr(o,ex,suj){return`<div class="ev-corr"><h3>Corrigé${o.versions>1?` du sujet ${suj}`:''}</h3>${ex.map((e,i)=>`<p class="ev-ch"><b>Exercice ${i+1}</b> (${e.pts} pts) : ${esc(e.s.t)}</p>${METH[o.ch+'/'+e.s.id]?`<p class="ev-m">Méthode : ${METH[o.ch+'/'+e.s.id]}</p>`:''}<ol type="a">${e.items.map(it=>`<li><span class="ev-ans">${it.q.type==='cloze'?'voir la rédaction':it.q.display}</span>${it.p>1?` (${it.p} pts)`:''}</li>`).join('')}</ol>`).join('')}</div>`}
 function buildEval(o){const c=EVC[o.level]||'#E26A12',L=LEVELS.find(l=>l.id===o.level),ch=L.chapters.find(x=>x.id===o.ch);
@@ -4583,6 +4586,51 @@ L3.volumes3=(LESSONS.volumes||'')+`<h3>La boule</h3>${RULE(`V = ${fr(4,3)} × π
 L3.stats3=(LESSONS.stats||'')+`<h3>Étendue</h3>${RULE('Étendue = plus grande valeur − plus petite valeur. Elle mesure la dispersion de la série.')}`;
 L3.probas3=LESSONS.probas||'';
 Object.assign(LESSONS,L3);
+
+/* ---------- seconde : niveau expert (calcul littéral, équations, inéquations) ---------- */
+const MO4=v=>v<0?'−':'+',AB4=v=>Math.abs(v);
+const P24=(a,b,c)=>{let s='';const t=(k,v,first)=>{if(!k)return'';const n=AB4(k),co=n===1&&v?'':NT(n);return(first?(k<0?'−':''):` ${MO4(k)} `)+co+v};s+=t(a,'x²',true);s+=t(b,'x',!s);s+=t(c,'',!s);return s||'0'};
+const LIN4=(a,b)=>P24(0,a,b);
+const PL4=(a,b)=>`(${LIN4(a,b)})`;
+const sgTab4=(roots,signs,lab)=>`<table class="sg"><tr><th>x</th><td>−∞</td>${roots.map(r=>`<td></td><td>${r}</td>`).join('')}<td></td><td>+∞</td></tr>${signs.map(([n,s])=>`<tr><th>${n}</th><td></td>${s.map(v=>`<td>${v}</td>`).join('')}<td></td></tr>`).join('')}</table>`;
+SKL.litteral2.splice(3,0,{id:'expert',t:'Calcul littéral avancé',g(r,L){
+ const nz=()=>{let v;do{v=ri(r,-5,5)}while(!v);return v};
+ if(L===1){const a=ri(r,2,5),b=nz(),c=ri(r,2,4),d=nz();  const x2=a*a-c*c,x1=2*a*b,x0=b*b+d*d,ok=P24(x2,x1,x0);
+  const ch=shuf(r,[...new Set([ok,P24(x2,x1,b*b-d*d),P24(a*a+c*c,x1,x0),P24(x2,a*b,x0)])]);
+  return CH(`Développe et réduis A = ${PL4(a,b)}² − ${PL4(c,d)}${PL4(c,-d)}.`,ch,ok,`<p>${PL4(a,b)}² est une identité remarquable, et ${PL4(c,d)}${PL4(c,-d)} = (${c}x)² − ${AB4(d)}² aussi.</p>`+rows(['A','=',`${P24(a*a,2*a*b,b*b)} − (${P24(c*c,0,-d*d)})`],['','=',`${P24(a*a,2*a*b,b*b)} − ${c*c}x² + ${d*d}`],['','=',ok])+`<p>Attention au signe moins devant la parenthèse : il change tous les signes.</p>`)}
+ if(L===2){const a=ri(r,1,4),b=nz(),c=ri(r,1,4),d=nz(),e=ri(r,1,4),f=nz();if(c===e)return this.g(r,L);
+  const ok=`${PL4(a,b)}${PL4(c-e,d-f)}`;const ch=shuf(r,[...new Set([ok,`${PL4(a,b)}${PL4(c+e,d+f)}`,`${PL4(a,b)}${PL4(c-e,d+f)}`,`${PL4(c,d)}${PL4(e,f)}`])]);
+  return CH(`Factorise B = ${PL4(a,b)}${PL4(c,d)} − ${PL4(a,b)}${PL4(e,f)}.`,ch,ok,`<p>Le facteur commun est ${PL4(a,b)}. On le met en facteur, puis on réduit le second facteur sans oublier le signe moins.</p>`+rows(['B','=',`${PL4(a,b)}[${PL4(c,d)} − ${PL4(e,f)}]`],['','=',`${PL4(a,b)}(${LIN4(c,d)} − ${e===1?'':e}x ${f>0?'−':'+'} ${AB4(f)})`],['','=',ok]))}
+ if(L===3){const a=ri(r,2,4),b=nz(),c=ri(r,1,3),d=nz();if(a===c)return this.g(r,L);
+  const f1=`${PL4(a-c,b-d)}`,f2=`${PL4(a+c,b+d)}`,ok=f1+f2;const ch=shuf(r,[...new Set([ok,`${PL4(a-c,b+d)}${PL4(a+c,b-d)}`,`${PL4(a-c,b-d)}²`,`${PL4(a+c,b+d)}²`])]);
+  return CH(`Factorise C = ${PL4(a,b)}² − ${PL4(c,d)}².`,ch,ok,`<p>C est de la forme U² − V² avec U = ${LIN4(a,b)} et V = ${LIN4(c,d)}. On utilise U² − V² = (U − V)(U + V).</p>`+rows(['C','=',`[${PL4(a,b)} − ${PL4(c,d)}][${PL4(a,b)} + ${PL4(c,d)}]`],['','=',ok]))}
+ const a=ri(r,2,5),b=nz(),k=ri(r,2,4);const u=k*a,v=k*b;// k(ax+b)² − (ax+b) = (ax+b)(k(ax+b) − 1)
+ const ok=`${PL4(a,b)}${PL4(u,v-1)}`;const ch=shuf(r,[...new Set([ok,`${PL4(a,b)}${PL4(u,v)}`,`${PL4(a,b)}${PL4(u,v+1)}`,`${k}${PL4(a,b)}²`])]);
+ return CH(`Factorise D = ${k}${PL4(a,b)}² − ${PL4(a,b)}.`,ch,ok,`<p>Le facteur commun est ${PL4(a,b)} : ${k}${PL4(a,b)}² = ${PL4(a,b)} × ${k}${PL4(a,b)} et ${PL4(a,b)} = ${PL4(a,b)} × 1.</p>`+rows(['D','=',`${PL4(a,b)}[${k}${PL4(a,b)} − 1]`],['','=',`${PL4(a,b)}(${LIN4(u,v)} − 1)`],['','=',ok])+`<p>Piège classique : il reste « − 1 », pas « 0 ».</p>`)}});
+SKL.equations2.splice(3,0,{id:'expert',t:'Équations et inéquations avancées',g(r,L){
+ if(L===1){let x,p,q,k;do{p=ri(r,2,5);q=ri(r,2,5);x=ri(r,-6,9);k=ri(r,-3,4)}while(p===q||!k||(x-k)%q||x%p);const s=x/p+(x-k)/q;
+  return Q(`Résous ${fr('x',p)} + ${fr(`x ${MO4(-k)} ${AB4(k)}`,q)} = ${NT(s)}.`,x,`<p>On multiplie les deux membres par ${p*q} (dénominateur commun) pour supprimer les fractions.</p>`+rows([`${q}x + ${p}(x ${MO4(-k)} ${AB4(k)})`,'=',NT(s*p*q)],[`${q+p}x ${MO4(-p*k)} ${AB4(p*k)}`,'=',NT(s*p*q)],[`${q+p}x`,'=',NT(s*p*q+p*k)],['x','=',fr(NT(s*p*q+p*k),q+p)],['x','=',NT(x)]))}
+ if(L===2){let a,b,c,d;do{a=ri(r,1,4);b=ri(r,-8,8);c=ri(r,1,4);d=ri(r,-8,8)}while(!b||b%a||(-b/a)*c+d===0||a*d===b*c);const x=-b/a,fb=-d/c;
+  return Q(`Résous ${fr(LIN4(a,b),LIN4(c,d))} = 0.`,x,`<p>Valeur interdite : ${LIN4(c,d)} = 0 donne x = ${fsimpH(-d,c)}. Un quotient est nul quand son numérateur est nul et son dénominateur non nul.</p>`+rows([LIN4(a,b),'=','0'],[`${a===1?'':a}x`,'=',NT(-b)],['x','=',NT(x)])+`<p>${NT(x)} n'est pas la valeur interdite, donc S = {${NT(x)}}.</p>`)}
+ if(L===3){let a,b,c,d;do{a=ri(r,1,3)*(r()<.5?1:-1);b=ri(r,-6,6);c=ri(r,1,3);d=ri(r,-6,6)}while(!b||!d||b%a||d%c||-b/a===-d/c);const x1=-b/a,x2=-d/c,lo=Math.min(x1,x2),hi=Math.max(x1,x2),le=r()<.5;
+  const outside=a*c>0,ok=(le?!outside:outside)?`[${NT(lo)} ; ${NT(hi)}]`:`]−∞ ; ${NT(lo)}] ∪ [${NT(hi)} ; +∞[`,bad=(le?!outside:outside)?`]−∞ ; ${NT(lo)}] ∪ [${NT(hi)} ; +∞[`:`[${NT(lo)} ; ${NT(hi)}]`;
+  const s1=x=>a*x+b>0?'+':'−',s2=x=>c*x+d>0?'+':'−',pts=[lo-1,lo,(lo+hi)/2,hi,hi+1];
+  const row=f=>pts.map((x,i)=>i===1||i===3?(Math.abs(f(x))<1e-9?'0':'|'):(f(x)>0?'+':'−'));
+  return CH(`Résous ${PL4(a,b)}${PL4(c,d)} ${le?'≤':'≥'} 0.`,shuf(r,[ok,bad,`[${NT(lo)} ; +∞[`,`]−∞ ; ${NT(hi)}]`]),ok,`<p>On cherche où chaque facteur s'annule : ${LIN4(a,b)} s'annule en ${NT(x1)}, et ${LIN4(c,d)} s'annule en ${NT(x2)}. Puis on dresse le tableau de signes.</p>`+sgTab4([NT(lo),NT(hi)],[[LIN4(a,b),row(x=>a*x+b)],[LIN4(c,d),row(x=>c*x+d)],['produit',row(x=>(a*x+b)*(c*x+d))]])+`<p>On garde les x où le produit est ${le?'négatif ou nul':'positif ou nul'} : S = ${ok}.</p>`)}
+ let p,q;do{p=ri(r,1,6);q=ri(r,-5,5)}while(!q||q===p||q===-p);// x² − p² = (x − p)(x + q) → (x−p)(x+p) − (x−p)(x+q) = (x−p)(p−q) = 0 → x = p
+ const ok=`S = {${p}}`,ch=shuf(r,[ok,`S = {${p} ; ${n2s(-q)}}`,`S = {${n2s(-p)} ; ${p}}`,`S = {${n2s(-q)}}`]);
+ return CH(`Résous x² − ${p*p} = ${PL4(1,-p)}${PL4(1,q)}.`,ch,ok,`<p>On ne développe pas : on factorise. x² − ${p*p} = (x − ${p})(x + ${p}), puis on passe tout à gauche.</p>`+rows([`(x − ${p})(x + ${p}) − (x − ${p})${PL4(1,q)}`,'=','0'],[`(x − ${p})[(x + ${p}) − ${PL4(1,q)}]`,'=','0'],[`(x − ${p}) × ${NT(p-q)}`,'=','0'],['x','=',String(p)])+`<p>Piège : diviser par (x − ${p}) ferait perdre la solution x = ${p}.</p>`)}});
+Object.assign(METH,{'litteral2/expert':'Repère la structure avant de calculer : identité remarquable, facteur commun caché, différence de deux carrés.','equations2/expert':'Fractions : multiplie par le dénominateur commun. Quotient : valeur interdite d\'abord. Produit : tableau de signes. Jamais diviser par une expression qui peut être nulle.'});
+LL.litteral2=(LL.litteral2||'')+`<h3>Pour aller plus loin</h3><div class="rule">Avant de développer ou de factoriser, cherche la <b>structure</b> : un facteur commun (même entre parenthèses), une identité remarquable, une différence de deux carrés U² − V².</div>
+<p class="ex"><span class="note">Exemple 1</span>Factoriser A = (2x + 1)(x − 3) − (2x + 1)(4x + 5).</p>${rows(['A','=','(2x + 1)[(x − 3) − (4x + 5)]'],['','=','(2x + 1)(x − 3 − 4x − 5)'],['','=','(2x + 1)(−3x − 8)'])}
+<p class="ex"><span class="note">Exemple 2</span>Factoriser B = (3x − 1)² − (x + 2)², de la forme U² − V².</p>${rows(['B','=','[(3x − 1) − (x + 2)][(3x − 1) + (x + 2)]'],['','=','(2x − 3)(4x + 1)'])}
+<p class="ex"><span class="note">Exemple 3</span>Factoriser C = 3(x + 2)² − (x + 2) : le facteur commun est (x + 2).</p>${rows(['C','=','(x + 2)[3(x + 2) − 1]'],['','=','(x + 2)(3x + 5)'])}<p class="tip">Coup de pouce : quand un terme est exactement le facteur commun, il reste 1 (et pas 0) dans le crochet.</p>`;
+LL.equations2=(LL.equations2||'')+`<h3>Équations avec des fractions</h3><div class="rule">On multiplie les deux membres par le dénominateur commun pour se ramener à une équation sans fraction.</div>
+<p class="ex"><span class="note">Exemple</span>Résoudre ${fr('x',3)} + ${fr('x − 1',2)} = 4.</p>${rows(['2x + 3(x − 1)','=','24'],['5x − 3','=','24'],['5x','=','27'],['x','=',fr(27,5)])}
+<h3>Équations quotient</h3><div class="rule">${fr('A','B')} = 0 équivaut à A = 0 et B ≠ 0. On cherche d'abord la valeur interdite (B = 0).</div>
+<h3>Inéquations produit : le tableau de signes</h3><div class="rule">Pour résoudre (ax + b)(cx + d) ≤ 0 : on cherche où chaque facteur s'annule, on donne le signe de chaque facteur (signe de a à droite de sa racine), puis le signe du produit par la règle des signes.</div>
+<p class="ex"><span class="note">Exemple</span>Résoudre (x − 2)(3 − x) ≥ 0.</p>${sgTab4(['2','3'],[['x − 2',['−','0','+','|','+']],['3 − x',['+','|','+','0','−']],['produit',['−','0','+','0','−']]])}<p>Le produit est positif ou nul entre les racines : S = [2 ; 3].</p>
+<p class="tip">Piège : ne jamais diviser les deux membres par une expression qui contient x, elle peut être nulle ou négative.</p>`;
 
 /* ---------- programme ---------- */
 const C3=(o,arr,ids)=>arr.filter(x=>!ids||ids.includes(x.id)).map(x=>({...x,_o:o}));
