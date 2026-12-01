@@ -13,6 +13,8 @@
 <meta property="og:image" content="https://kilianthyes.fr/carreaux/thumb.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B0B0B"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
@@ -5314,6 +5316,15 @@ const scrollPlane=(()=>{let P,T,G,tab=[],len=0,ro;
   requestAnimationFrame(frame)})();
 try{applySkin();document.querySelectorAll(`path[d="${PLP}"]`).forEach(skinPlane)}catch(e){}
 route();
+</script>
+<script data-goatcounter="https://kilianthyes.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+ const gc=()=>{const h=(location.hash||'').replace(/^#(prof|projo).*/,'#prof');let n=0;(function t(){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'/carreaux/'+h});else if(n++<20)setTimeout(t,500)})()};
+ gc();addEventListener('hashchange',gc);
+ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const f=document.querySelector('footer');if(f&&!document.getElementById('instB')){f.insertAdjacentHTML('beforeend','<p style="margin-top:12px"><button type="button" class="btn ghost" id="instB">Installer Carreaux sur cet appareil</button></p>');document.getElementById('instB').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;const b=document.getElementById('instB');if(b)b.remove()}}});
+})();
 </script>
 </body>
 </html>
