@@ -385,6 +385,7 @@ form.shake{animation:shake .35s}
 .sg{border-collapse:collapse;margin:8px 0;font-size:.95em}.sg th,.sg td{border:1px solid var(--rule);padding:3px 8px;text-align:center;min-width:22px}.sg th{text-align:left;font-weight:600}
 .lesson .calc{display:grid;width:max-content;max-width:100%}
 .py{background:var(--hl);border-left:3px solid var(--pen);padding:10px 14px;overflow-x:auto;font-size:.9em;line-height:1.45;margin:10px 0}.ctab td{min-width:0}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 3px}.lim>span:last-child{font-size:.68em}
 .vt{border-collapse:collapse;margin:8px 0;font-size:.95em}.vt th,.vt td{border:1px solid var(--rule);padding:4px 10px;text-align:center;min-width:24px}.vt th{text-align:left;font-weight:600}.vt tr.f td{border-left:0;border-right:0;height:76px}.vt tr.f th{vertical-align:middle}.vt td.hi{vertical-align:top}.vt td.lo{vertical-align:bottom}.vt td.ar{vertical-align:middle;font-size:1.35em}.sg,.vt{display:block;max-width:100%;overflow-x:auto}.sg th,.sg td,.vt th,.vt td{white-space:nowrap;padding:3px 6px}.sg .blank,.vt .blank{width:2.7em;min-width:0;max-width:2.7em;height:34px;padding:0 2px;margin:0}.sg select.blank,.vt select.blank{width:2.9em;max-width:2.9em;padding:0 2px}
 .ev-corr h3{margin:14px 0 6px}.ev-corr ol{margin:0 0 8px;padding-left:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px}.ev-corr li{margin:2px 0}.ev-corrp .ev-corr{break-inside:avoid}.ev-ans{font-weight:700;color:var(--green)}.ev-ch{margin:10px 0 2px}.ev-m{margin:0 0 4px;color:#555;font-size:.9em}.ev-ex2{font-size:.88em;color:#333}.ev-ex2 p{margin:2px 0}
 @media print{.prof-tabs{display:none!important}.ev-page{margin:0;box-shadow:none}.ev-page,.ev-page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#ev-out{overflow:visible}}
@@ -3795,7 +3796,48 @@ SKL.deriv1=[
   if(L===2)return Q(`f(x) = ${quadG(a,b,c)}. La tangente au point d'abscisse ${n2s(k)} a pour équation y = mx + p. Que vaut p ?`,p,`Formule : y = f′(a)(x − a) + f(a). Ici f(${n2s(k)}) = ${n2s(f(k))} et f′(${n2s(k)}) = ${n2s(m)}. y = ${n2s(m)}(x${PM(-k)})${PM(f(k))}, soit y = ${PL([m,p])}. Donc p = ${n2s(p)}.`);
   if(L===3){const A=nz(r,-2,2),B=nz(r,-3,3),Cc=nz(r,-5,5),D=nz(r,-5,5),g=x=>A*x**3+B*x*x+Cc*x+D,gp=x=>3*A*x*x+2*B*x+Cc,k2=nz(r,-2,2),M2=gp(k2),P2=g(k2)-M2*k2;
    return Q(`f(x) = ${PL([A,B,Cc,D])}. La tangente au point d'abscisse ${n2s(k2)} a pour équation y = mx + p. Que vaut p ?`,P2,`f′(x) = ${PL([3*A,2*B,Cc])}. f(${n2s(k2)}) = ${n2s(g(k2))} et f′(${n2s(k2)}) = ${n2s(M2)}. y = ${n2s(M2)}(x${PM(-k2)})${PM(g(k2))}, soit y = ${PL([M2,P2])}. Donc p = ${n2s(P2)}.`)}
-  const mm=nz(r,-8,8);return FQ(`f(x) = ${quadG(a,b,c)}. En quel point la tangente est-elle parallèle à la droite y = ${PL([mm,0])} ? Donne son abscisse.`,[mm-b,2*a],`Deux droites parallèles ont le même coefficient directeur. On résout f′(x) = ${n2s(mm)} : ${PL([2*a,b])} = ${n2s(mm)}. Donc ${n2s(2*a)}x = ${n2s(mm-b)}, puis x = ${fxs(mm-b,2*a)}${SMP(mm-b,2*a)}.`)}}
+  const mm=nz(r,-8,8);return FQ(`f(x) = ${quadG(a,b,c)}. En quel point la tangente est-elle parallèle à la droite y = ${PL([mm,0])} ? Donne son abscisse.`,[mm-b,2*a],`Deux droites parallèles ont le même coefficient directeur. On résout f′(x) = ${n2s(mm)} : ${PL([2*a,b])} = ${n2s(mm)}. Donc ${n2s(2*a)}x = ${n2s(mm-b)}, puis x = ${fxs(mm-b,2*a)}${SMP(mm-b,2*a)}.`)}},
+ {id:'limdef',t:'Nombre dérivé avec la limite',g(r,L){CUR=[];
+  const HX=a=>a===1?' + h':a===-1?' − h':`${PM(a)}h`,LI=(t='0',v='h')=>`<span class="lim"><span>lim</span><span>${v}→${t}</span></span>`,T=(k)=>fr(`f(${n2s(k)} + h) − f(${n2s(k)})`,'h');
+  if(L<=2){const a=L===1?1:nz(r,-3,3),b=L===1?0:nz(r,-6,6),c=L===1?0:nz(r,-9,9),k=nz(r,-4,4),m=2*a*k+b,f=x=>a*x*x+b*x+c;
+   const lines=[[`f(${n2s(k)} + h) − f(${n2s(k)}) = `,NBt(m),' h ',a<0?'− ':'+ ',NBt(Math.abs(a)),' h²'],[`Pour h ≠ 0 : `,T(k),' = ',NBt(m),HX(a)],
+    [`f′(${n2s(k)}) = `,LI(),' ',T(k),' = ',LI(),` (${n2s(m)}${HX(a)}) = `,NBt(m)]];
+   return CL(`f(x) = ${quadG(a,b,c)}. Calcule f′(${n2s(k)}) avec la définition du nombre dérivé.`,lines,
+    `f(${n2s(k)} + h) = ${L===1?`(${n2s(k)} + h)² = ${k*k} + ${n2s(2*k)}h + h²`:`${n2s(a)}(${n2s(k)} + h)²${b?` ${b<0?'−':'+'} ${Math.abs(b)}(${n2s(k)} + h)`:''}${PM(c)}`} et f(${n2s(k)}) = ${n2s(f(k))}. En développant, f(${n2s(k)} + h) − f(${n2s(k)}) = ${n2s(m)}h${HX(a)}². On divise par h (h ≠ 0) : ${n2s(m)}${HX(a)}. Quand h tend vers 0, ${n2s(a)}h tend vers 0, donc la limite vaut ${n2s(m)}. On écrit : f′(${n2s(k)}) = ${LI()} (${n2s(m)}${HX(a)}) = ${n2s(m)}.`)}
+  if(L===3){const a=nz(r,-3,3),b=nz(r,-6,6),c=nz(r,-9,9),k=nz(r,-4,4),m=2*a*k+b,E=`(${n2s(m)}${HX(a)})`;
+   const ok=`f′(${n2s(k)}) = ${LI()} ${T(k)} = ${LI()} ${E} = ${n2s(m)}`;
+   const ds=[`f′(${n2s(k)}) = ${LI('0','x')} ${T(k)} = ${LI('0','x')} ${E} = ${n2s(m)}`,`f′(${n2s(k)}) = ${T(k)} = ${E} = ${n2s(m)}`,`f′(${n2s(k)}) = ${LI(n2s(k))} ${T(k)} = ${LI(n2s(k))} ${E} = ${n2s(m)}`,`f′(${n2s(k)}) = ${T(k)} = ${E}, donc ${LI()} = ${n2s(m)}`];
+   return CH(`f(x) = ${quadG(a,b,c)}. Pour h ≠ 0, on a trouvé ${T(k)} = ${n2s(m)}${HX(a)}. Quelle rédaction de f′(${n2s(k)}) est correcte ?`,mcq(r,ok,ds),ok,
+    `On écrit « lim » avec en dessous « h → 0 » : c'est h qui tend vers 0, pas x, et pas vers ${n2s(k)}. Le « lim » s'écrit devant l'expression, à chaque ligne, jusqu'à ce qu'on puisse remplacer h par 0. Écrire ${T(k)} = ${n2s(m)} sans « lim » est faux : ce quotient vaut ${n2s(m)}${HX(a)}, pas ${n2s(m)}.`)}
+  if(r()<.5){const k=pick(r,[-3,-2,2,3,4,5]),K=n2s(k),hk=`${K} + h`;const ok=`−1 / (${k<0?`(${K})`:K}(${hk}))`;
+   const opts=[ok,`1 / (${k<0?`(${K})`:K}(${hk}))`,`−h / (${k<0?`(${K})`:K}(${hk}))`,`−1 / (${hk})`];const v=`−1/${k*k}`;
+   return CL(`f(x) = ${fr(1,'x')}. Calcule f′(${K}) avec la définition du nombre dérivé.`,[[`f(${hk}) − f(${K}) = `,fr(1,hk),' − ',fr(1,K),' = ',fr(`${K} − (${hk})`,`${k<0?`(${K})`:K}(${hk})`),' = ',fr('−h',`${k<0?`(${K})`:K}(${hk})`)],
+     ['Pour h ≠ 0 : ',T(k),' = ',SL(opts,ok,r)],[`f′(${K}) = `,LI(),' ',T(k),' = ',SL([v,`1/${k*k}`,`−1/${Math.abs(k)}`,'0'],v,r)]],
+    `On met au même dénominateur, puis on divise par h : ${T(k)} = ${fr(-1,`${K}(${hk})`)}. Quand h tend vers 0, ${hk} tend vers ${K}, donc le dénominateur tend vers ${K} × ${PR(k)} = ${k*k}. f′(${K}) = ${LI()} ${fr(-1,`${K}(${hk})`)} = ${fr(-1,k*k)}.`)}
+  const k=ri(r,2,5),K2=k*k,ok=`1 / (√(${K2} + h) + ${k})`,v=`1/${2*k}`;
+  return CL(`f(x) = √x. Calcule f′(${K2}) avec la définition du nombre dérivé.`,[['Pour h ≠ 0 : ',T(K2),' = ',fr(`√(${K2} + h) − ${k}`,'h'),' = ',fr(`(${K2} + h) − ${K2}`,`h(√(${K2} + h) + ${k})`),' = ',SL([ok,`1 / (√(${K2} + h) − ${k})`,`h / (√(${K2} + h) + ${k})`,`1 / ${2*k}`],ok,r)],
+    [`f′(${K2}) = `,LI(),' ',T(K2),' = ',SL([v,`1/${k}`,`${2*k}`,'0'],v,r)]],
+   `On multiplie en haut et en bas par la quantité conjuguée √(${K2} + h) + ${k} : (√(${K2} + h) − ${k})(√(${K2} + h) + ${k}) = ${K2} + h − ${K2} = h. On simplifie par h : ${fr(1,`√(${K2} + h) + ${k}`)}. Quand h tend vers 0, √(${K2} + h) tend vers ${k}. f′(${K2}) = ${LI()} ${fr(1,`√(${K2} + h) + ${k}`)} = ${fr(1,2*k)}.`)}},
+ {id:'tangr',t:'Équation de tangente (rédaction)',g(r,L){CUR=[];
+  if(L===1){const a=nz(r,-3,3),b=nz(r,-6,6),c=nz(r,-9,9),k=nz(r,-3,3),f=x=>a*x*x+b*x+c,m=2*a*k+b,p=f(k)-m*k,fp=PL([2*a,b]);
+   return CL(`f(x) = ${quadG(a,b,c)}. Détermine l'équation de la tangente T à la courbe au point d'abscisse ${n2s(k)}.`,
+    [[`f(${n2s(k)}) = `,NBt(f(k))],['f′(x) = ',SL([fp,PL([a,b]),PL([2*a,-b]),PL([2*a,b+c])].filter((v,i,A)=>A.indexOf(v)===i),fp,r)],[`f′(${n2s(k)}) = `,NBt(m)],
+     [`T : y = f′(${n2s(k)})(x − ${PR(k)}) + f(${n2s(k)})`],['T : y = ',NBt(m),' x + ',NBt(p)]],
+    `f(${n2s(k)}) = ${n2s(f(k))} et f′(x) = ${fp}, donc f′(${n2s(k)}) = ${n2s(m)}. T : y = ${n2s(m)}(x${PM(-k)})${PM(f(k))}, soit y = ${PL([m,p])}.`)}
+  if(L===2){if(r()<.5){const k=pick(r,[-2,-1,1,2,3]),c=nz(r,-3,3),A=c*k*k,fk=c*k,m=-c,p=2*c*k;
+    return CL(`f(x) = ${fr(n2s(A),'x')} sur ℝ privé de 0. Détermine l'équation de la tangente T au point d'abscisse ${n2s(k)}.`,
+     [[`f(${n2s(k)}) = `,NBt(fk)],[`f′(${n2s(k)}) = `,NBt(m)],['T : y = ',NBt(m),' x + ',NBt(p)]],
+     `(${fr(1,'x')})′ = ${fr(-1,'x²')}, donc f′(x) = ${fr(n2s(-A),'x²')}. f(${n2s(k)}) = ${fr(n2s(A),n2s(k))} = ${n2s(fk)} et f′(${n2s(k)}) = ${fr(n2s(-A),k*k)} = ${n2s(m)}. T : y = ${n2s(m)}(x${PM(-k)})${PM(fk)}, soit y = ${PL([m,p])}.`)}
+   const A=nz(r,-2,2),B=nz(r,-3,3),Cc=nz(r,-5,5),D=nz(r,-5,5),g=x=>A*x**3+B*x*x+Cc*x+D,k=nz(r,-2,2),m=3*A*k*k+2*B*k+Cc,p=g(k)-m*k;
+   return CL(`f(x) = ${PL([A,B,Cc,D])}. Détermine l'équation de la tangente T au point d'abscisse ${n2s(k)}.`,[[`f(${n2s(k)}) = `,NBt(g(k))],[`f′(${n2s(k)}) = `,NBt(m)],['T : y = ',NBt(m),' x + ',NBt(p)]],
+    `f′(x) = ${PL([3*A,2*B,Cc])}. f(${n2s(k)}) = ${n2s(g(k))} et f′(${n2s(k)}) = ${n2s(m)}. T : y = ${n2s(m)}(x${PM(-k)})${PM(g(k))}, soit y = ${PL([m,p])}.`)}
+  if(L===3){let p,q;do{p=ri(r,-4,3);q=ri(r,-3,4)}while(p>=q||(p+q)%2);const b=-3*(p+q)/2,c=3*p*q,d=nz(r,-6,6),g=x=>x**3+b*x*x+c*x+d;
+   return CL(`f(x) = ${PL([1,b,c,d])}. En quels points la courbe a-t-elle une tangente horizontale ? (x₁ < x₂)`,[['f′(x) = 0 pour x₁ = ',NBt(p),' et x₂ = ',NBt(q)],['Points : (x₁ ; ',NBt(g(p)),') et (x₂ ; ',NBt(g(q)),')']],
+    `Tangente horizontale ⟺ coefficient directeur nul ⟺ f′(x) = 0. f′(x) = ${PL([3,2*b,c])} = 3(x${PM(-p)})(x${PM(-q)}), qui s'annule en ${n2s(p)} et ${n2s(q)}. Puis f(${n2s(p)}) = ${n2s(g(p))} et f(${n2s(q)}) = ${n2s(g(q))}.`)}
+  if(r()<.5){const k=ri(r,1,4),c=k*k;return CL(`f(x) = x² + ${c}. En quels points la tangente passe-t-elle par l'origine O ? (a₁ < a₂)`,[['a₁ = ',NBt(-k),' et a₂ = ',NBt(k)],['Tangente en a₂ : y = ',NBt(2*k),' x']],
+    `Tangente en a : y = 2a(x − a) + a² + ${c}. Elle passe par O(0 ; 0) si 0 = 2a(0 − a) + a² + ${c}, soit −a² + ${c} = 0, donc a² = ${c} : a = −${k} ou a = ${k}. En a = ${k} : y = ${2*k}(x − ${k}) + ${k*k+c} = ${2*k}x.`)}
+  const k=ri(r,1,3),m=3*k*k,d=nz(r,-5,5);return CL(`f(x) = x³${PM(d)}. En quels points la tangente est-elle parallèle à la droite y = ${m}x ? (a₁ < a₂)`,[['a₁ = ',NBt(-k),' et a₂ = ',NBt(k)],['Tangente en a₂ : y = ',NBt(m),' x + ',NBt(k**3+d-m*k)]],
+   `Parallèle ⟺ même coefficient directeur : f′(a) = ${m}. f′(a) = 3a², donc 3a² = ${m}, a² = ${k*k}, a = −${k} ou a = ${k}. En a = ${k} : f(${k}) = ${k**3+d}, y = ${m}(x − ${k}) + ${k**3+d} = ${PL([m,k**3+d-m*k])}.`)}}
 ];
 SKL.variations1=[
  {id:'sens',t:'Sens de variation',g(r,L){
@@ -4435,6 +4477,8 @@ Object.assign(METH,{
 'suites1/geom':'u_n = u₀ × qⁿ. Somme des n + 1 premiers termes : u₀ × (1 − qⁿ⁺¹) ÷ (1 − q).',
 'suites1/exo':'Je calcule quelques termes, je reconnais « + r » ou « × q », puis j\'utilise la formule explicite.',
 'deriv1/taux':'Taux = (f(b) − f(a)) ÷ (b − a). Le nombre dérivé est la limite de ce taux quand l\'écart tend vers 0.',
+'deriv1/limdef':'J\'écris f(a + h) − f(a), je développe, je divise par h (h ≠ 0), puis j\'écris lim avec h → 0 en dessous devant l\'expression, à chaque ligne, jusqu\'à pouvoir remplacer h par 0.',
+'deriv1/tangr':'Je calcule f(a), puis f′(x) et f′(a). J\'écris T : y = f′(a)(x − a) + f(a), puis je développe en y = mx + p.',
 'deriv1/deriv':'Je repère la forme : u × v, u/v, uⁿ, √u, e^u, cos u, sin u. Formules : (uv)′ = u′v + uv′ ; (u/v)′ = (u′v − uv′)/v² ; (√u)′ = u′/(2√u) ; (cos u)′ = −u′ sin u ; (sin u)′ = u′ cos u. Puis je remplace x.',
 'deriv1/tang':'Tangente en a : y = f′(a)(x − a) + f(a). Je calcule f′(a) et f(a) séparément, puis je développe.',
 'deriv1/exo':'f′(x), puis f′(a) (la pente) et f(a) (le point), puis la formule de la tangente.',
@@ -5442,10 +5486,13 @@ deriv1:SB('Le nombre dérivé : la pente de la courbe en un point.')
 +H('1. Taux de variation')
 +RU(`Le taux de variation de f entre a et a + h (h ≠ 0) est ${fr('f(a + h) − f(a)','h')}. C'est le coefficient directeur de la sécante qui passe par A(a ; f(a)) et M(a + h ; f(a + h)).`)
 +H('2. Nombre dérivé')
-+RU(`f est dérivable en a si ce taux tend vers un nombre réel quand h tend vers 0. Ce nombre est le <b>nombre dérivé</b> de f en a :<br>f′(a) = lim<sub>h→0</sub> ${fr('f(a + h) − f(a)','h')}`)
++RU(`f est dérivable en a si ce taux tend vers un nombre réel quand h tend vers 0. Ce nombre est le <b>nombre dérivé</b> de f en a :<br>f′(a) = <span class="lim"><span>lim</span><span>h→0</span></span> ${fr('f(a + h) − f(a)','h')}`)
 +X('Exemple','f(x) = x², a = 3.')
 +C([fr('f(3 + h) − f(3)','h'),'=',fr('9 + 6h + h² − 9','h')],['','=',fr('h(6 + h)','h')],['','=','6 + h'])
 +P('Quand h tend vers 0, 6 + h tend vers 6 : f′(3) = 6.')
++RU('<b>Bien écrire la limite :</b> « lim » se place <b>devant</b> l\'expression, avec <b>h → 0</b> écrit en dessous (c\'est h qui tend vers 0, pas x). On le recopie à chaque ligne tant que h est encore là, puis on remplace h par 0.')
++C(['f′(3)','=','<span class="lim"><span>lim</span><span>h→0</span></span> '+fr('f(3 + h) − f(3)','h')],['','=','<span class="lim"><span>lim</span><span>h→0</span></span> (6 + h)'],['','=','6'])
++P('Faux : écrire '+fr('f(3 + h) − f(3)','h')+' = 6 (le quotient vaut 6 + h), ou « lim = 6 » sans expression.')
 +H('3. Tangente')
 +RU('La tangente à C<sub>f</sub> au point d\'abscisse a est la droite qui passe par A(a ; f(a)) et qui a pour coefficient directeur f′(a). Son équation est :<br><b>y = f′(a)(x − a) + f(a)</b>')
 +X('Exemple','f(x) = x², a = 3 : f(3) = 9 et f′(3) = 6.')
