@@ -2415,6 +2415,7 @@ function renderChapter(L,ch){
   app.innerHTML=`<a class="crumb" href="#niveau-${L.id}">Cahier de ${L.label}</a>
   <section class="ch-head" style="--c:${L.hex}"><span class="ch-num">Chapitre ${idx}</span><h1>${ch.title}</h1></section>
   ${hasCours(L,ch)?coursCard(L,ch):''}
+  ${LESSONS[ch.id]?`<details class="card lesson-d" ><summary>Lire le cours ici${L.cycle==='lycee'?' (en détail)':''}</summary><div class="lesson lesson-in">${LESSONS[ch.id]||''}</div></details>`:''}
   ${profOk()?`<div class="cta-row" style="margin:4px 0 0"><a class="btn ghost" href="#projo-${L.id}-${ch.id}">Projeter ce chapitre en classe</a></div>`:''}
   <h2 class="h2s">Les paliers</h2>
   <p class="hint">De Bronze à Or : 4 bonnes réponses sur 5 pour valider et débloquer le palier suivant. Diamant : 5 sur 5, sans faute. Chaque palier validé te donne une étoile, et le Diamant son diamant. Tu es à l'aise ? Tente directement un palier verrouillé : avec un sans-faute, tous les paliers en dessous sont validés aussi.</p>
@@ -2429,7 +2430,7 @@ function renderChapter(L,ch){
   <h2 class="h2s">Tes compétences</h2>
   <p class="hint">Chaque jauge monte avec tes bonnes réponses. Pour atteindre « Maîtrisé », il faut réussir au palier Diamant.</p>
   <ul class="skills">${ch.skills.map(s=>{const m=mastery(skKey(L,ch,s));return`<li class="skill"><div class="sk-top"><b>${s.t}</b><span class="sk-l">${mLabel(m)}</span></div><span class="jauge" role="img" aria-label="${m} sur 100"><i style="width:${m}%"></i></span><button class="sk-btn" data-s="${s.id}" type="button">S'entraîner sur cette compétence</button></li>`}).join('')}</ul>
-  <details class="card lesson-d" ${b||hasCours(L,ch)?'':'open'}><summary>${L.cycle==='lycee'?'Le cours en détail':hasCours(L,ch)?'L\'essentiel en bref':'Revoir le cours'}</summary><div class="lesson lesson-in">${LESSONS[ch.id]||''}</div></details>`;
+`;
   app.querySelectorAll('[data-p]').forEach(bt=>bt.onclick=()=>startSkillSession(L,ch,{palier:+bt.dataset.p}));
   app.querySelectorAll('[data-skip]').forEach(bt=>bt.onclick=()=>startSkillSession(L,ch,{palier:+bt.dataset.skip,skip:true}));
   app.querySelectorAll('[data-s]').forEach(bt=>bt.onclick=()=>startSkillSession(L,ch,{skill:bt.dataset.s}));
