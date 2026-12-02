@@ -3771,10 +3771,24 @@ SKL.deriv1=[
  {id:'deriv',t:'Calculer une dérivée',g(r,L){
   if(L===1){const a=nz(r,-5,5),b=nz(r,-9,9),c=nz(r,-9,9),k=nz(r,-4,4);return Q(`f(x) = ${quadG(a,b,c)}. Calcule f′(${n2s(k)}).`,2*a*k+b,`On dérive terme à terme : (x²)′ = 2x et (x)′ = 1. Une constante a pour dérivée 0. Donc f′(x) = ${PL([2*a,b])}. Puis f′(${n2s(k)}) = ${n2s(2*a)} × ${PR(k)}${PM(b)} = ${n2s(2*a*k+b)}.`)}
   if(L===2){const a=nz(r,-3,3),b=nz(r,-5,5),c=nz(r,-9,9),d=nz(r,-9,9),k=nz(r,-3,3),v=3*a*k*k+2*b*k+c;return Q(`f(x) = ${PL([a,b,c,d])}. Calcule f′(${n2s(k)}).`,v,`(x³)′ = 3x². Donc f′(x) = ${PL([3*a,2*b,c])}. Puis f′(${n2s(k)}) = ${n2s(3*a)} × ${k*k} ${2*b*k<0?'−':'+'} ${Math.abs(2*b*k)}${PM(c)} = ${n2s(v)}.`)}
-  if(L===3){const a=nz(r,-8,8),k=ri(r,1,5);if(r()<.5)return FQ(`f(x) = ${a}√x. Calcule f′(${k*k}).`,[a,2*k],`(√x)′ = ${fr(1,'2√x')}. Donc f′(x) = ${fr(n2s(a),'2√x')}, et f′(${k*k}) = ${fr(n2s(a),`2 × ${k}`)} = ${fxs(a,2*k)}${SMP(a,2*k)}.`);
-   const x=nz(r,-5,5);return FQ(`f(x) = ${fr(n2s(a),'x')}. Calcule f′(${n2s(x)}).`,[-a,x*x],`(${fr(1,'x')})′ = ${fr(M+'1','x²')}. Donc f′(x) = ${fr(n2s(-a),'x²')}, et f′(${n2s(x)}) = ${fxs(-a,x*x)}${SMP(-a,x*x)}.`)}
-  let a,b,c,d,k;do{a=nz(r,-4,4);b=nz(r,-6,6);c=nz(r,-3,3);d=nz(r,-6,6);k=nz(r,-3,3)}while(c*k+d===0||a*d===b*c);const n=a*d-b*c,D=(c*k+d)**2;
-  return FQ(`f(x) = ${fr(PL([a,b]),PL([c,d]))}. Calcule f′(${n2s(k)}).`,[n,D],`Formule (u/v)′ = ${fr('u′v − uv′','v²')}, avec u′ = ${n2s(a)} et v′ = ${n2s(c)}. En haut : ${n2s(a)}(${PL([c,d])}) − ${PR(c)}(${PL([a,b])}) = ${n2s(n)}. Donc f′(x) = ${fr(n2s(n),`(${PL([c,d])})²`)}, et f′(${n2s(k)}) = ${fr(n2s(n),`${PR(c*k+d)}²`)} = ${fxs(n,D)}${SMP(n,D)}.`)}},
+  if(L===3){const t=ri(r,0,3);
+   if(t===0){const a=nz(r,-4,4),b=nz(r,-9,9),k=ri(r,1,4),n=3*a*k*k+b,D=2*k;return FQ(`f(x) = (${PL([a,b])})√x sur ]0 ; +∞[. Calcule f′(${k*k}).`,[n,D],`Produit u × v avec u = ${PL([a,b])}, u′ = ${n2s(a)}, et v = √x, v′ = ${fr(1,'2√x')}. Donc f′(x) = ${n2s(a)}√x + ${fr(PL([a,b]),'2√x')}. En x = ${k*k}, √x = ${k} : f′(${k*k}) = ${n2s(a)} × ${k} + ${fr(n2s(a*k*k+b),2*k)} = ${fxs(n,D)}${SMP(n,D)}.`)}
+   if(t===1){let a,m,x0,b;do{a=nz(r,-6,6);m=ri(r,1,6);x0=ri(r,-5,5);b=m*m-a*x0}while(Math.abs(b)>30);return FQ(`f(x) = √(${PL([a,b])}). Calcule f′(${n2s(x0)}).`,[a,2*m],`(√u)′ = ${fr("u′","2√u")} avec u = ${PL([a,b])} et u′ = ${n2s(a)}. En x = ${n2s(x0)} : u = ${m*m}, √u = ${m}. Donc f′(${n2s(x0)}) = ${fr(n2s(a),`2 × ${m}`)} = ${fxs(a,2*m)}${SMP(a,2*m)}.`)}
+   if(t===2){let a,b,k;do{a=nz(r,-3,3);b=nz(r,-4,4);k=ri(r,-2,2)}while(Math.abs(a*k+b)>3);const n=pick(r,[3,4]),v=n*a*(a*k+b)**(n-1);return Q(`f(x) = (${PL([a,b])})<sup>${n}</sup>. Calcule f′(${n2s(k)}).`,v,`(u<sup>n</sup>)′ = n × u′ × u<sup>n−1</sup>. Ici u = ${PL([a,b])}, u′ = ${n2s(a)} : f′(x) = ${n} × ${PR(a)} × (${PL([a,b])})<sup>${n-1}</sup>. En x = ${n2s(k)}, u = ${n2s(a*k+b)} : f′(${n2s(k)}) = ${n*a} × ${PR(a*k+b)}<sup>${n-1}</sup> = ${n2s(v)}.`)}
+   let a,b,c,d,x0;do{a=nz(r,-3,3);x0=ri(r,-3,3);b=-a*x0;c=nz(r,-5,5);d=nz(r,-6,6)}while(Math.abs(b)>9);const v=c+a*(c*x0+d);
+   return Q(`f(x) = (${PL([c,d])})e<sup>${PL([a,b])}</sup>. Calcule f′(${n2s(x0)}).`,v,`Produit : u = ${PL([c,d])}, u′ = ${n2s(c)} ; v = e<sup>${PL([a,b])}</sup>, v′ = ${n2s(a)}e<sup>${PL([a,b])}</sup>. f′(x) = e<sup>${PL([a,b])}</sup> × (${n2s(c)} + ${PR(a)}(${PL([c,d])})). En x = ${n2s(x0)}, l'exposant vaut 0 et e<sup>0</sup> = 1 : f′(${n2s(x0)}) = ${n2s(c)} + ${PR(a)} × ${PR(c*x0+d)} = ${n2s(v)}.`)}
+  const t=ri(r,0,3);
+  if(t===0){let a,b,k;do{a=nz(r,-4,4);b=nz(r,-9,9);k=ri(r,1,3)}while(a*k*k+b===0||b-a*k*k===0);const n=b-a*k*k,D=2*k*(a*k*k+b)**2;
+   return FQ(`f(x) = ${fr('√x',PL([a,b]))}. Calcule f′(${k*k}).`,[n,D],`Quotient u/v avec u = √x, u′ = ${fr(1,'2√x')} ; v = ${PL([a,b])}, v′ = ${n2s(a)}. f′(x) = ${fr(`${fr(PL([a,b]),'2√x')} − ${PR(a)}√x`,`(${PL([a,b])})²`)}. En x = ${k*k} (√x = ${k}) : numérateur = ${fr(n2s(a*k*k+b),2*k)} − ${n2s(a*k)} = ${fr(n2s(n),2*k)} ; dénominateur = ${PR(a*k*k+b)}² = ${(a*k*k+b)**2}. f′(${k*k}) = ${fxs(n,D)}${SMP(n,D)}.`)}
+  if(t===1){const T=pick(r,[[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[12,5,13]]);const [x0,q,m]=T,c=q*q,s=pick(r,[1,-1]),X=s*x0;
+   return FQ(`f(x) = √(x² + ${c}). Calcule f′(${n2s(X)}).`,[X,m],`(√u)′ = ${fr("u′","2√u")} avec u = x² + ${c}, u′ = 2x. Donc f′(x) = ${fr('2x',`2√(x² + ${c})`)} = ${fr('x',`√(x² + ${c})`)}. En x = ${n2s(X)} : √(${X*X} + ${c}) = ${m}. f′(${n2s(X)}) = ${fxs(X,m)}${SMP(X,m)}.`)}
+  const a=ri(r,2,5),b=nz(r,-5,5),u=`${a}x²${PM(b)}`,cs=pick(r,['cos','sin']),k=ri(r,2,4);
+  if(t===2){const ans=cs==='cos'?`f′(x) = ${M}${2*a}x sin(${u})`:`f′(x) = ${2*a}x cos(${u})`;
+   const ds=cs==='cos'?[`f′(x) = ${2*a}x sin(${u})`,`f′(x) = ${M}sin(${u})`,`f′(x) = ${M}${2*a}x cos(${u})`]:[`f′(x) = ${M}${2*a}x cos(${u})`,`f′(x) = cos(${u})`,`f′(x) = ${2*a}x sin(${u})`];
+   return CH(`f(x) = ${cs}(${u}). Quelle est la dérivée de f ?`,mcq(r,ans,ds),ans,`Formule (${cs} u)′ = ${cs==='cos'?`${M}u′ sin u`:'u′ cos u'}, avec u = ${u} et u′ = ${2*a}x. Le piège : ne pas oublier u′ devant, ni le signe ${M} pour le cosinus.`)}
+  const which=ri(r,0,1);
+  if(which===0){const ans=`f′(x) = ${M}${fr(`${k} sin(${k}x)`,`2√(cos(${k}x))`)}`;return CH(`f(x) = √(cos(${k}x)), là où cos(${k}x) > 0. Quelle est la dérivée de f ?`,mcq(r,ans,[`f′(x) = ${fr(`${k} sin(${k}x)`,`2√(cos(${k}x))`)}`,`f′(x) = ${M}${fr(`sin(${k}x)`,`2√(cos(${k}x))`)}`,`f′(x) = ${fr(1,`2√(${M}${k} sin(${k}x))`)}`]),ans,`(√u)′ = ${fr("u′","2√u")} avec u = cos(${k}x). Et u′ = ${M}${k} sin(${k}x), car (cos(kx))′ = ${M}k sin(kx). Donc f′(x) = ${fr(`${M}${k} sin(${k}x)`,`2√(cos(${k}x))`)}.`)}
+  const ans=`f′(x) = ${fr(`cos(√x)`,'2√x')}`;return CH(`f(x) = sin(√x) sur ]0 ; +∞[. Quelle est la dérivée de f ?`,mcq(r,ans,[`f′(x) = cos(√x)`,`f′(x) = ${fr(`cos(√x)`,'√x')}`,`f′(x) = ${M}${fr(`cos(√x)`,'2√x')}`]),ans,`(sin u)′ = u′ cos u avec u = √x et u′ = ${fr(1,'2√x')}. Donc f′(x) = ${fr(1,'2√x')} × cos(√x) = ${fr('cos(√x)','2√x')}.`)}},
  {id:'tang',t:'Tangente à une courbe',g(r,L){
   const a=nz(r,-3,3),b=nz(r,-6,6),c=nz(r,-9,9),k=nz(r,-3,3),f=x=>a*x*x+b*x+c,m=2*a*k+b,p=f(k)-m*k;
   if(L===1)return Q(`f(x) = ${quadG(a,b,c)}. Quel est le coefficient directeur de la tangente à la courbe au point d'abscisse ${n2s(k)} ?`,m,`C'est le nombre dérivé f′(${n2s(k)}). f′(x) = ${PL([2*a,b])}, donc f′(${n2s(k)}) = ${n2s(m)}.`);
@@ -4421,7 +4435,7 @@ Object.assign(METH,{
 'suites1/geom':'u_n = u₀ × qⁿ. Somme des n + 1 premiers termes : u₀ × (1 − qⁿ⁺¹) ÷ (1 − q).',
 'suites1/exo':'Je calcule quelques termes, je reconnais « + r » ou « × q », puis j\'utilise la formule explicite.',
 'deriv1/taux':'Taux = (f(b) − f(a)) ÷ (b − a). Le nombre dérivé est la limite de ce taux quand l\'écart tend vers 0.',
-'deriv1/deriv':'Je dérive terme à terme avec le tableau des dérivées, puis je remplace x par la valeur demandée.',
+'deriv1/deriv':'Je repère la forme : u × v, u/v, uⁿ, √u, e^u, cos u, sin u. Formules : (uv)′ = u′v + uv′ ; (u/v)′ = (u′v − uv′)/v² ; (√u)′ = u′/(2√u) ; (cos u)′ = −u′ sin u ; (sin u)′ = u′ cos u. Puis je remplace x.',
 'deriv1/tang':'Tangente en a : y = f′(a)(x − a) + f(a). Je calcule f′(a) et f(a) séparément, puis je développe.',
 'deriv1/exo':'f′(x), puis f′(a) (la pente) et f(a) (le point), puis la formule de la tangente.',
 'variations1/sens':'Je calcule f′, j\'étudie son signe (tableau de signes), puis j\'en déduis les variations de f.',
