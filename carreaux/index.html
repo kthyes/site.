@@ -383,6 +383,7 @@ form.shake{animation:shake .35s}
 .ev-grid{height:24mm;margin-top:1.4mm;border:1.3px solid var(--ev);background-image:linear-gradient(#E4E4E4 1px,transparent 1px),linear-gradient(90deg,#E4E4E4 1px,transparent 1px);background-size:4mm 4mm}
 .ev-p2 .ev-grid{height:36mm}.ev-p1 .ev-grid{height:50mm}
 .sg{border-collapse:collapse;margin:8px 0;font-size:.95em}.sg th,.sg td{border:1px solid var(--rule);padding:3px 8px;text-align:center;min-width:22px}.sg th{text-align:left;font-weight:600}
+.vt{border-collapse:collapse;margin:8px 0;font-size:.95em}.vt th,.vt td{border:1px solid var(--rule);padding:4px 10px;text-align:center;min-width:24px}.vt th{text-align:left;font-weight:600}.vt tr.f td{border-left:0;border-right:0;height:76px}.vt tr.f th{vertical-align:middle}.vt td.hi{vertical-align:top}.vt td.lo{vertical-align:bottom}.vt td.ar{vertical-align:middle;font-size:1.35em}.sg,.vt{display:block;max-width:100%;overflow-x:auto}.sg th,.sg td,.vt th,.vt td{white-space:nowrap;padding:3px 6px}.sg .blank,.vt .blank{width:2.7em;min-width:0;max-width:2.7em;height:34px;padding:0 2px;margin:0}.sg select.blank,.vt select.blank{width:2.9em;max-width:2.9em;padding:0 2px}
 .ev-corr h3{margin:14px 0 6px}.ev-corr ol{margin:0 0 8px;padding-left:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px}.ev-corr li{margin:2px 0}.ev-corrp .ev-corr{break-inside:avoid}.ev-ans{font-weight:700;color:var(--green)}.ev-ch{margin:10px 0 2px}.ev-m{margin:0 0 4px;color:#555;font-size:.9em}.ev-ex2{font-size:.88em;color:#333}.ev-ex2 p{margin:2px 0}
 @media print{.prof-tabs{display:none!important}.ev-page{margin:0;box-shadow:none}.ev-page,.ev-page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#ev-out{overflow:visible}}
 .mnav{display:flex;align-items:center;gap:2px;margin:0 auto 0 22px;position:relative;z-index:2}
@@ -3393,6 +3394,40 @@ function fSvg(ys,o={}){const s=28,X0=-5,X1=5,Y0=-4,Y1=5,px=x=>(x-X0)*s,py=y=>(Y1
  g+=`<text x="${P[0][0]+6}" y="${P[0][1]+(ys[1]>ys[0]?20:-10)}" font-family="Instrument Serif,serif" font-size="18" font-style="italic" fill="var(--pen)">C</text>`;
  return`<svg viewBox="-4 -4 ${W+8} ${H+8}" aria-hidden="true">${g}</svg>`}
 const nSol=(ys,h)=>{const xs=new Set();ys.forEach((y,i)=>{if(y===h)xs.add(i)});for(let i=0;i<ys.length-1;i++)if((ys[i]-h)*(ys[i+1]-h)<0)xs.add(i+.5);return xs.size};
+/* --- 2de généralités : inéquations graphiques, tableaux de signes et de variations, droites --- */
+const SGN=['+',M];
+const sgS=v=>v>0?'+':M;
+function sgT(xs,rows){const R=(n,c)=>`<tr><th>${n}</th>${c.map(v=>`<td>${v}</td>`).join('')}</tr>`;
+ return`<table class="sg">${R('x',xs)}${rows.map(([n,c])=>R(n,c)).join('')}</table>`}
+function vtT(xs,vals,arr,up,nm='f'){const n=xs.length;
+ const hi=i=>i===0?!up[0]:i===n-1?up[n-2]:up[i-1];
+ let a='<tr><th>x</th>',b=`<tr class="f"><th>${nm}</th>`;
+ for(let i=0;i<n;i++){a+=`<td>${xs[i]}</td>`;b+=`<td class="${hi(i)?'hi':'lo'}">${vals[i]}</td>`;if(i<n-1){a+='<td></td>';b+=`<td class="ar">${arr[i]}</td>`}}
+ return`<table class="vt">${a}</tr>${b}</tr></table>`}
+const ARW=u=>u?'↗':'↘';
+/* courbe de mkCurve qui coupe y = h seulement en des abscisses entières, sans palier ni point isolé */
+function zCurve(r,h){for(let k=0;k<600;k++){const C=mkCurve(r),ys=C.ys;let ok=ys.some(y=>y>h)&&ys.some(y=>y<h);
+ for(let i=0;ok&&i<9;i++){if(i<8&&(ys[i]-h)*(ys[i+1]-h)<0)ok=false;
+  if(ys[i]===h){const l=i>0?ys[i-1]-h:null,q=i<8?ys[i+1]-h:null;if(l===0||q===0)ok=false;if(l!==null&&q!==null&&l*q>0)ok=false;}}
+ if(ys[0]===h||ys[8]===h)ok=false;
+ if(ok)return C}return null}
+function ineqSet(ys,h,op){const pos=op==='≥'||op==='>',st=op==='>'||op==='<',pts=[];
+ for(let i=0;i<9;i++){const v=ys[i]-h;pts.push({x:i-4,int:true,in:pos?(st?v>0:v>=0):(st?v<0:v<=0)});
+  if(i<8){const s=Math.sign(ys[i]-h)||Math.sign(ys[i+1]-h);pts.push({x:i-3.5,int:false,in:pos?s>0:s<0})}}
+ const out=[];let i=0;while(i<pts.length){if(!pts[i].in){i++;continue}let j=i;while(j+1<pts.length&&pts[j+1].in)j++;
+  const A=pts[i],B=pts[j],a=A.int?A.x:A.x-.5,b=B.int?B.x:B.x+.5;out.push(IV(n2s(a),n2s(b),A.int,B.int));i=j+1}
+ return out.length?'S = '+out.join(' ∪ '):'S = ∅'}
+function lSvg(p,q,b,o={}){const s=26,X0=-5,X1=5,Y0=-5,Y1=5,px=x=>(x-X0)*s,py=y=>(Y1-y)*s,W=px(X1),H=py(Y0);let g='';
+ for(let x=X0;x<=X1;x++)g+=`<line x1="${px(x)}" y1="0" x2="${px(x)}" y2="${H}" stroke="var(--gl)"/>`;
+ for(let y=Y0;y<=Y1;y++)g+=`<line x1="0" y1="${py(y)}" x2="${W}" y2="${py(y)}" stroke="var(--gl)"/>`;
+ g+=`<line x1="0" y1="${py(0)}" x2="${W}" y2="${py(0)}" stroke="var(--soft)" stroke-width="1.6"/><line x1="${px(0)}" y1="0" x2="${px(0)}" y2="${H}" stroke="var(--soft)" stroke-width="1.6"/>`;
+ g+=`<g font-family="Inter,sans-serif" font-size="12" fill="var(--soft)"><text x="${px(1)}" y="${py(0)+15}" text-anchor="middle">1</text><text x="${px(0)-5}" y="${py(1)+4}" text-anchor="end">1</text><text x="${px(0)-5}" y="${py(0)+15}" text-anchor="end">0</text></g>`;
+ const f=x=>b+p*x/q;
+ g+=`<line x1="${px(-6)}" y1="${py(f(-6))}" x2="${px(6)}" y2="${py(f(6))}" stroke="var(--pen)" stroke-width="3" stroke-linecap="round"/>`;
+ if(o.step){const x0=o.x0||0;g+=`<path d="M${px(x0)} ${py(f(x0))} H${px(x0+q)} V${py(f(x0+q))}" fill="none" stroke="var(--orange)" stroke-width="2.4" stroke-dasharray="6 4"/><g font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="var(--orange)"><text x="${px(x0+q/2)}" y="${py(f(x0))+(p>0?16:-7)}" text-anchor="middle">+${q}</text><text x="${px(x0+q)+6}" y="${(py(f(x0))+py(f(x0+q)))/2+4}">${p>0?'+':M}${Math.abs(p)}</text></g><circle cx="${px(0)}" cy="${py(b)}" r="4.5" fill="var(--orange)"/>`}
+ const lx=f(4)>4.3||f(4)<-4.3?(p*q>0?(4.3-b)*q/p:(-4.3-b)*q/p):4;
+ g+=`<text x="${px(lx)+8}" y="${py(f(lx))+(p>0?16:-6)}" font-family="Instrument Serif,serif" font-size="18" font-style="italic" fill="var(--pen)">D</text>`;
+ return`<svg viewBox="-4 -4 ${W+8} ${H+8}" aria-hidden="true">${g}</svg>`}
 function vSvg(A,B,nm='u'){const s=26,W=10,H=7,px=x=>x*s,py=y=>(H-y)*s;let g='';
  for(let x=0;x<=W;x++)g+=`<line x1="${px(x)}" y1="0" x2="${px(x)}" y2="${py(0)}" stroke="var(--gl)"/>`;for(let y=0;y<=H;y++)g+=`<line x1="0" y1="${py(y)}" x2="${px(W)}" y2="${py(y)}" stroke="var(--gl)"/>`;
  const x1=px(A[0]),y1=py(A[1]),x2=px(B[0]),y2=py(B[1]),L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,hx=x2-ux*11,hy=y2-uy*11;
@@ -3923,15 +3958,45 @@ equations2:`<p class="sub">Résoudre, c'est trouver toutes les solutions.</p>
 <h3>Inéquations</h3>
 <div class="rule">Quand on multiplie ou divise par un nombre négatif, on change le sens de l'inégalité.</div>
 <p class="tip">Coup de pouce : pour une inéquation produit, fais un tableau de signes.</p>`,
-fonctions2:`<p class="sub">Lire une courbe, calculer des images.</p>
-<h3>Image et antécédent</h3>
+fonctions2:`<p class="sub">Image, antécédent, courbe, signe, variations, fonctions affines.</p>
+<h3>1. Image et antécédent</h3>
 <div class="rule">Si f(a) = b : b est l'image de a, et a est un antécédent de b.</div>
 <p>Un nombre a une seule image, mais peut avoir 0, 1 ou plusieurs antécédents.</p>
-<h3>Lecture graphique</h3>
-<p>Image : on part de l'axe des abscisses. Antécédents : on part de l'axe des ordonnées, et on trace une droite horizontale.</p>
-<h3>Variations</h3>
-<div class="rule">f est croissante sur I si, sur I, la courbe monte quand on va vers la droite.</div>
-<p class="tip">Coup de pouce : le maximum est une valeur de y, pas de x.</p>`,
+<h3>2. Courbe représentative</h3>
+<div class="rule">La courbe C<sub>f</sub> est formée des points M(x ; f(x)). Un point M(x ; y) est sur C<sub>f</sub> si et seulement si y = f(x).</div>
+<p>Image : on part de x sur l'axe des abscisses, on monte jusqu'à la courbe, on lit l'ordonnée. Antécédents de k : on trace la droite horizontale y = k et on lit les abscisses des points d'intersection.</p>
+<h3>3. Résoudre graphiquement une inéquation</h3>
+<div class="rule">Les solutions de f(x) ≥ k sont les abscisses des points de C<sub>f</sub> situés au-dessus de la droite y = k (ou dessus). Pour f(x) > k, on exclut les points où f(x) = k : crochets ouverts.</div>
+${fSvg([-2,0,1,3,2,1,-1,-2,-1],{h:1})}
+<p class="ex"><span class="note">Exemple</span>Sur ce graphique, f(x) ≥ 1 pour S = [−2 ; 1], et f(x) > 1 pour S = ]−2 ; 1[. Pour f(x) < 1 : S = [−4 ; −2[ ∪ ]1 ; 4].</p>
+<div class="rule">f(x) ≥ g(x) : on garde les abscisses des points où C<sub>f</sub> est au-dessus de C<sub>g</sub>.</div>
+<h3>4. Tableau de signes</h3>
+<div class="rule">Le tableau de signes indique, pour chaque x, si f(x) est positif (+), négatif (−) ou nul (0). Sur la courbe : f(x) > 0 quand C<sub>f</sub> est au-dessus de l'axe des abscisses, f(x) < 0 quand elle est en dessous, f(x) = 0 quand elle le coupe.</div>
+<div class="rule">Signe de ax + b : il s'annule en x = ${fr('−b','a')}. À droite de cette valeur, ax + b est du signe de a ; à gauche, du signe contraire.</div>
+<p class="ex"><span class="note">Exemple</span>f(x) = 2x − 6 s'annule en x = 3, et a = 2 est positif :</p>
+${sgT(['−∞','','3','','+∞'],[['2x − 6',['','−','0','+','']]])}
+<div class="rule">Pour un produit (ax + b)(cx + d) : une ligne par facteur, puis la règle des signes sur la dernière ligne.</div>
+${sgT(['−∞','','−1','','2','','+∞'],[['x + 1',['','−','0','+','','+','']],['x − 2',['','−','','−','0','+','']],['produit',['','+','0','−','0','+','']]])}
+<p>Donc (x + 1)(x − 2) ≤ 0 pour S = [−1 ; 2].</p>
+<h3>5. Variations et tableau de variations</h3>
+<div class="rule">f est croissante sur I si, pour tous a ≤ b de I, f(a) ≤ f(b) : elle conserve l'ordre, la courbe monte. f est décroissante sur I si, pour tous a ≤ b de I, f(a) ≥ f(b) : elle inverse l'ordre, la courbe descend.</div>
+<div class="rule">Le tableau de variations résume ces sens avec des flèches ↗ et ↘. Sous chaque abscisse importante, on écrit son image.</div>
+${vtT(['−4','−1','2','4'],['1','4','−2','3'],['↗','↘','↗'],[true,false,true])}
+<div class="rule">M est le maximum de f sur I s'il existe a dans I tel que f(a) = M et f(x) ≤ M pour tout x de I. De même pour le minimum m : f(x) ≥ m.</div>
+<p class="ex"><span class="note">Lecture</span>Ici, le maximum de f est 4, atteint en x = −1 ; le minimum est −2, atteint en x = 2. Pour tout x de [−4 ; 4] : −2 ≤ f(x) ≤ 4.</p>
+<p class="tip">Coup de pouce : le maximum est une valeur de y, pas de x.</p>
+<h3>6. Fonctions affines</h3>
+<div class="rule">Une fonction affine s'écrit f(x) = ax + b. Sa courbe est une droite. a est le coefficient directeur, b l'ordonnée à l'origine.</div>
+<div class="rule">Lire b : c'est l'ordonnée du point où la droite coupe l'axe des ordonnées. Lire a : à partir d'un point de la droite, on avance de 1 vers la droite et on compte de combien on monte (+) ou on descend (−).</div>
+${lSvg(2,1,-1,{step:true})}
+<p class="ex"><span class="note">Exemple</span>La droite coupe l'axe des ordonnées en −1, donc b = −1. On avance de 1, on monte de 2 : a = 2. Donc f(x) = 2x − 1.</p>
+<div class="rule">À partir de deux images : a = ${fr('f(x₂) − f(x₁)','x₂ − x₁')}, puis on trouve b en remplaçant dans f(x₁) = a × x₁ + b.</div>
+<p class="ex"><span class="note">Exemple</span>f(1) = 5 et f(3) = 9.</p>
+<p>a = ${fr('9 − 5','3 − 1')}<br>a = ${fr('4','2')}<br>a = 2</p>
+<p>f(1) = 5<br>2 × 1 + b = 5<br>b = 5 − 2<br>b = 3</p>
+<p>Donc f(x) = 2x + 3.</p>
+<div class="rule">Si a > 0, f est croissante ; si a < 0, f est décroissante ; si a = 0, f est constante.</div>
+<p class="tip">Coup de pouce : vérifie toujours ton résultat avec la deuxième image : 2 × 3 + 3 = 9. ✓</p>`,
 reference2:`<p class="sub">Carré, inverse et fonctions affines.</p>
 <h3>Fonction carré</h3>
 <div class="rule">x ↦ x² est décroissante sur ]−∞ ; 0] et croissante sur [0 ; +∞[. Son minimum est 0.</div>
@@ -4784,6 +4849,88 @@ LEVELS[1].chapters.push({id:'problemes5',n:46,title:'Problèmes',skills:SK5.prob
 LEVELS[2].chapters.push({id:'problemes4',n:47,title:'Problèmes',skills:SK4P});
 LEVELS[3].chapters.push({id:'problemes3',n:48,title:'Problèmes',skills:SK3P});
 const SKA2=SK.arith4.map(x=>({...x})),FGEN=SKL.fonctions2.filter(x=>x.id==='image'||x.id==='antec'),FVAR=SKL.fonctions2.filter(x=>x.id==='var'||x.id==='exo'),DMIL=SKL.droites2.filter(x=>x.id==='milieu'),DRT=SKL.droites2.filter(x=>x.id!=='milieu'),GS=SKL.suites1.filter(x=>x.id==='terme'),SAG=SKL.suites1.filter(x=>x.id!=='terme'),DV=SKL.deriv1.filter(x=>x.id==='deriv'),ND=SKL.deriv1.filter(x=>x.id!=='deriv');
+/* --- 2de : compléments « Généralités sur les fonctions » --- */
+const FG2=[
+ {id:'ineqg',t:'Inéquations (lecture graphique)',g(r,L){
+  const op=['≥','≤','>','<'][L-1];let C=null,h=0;
+  for(let k=0;k<30&&!C;k++){h=L===3?0:ri(r,-2,3);C=zCurve(r,h)}
+  if(!C){C={ys:[-2,0,1,3,2,1,-1,-2,-1]};h=1}
+  const ys=C.ys,ans=ineqSet(ys,h,op),ds=['≥','≤','>','<'].filter(o=>o!==op).map(o=>ineqSet(ys,h,o));
+  const up=op==='≥'||op==='>',st=op==='>'||op==='<';
+  return CH(`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Résous graphiquement l'inéquation f(x) ${op} ${n2s(h)}.`,mcq(r,ans,ds),ans,
+   `${h===0?'La droite y = 0, c\'est l\'axe des abscisses.':`On trace la droite horizontale y = ${n2s(h)}.`} On garde les abscisses des points de la courbe situés ${up?'au-dessus':'en dessous'} de cette droite${st?' (strictement : les points où f(x) = '+n2s(h)+' sont exclus, crochets ouverts)':' (ou dessus : les points où f(x) = '+n2s(h)+' sont inclus, crochets fermés)'}. Donc ${ans}.`,{visual:fSvg(ys,L<=2?{h}:{})})}},
+ {id:'signes',t:'Tableau de signes',g(r,L){CUR=[];
+  if(L===1){const a=nz(r,-6,6),k=ri(r,-6,6),b=-a*k;
+   return CL(`f(x) = ${PL([a,b])}. Complète le tableau de signes de f(x).`,
+    [[sgT(['−∞','',NBt(k),'','+∞'],[['f(x)',['',SL(SGN,sgS(-a),r),'0',SL(SGN,sgS(a),r),'']]])]],
+    `f(x) = 0 ⟺ ${PL([a,b])} = 0 ⟺ x = ${n2s(k)}. Le coefficient a = ${n2s(a)} est ${a>0?'positif':'négatif'} : f(x) est du signe de a à droite de ${n2s(k)} (${sgS(a)}), et du signe contraire à gauche (${sgS(-a)}).`)}
+  if(L===2){let C=null;for(let k=0;k<30&&!C;k++)C=zCurve(r,0);const ys=C?C.ys:[-2,0,1,3,2,1,-1,-2,-1];
+   const keys=[-4];ys.forEach((y,i)=>{if(y===0&&i>0&&i<8)keys.push(i-4)});keys.push(4);
+   const xs=[],row=[];keys.forEach((x,j)=>{xs.push(n2s(x));row.push(j===0||j===keys.length-1?'':'0');if(j<keys.length-1){const i=x+4,s=Math.sign(ys[i])||Math.sign(ys[i+1]);xs.push('');row.push(SL(SGN,sgS(s),r))}});
+   return CL(`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Complète le tableau de signes de f(x).`,[[sgT(xs,[['f(x)',row]])]],
+    `f(x) = 0 aux abscisses où la courbe coupe l'axe des abscisses : ${keys.slice(1,-1).map(n2s).join(' ; ')}. f(x) > 0 quand la courbe est au-dessus de l'axe, f(x) < 0 quand elle est en dessous.`,fSvg(ys))}
+  if(L===3){let a,b,c,d,k,m;do{a=nz(r,-4,4);k=ri(r,-5,5);c=nz(r,-4,4);m=ri(r,-5,5)}while(k===m);b=-a*k;d=-c*m;
+   const lo=Math.min(k,m),hi=Math.max(k,m),tp=[lo-1,(lo+hi)/2,hi+1],op=pick(r,['≤','<','≥','>']),pos=op==='≥'||op==='>',cl=op==='≤'||op==='≥';
+   const f1=x=>a*x+b,f2=x=>c*x+d,pr=x=>f1(x)*f2(x),z=(v,root)=>v===root?'0':'';
+   const rw=(f,root)=>['',SL(SGN,sgS(f(tp[0])),r),z(lo,root),SL(SGN,sgS(f(tp[1])),r),z(hi,root),SL(SGN,sgS(f(tp[2])),r),''];
+   const outPos=pr(tp[0])>0,L1=`]−∞ ; ${n2s(lo)}${cl?']':'['} ∪ ${cl?'[':']'}${n2s(hi)} ; +∞[`,I1=IV(n2s(lo),n2s(hi),cl,cl),L2=`]−∞ ; ${n2s(lo)}${cl?'[':']'} ∪ ${cl?']':'['}${n2s(hi)} ; +∞[`,I2=IV(n2s(lo),n2s(hi),!cl,!cl);
+   const ans=(outPos===pos)?L1:I1;
+   return CL(`On veut résoudre (${PL([a,b])})(${PL([c,d])}) ${op} 0. Complète le tableau de signes, puis donne l'ensemble des solutions.`,
+    [[sgT(['−∞','',NBt(lo),'',NBt(hi),'','+∞'],[[PL([a,b]),rw(f1,k)],[PL([c,d]),rw(f2,m)],['produit',['',SL(SGN,sgS(pr(tp[0])),r),'0',SL(SGN,sgS(pr(tp[1])),r),'0',SL(SGN,sgS(pr(tp[2])),r),'']]])],
+     ['Donc S = ',SL([L1,I1,L2,I2],ans,r)]],
+    `${PL([a,b])} s'annule en ${n2s(k)} et ${PL([c,d])} s'annule en ${n2s(m)}. Chaque facteur est du signe de son coefficient devant x à droite de sa racine. Règle des signes : le produit est ${outPos?'positif à l\'extérieur des racines et négatif entre elles':'négatif à l\'extérieur des racines et positif entre elles'}. On veut un produit ${pos?'positif':'négatif'}${cl?' ou nul (racines incluses)':' strictement (racines exclues)'} : S = ${ans}.`)}
+  let z1,z2;do{z1=ri(r,-6,5);z2=ri(r,-5,6)}while(z2<=z1);const s0=pick(r,[1,-1]),sg=[s0,-s0,s0],op=pick(r,['≤','<','≥','>']),want=op==='≥'||op==='>'?1:-1,cl=op==='≤'||op==='≥';
+  const set=(w,c)=>{const p=[];if(sg[0]===w)p.push(`]−∞ ; ${n2s(z1)}${c?']':'['}`);if(sg[1]===w)p.push(IV(n2s(z1),n2s(z2),c,c));if(sg[2]===w)p.push(`${c?'[':']'}${n2s(z2)} ; +∞[`);return'S = '+p.join(' ∪ ')};
+  const ans=set(want,cl);
+  return CH(`Voici le tableau de signes d'une fonction f définie sur ℝ. Résous l'inéquation f(x) ${op} 0.`,mcq(r,ans,[set(want,!cl),set(-want,cl),set(-want,!cl)]),ans,
+   `On garde les intervalles où f(x) est ${want>0?'positif (+)':'négatif (−)'}. ${cl?`L'inégalité est large : on inclut ${n2s(z1)} et ${n2s(z2)}, où f(x) = 0.`:`L'inégalité est stricte : on exclut ${n2s(z1)} et ${n2s(z2)}, où f(x) = 0.`} Donc ${ans}.`,{visual:sgT(['−∞','',n2s(z1),'',n2s(z2),'','+∞'],[['f(x)',['',sgS(sg[0]),'0',sgS(sg[1]),'0',sgS(sg[2]),'']]])})}},
+ {id:'vartab',t:'Tableau de variations',g(r,L){CUR=[];
+  const C=mkCurve(r),{ys,t1,t2,d}=C,ks=[-4,t1,t2,4],vs=ks.map(x=>ys[x+4]),up=[d>0,d<0,d>0],full=vtT(ks.map(n2s),vs.map(n2s),up.map(ARW),up);
+  if(L===1)return CL(`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Complète son tableau de variations.`,
+   [[vtT(ks.map(n2s),vs.map(NBt),up.map(u=>SL(['↗','↘'],ARW(u),r)),up)]],
+   `On lit la courbe de gauche à droite. Elle ${d>0?'monte':'descend'} de x = −4 à x = ${n2s(t1)}, ${d>0?'descend':'monte'} jusqu'à x = ${n2s(t2)}, puis ${d>0?'monte':'descend'} jusqu'à x = 4. Sous chaque abscisse, on écrit l'image lue sur la courbe : ${ks.map((x,i)=>`f(${n2s(x)}) = ${n2s(vs[i])}`).join(', ')}.`,fSvg(ys));
+  if(L===2){const mx=Math.max(...vs),mn=Math.min(...vs);let k;do{k=ri(r,mn-1,mx+1)}while(vs.includes(k));
+   let n=0;for(let i=0;i<3;i++)if((vs[i]-k)*(vs[i+1]-k)<0)n++;
+   const t=ri(r,0,2);
+   if(t===0)return Q(`Voici le tableau de variations d'une fonction f sur [−4 ; 4]. Quel est le maximum de f ?`,mx,`On cherche la plus grande valeur de la ligne de f : ${n2s(mx)}. Le maximum est une valeur de f(x), pas de x.`,{visual:full});
+   if(t===1)return Q(`Voici le tableau de variations d'une fonction f sur [−4 ; 4]. Quel est le minimum de f ?`,mn,`On cherche la plus petite valeur de la ligne de f : ${n2s(mn)}.`,{visual:full});
+   return Q(`Voici le tableau de variations d'une fonction f sur [−4 ; 4]. Combien de solutions l'équation f(x) = ${n2s(k)} a-t-elle ?`,n,`Sur chaque flèche, f prend une seule fois chaque valeur comprise entre ses deux extrémités. ${n2s(k)} est atteint sur ${n} flèche${n>1?'s':''} : ${n} solution${n>1?'s':''}.`,{visual:full})}
+  if(L===3){const seg=t1+4>=2?0:2,x0=ks[seg],x1=ks[seg+1],[a,b]=[x0+.5,x1-.5].map(v=>dec(v).replace('-',M)),u=up[seg],ans=u?`f(${a}) < f(${b})`:`f(${a}) > f(${b})`;
+   return CH(`Voici le tableau de variations d'une fonction f sur [−4 ; 4]. Compare f(${a}) et f(${b}).`,[`f(${a}) < f(${b})`,`f(${a}) > f(${b})`,`f(${a}) = f(${b})`],ans,`${a} et ${b} sont dans [${n2s(x0)} ; ${n2s(x1)}], où f est ${u?'croissante : elle conserve l\'ordre':'décroissante : elle inverse l\'ordre'}. Comme ${a} < ${b}, on a ${ans}.`,{visual:full})}
+  const mx=Math.max(...vs),mn=Math.min(...vs),im=vs.filter(v=>v===mx).length===1?ks[vs.indexOf(mx)]:null;
+  const lines=[['Pour tout x de [−4 ; 4] : ',NBt(mn),' ≤ f(x) ≤ ',NBt(mx)]];if(im!==null)lines.push(['Le maximum de f est atteint en x = ',NBt(im)]);
+  return CL(`Voici le tableau de variations d'une fonction f sur [−4 ; 4]. Complète.`,lines,`Le minimum est la plus petite valeur de f dans le tableau (${n2s(mn)}), le maximum la plus grande (${n2s(mx)}). Toutes les valeurs de f(x) sont donc entre les deux.${im!==null?` Le maximum est atteint pour x = ${n2s(im)} : c'est une valeur de x.`:''}`,full)}},
+ {id:'affg',t:'Fonction affine : lire a et b',g(r,L){CUR=[];
+  let p,q,b;do{q=L<=2?1:L===3?pick(r,[2,3]):pick(r,[1,2]);p=nz(r,-3,3);b=ri(r,-3,3)}while(gcd(p,q)!==1||Math.abs(b+p*2/q)>4.5||Math.abs(b-p*2/q)>4.5);
+  const vis=lSvg(p,q,b),aT=q===1?n2s(p):fxs(p,q),ex=`b est l'ordonnée à l'origine : la droite coupe l'axe des ordonnées au point (0 ; ${n2s(b)}), donc b = ${n2s(b)}. Pour a : à partir d'un point de la droite, on avance de ${q} vers la droite et on ${p>0?'monte':'descend'} de ${Math.abs(p)}. a = ${fr(`${p>0?'+':M}${Math.abs(p)}`,`+${q}`)} = ${aT}.`,exo={visual:vis};
+  const T='La droite D représente une fonction affine f(x) = ax + b.';
+  if(L===1)return Q(`${T} Lis graphiquement b.`,b,ex.split('. Pour a')[0]+'.',exo);
+  if(L===2)return Q(`${T} Lis graphiquement le coefficient directeur a.`,p,ex,exo);
+  if(L===3)return FQ(`${T} Lis graphiquement le coefficient directeur a.`,[p,q],ex,exo);
+  return CL(`${T} Détermine son expression.`,[['f(x) = ',NBt(p/q),' x + ',NBt(b)]],ex+` Donc f(x) = ${q===1?PL([p,b]):`${aT}x${PM(b)}`}.`,vis)}},
+ {id:'aff2',t:'Fonction affine : a et b à partir de deux images',g(r,L){CUR=[];
+  if(L<=3){let a,b,x1,x2;do{a=nz(r,-5,5);b=ri(r,-9,9);x1=ri(r,-5,5);x2=ri(r,-5,5)}while(x1===x2);const y1=a*x1+b,y2=a*x2+b;
+   const T=`f est une fonction affine telle que f(${n2s(x1)}) = ${n2s(y1)} et f(${n2s(x2)}) = ${n2s(y2)}.`,
+    ea=`a = ${fr('f(x₂) − f(x₁)','x₂ − x₁')} = ${fr(`${n2s(y2)} − ${PR(y1)}`,`${n2s(x2)} − ${PR(x1)}`)} = ${fr(n2s(y2-y1),n2s(x2-x1))} = ${n2s(a)}.`,
+    eb=`Puis f(${n2s(x1)}) = ${n2s(y1)}, donc ${n2s(a)} × ${PR(x1)} + b = ${n2s(y1)}, d'où b = ${n2s(y1)} − ${PR(a*x1)} = ${n2s(b)}.`;
+   if(L===1)return Q(`${T} Calcule son coefficient directeur a.`,a,ea);
+   if(L===2)return Q(`${T} On écrit f(x) = ax + b. Calcule b.`,b,`${ea} ${eb}`);
+   const ok=PL([a,b]),opts=[...new Set([ok,PL([b,a]),PL([a,-b]),PL([-a,b]),PL([a,y1])])].slice(0,4);
+   return CL(`${T} Complète la recherche de son expression f(x) = ax + b.`,
+    [['a = ',fr('f(x₂) − f(x₁)','x₂ − x₁'),' = ',fr(`${n2s(y2)} − ${PR(y1)}`,`${n2s(x2)} − ${PR(x1)}`),' = ',NBt(a)],
+     [`f(${n2s(x1)}) = ${n2s(y1)}, donc a × ${PR(x1)} + b = ${n2s(y1)}, d'où b = `,NBt(b)],
+     ['Donc f(x) = ',SL(opts,ok,r)]],`${ea} ${eb} Donc f(x) = ${ok}.`)}
+  let x1,x2,y1,y2;do{x1=ri(r,-6,6);x2=ri(r,-6,6);y1=ri(r,-9,9);y2=ri(r,-9,9)}while(x1===x2||y1===y2||(y2-y1)%(x2-x1)===0);const A=y2-y1,B=x2-x1,n=y1*B-A*x1;
+  return FQ(`f est une fonction affine telle que f(${n2s(x1)}) = ${n2s(y1)} et f(${n2s(x2)}) = ${n2s(y2)}. On écrit f(x) = ax + b. Calcule b.`,[n,B],`a = ${fr(`${n2s(y2)} − ${PR(y1)}`,`${n2s(x2)} − ${PR(x1)}`)} = ${fxs(A,B)}${SMP(A,B)}. Puis b = f(${n2s(x1)}) − a × ${PR(x1)} = ${fxs(n,B)}${SMP(n,B)}.`)}}
+];
+FGEN.push(...FG2);
+Object.assign(METH,{
+'fonctions2/ineqg':'f(x) ≥ k : je trace y = k et je garde les abscisses des points de la courbe au-dessus. Inégalité large : crochets fermés aux points où f(x) = k ; stricte : ouverts.',
+'fonctions2/signes':'Je cherche où f(x) = 0, puis le signe entre ces valeurs. ax + b : signe de a à droite de la racine. Produit : une ligne par facteur et règle des signes.',
+'fonctions2/vartab':'Je lis la courbe de gauche à droite : ↗ quand elle monte, ↘ quand elle descend. Sous chaque abscisse, j\'écris son image.',
+'fonctions2/affg':'b : là où la droite coupe l\'axe des ordonnées. a : j\'avance de 1 (ou q) vers la droite et je compte de combien je monte (+) ou je descends (−).',
+'fonctions2/aff2':'a = (f(x₂) − f(x₁)) ÷ (x₂ − x₁). Puis je remplace dans f(x₁) = a × x₁ + b pour trouver b.'
+});
 LEVELS.push(
  {id:'2de',label:'2de',sub:'Seconde',full:'Cahier de seconde',cycle:'lycee',hex:'#C4A6FF',note:'Les chapitres suivent ton livret de seconde, dans le même ordre.',chapters:[
   {id:'nombres2',n:49,title:'Ensembles de nombres et intervalles',skills:SKL.nombres2},
