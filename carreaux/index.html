@@ -4543,7 +4543,13 @@ const pdfU=(L,ch,v)=>`cours/pdf/${L.id}-${CN[L.id][ch.id]}-${v}.pdf`;
 /* Feuilles d'exercices distribuées en classe : on n'en ajoute une qu'après validation de M. Thyes.
    Format : 'niveau-chapitre':[{f:'nom-du-fichier-sans-.pdf',t:'Titre',corrige:true}] -> cours/feuilles/<f>-eleve.pdf et <f>-prof.pdf */
 const FEUILLES={
- '6e-9':[{f:'6e-9-feuille1',t:'Feuille de constructions : triangles et quadrilatères',corrige:false}]
+ '6e-4':[{f:'6e-4-division',t:'Problèmes : la division',corrige:false}],
+ '6e-9':[{f:'6e-9-feuille1',t:'Feuille de constructions : triangles et quadrilatères',corrige:false}],
+ '5e-2':[{f:'5e-2-relatifs',t:'Nombres relatifs : je reprends pas à pas',corrige:false}],
+ '5e-9':[{f:'5e-9-symetries',t:'Symétries et médiatrice',corrige:false}],
+ '4e-2':[{f:'4e-2-priorites',t:'Priorités opératoires et fractions',corrige:false},{f:'4e-2-problemes',t:'Problèmes : calculer avec des fractions',corrige:false}],
+ '4e-5':[{f:'4e-5-lit',t:'Expressions littérales',corrige:false},{f:'4e-5-dev',t:'Développer pour résoudre des problèmes',corrige:false},{f:'4e-5-fact',t:'Factoriser',corrige:false},{f:'4e-5-prog',t:'Programmes de calcul',corrige:false}],
+ '4e-8':[{f:'4e-8-pythagore',t:'Pythagore : sens direct, réciproque et contraposée',corrige:false}]
 };
 const feuillesCard=(L,ch)=>{const k=L.id+'-'+CN[L.id][ch.id],F=FEUILLES[k];if(!F||!F.length)return'';return`<div class="card cours-card" style="--c:${L.hex}"><div><span class="cc-k">Les feuilles d'exercices</span><p>Les feuilles distribuées en classe, à retrouver ici si tu l'as perdue.</p></div><div class="cc-btns">${F.map(x=>`<a class="btn" href="cours/feuilles/${x.f}-eleve.pdf" download="${esc(x.t)} - ${L.label}.pdf" target="_blank" rel="noopener">${esc(x.t)} (PDF)</a>${x.corrige?`<a class="btn ghost" href="cours/feuilles/${x.f}-prof.pdf" download="${esc(x.t)} - corrige.pdf" target="_blank" rel="noopener">Corrigé</a>`:''}`).join('')}</div></div>`};
 const coursCard=(L,ch)=>`<div class="card cours-card" style="--c:${L.hex}"><div><span class="cc-k">Le cours de M. Thyes</span><p>Ton cours du livret en PDF : la version à compléter, et la version corrigée pour vérifier ou rattraper une absence.</p></div><div class="cc-btns"><a class="btn" href="${pdfU(L,ch,'eleve')}" data-pdf="Cours ${L.label} - ${esc(ch.title)} - a completer.pdf" download="Cours ${L.label} - ${esc(ch.title)} - a completer.pdf" target="_blank" rel="noopener">Cours à compléter (PDF)</a><a class="btn ghost" href="${pdfU(L,ch,'prof')}" data-pdf="Cours ${L.label} - ${esc(ch.title)} - corrige.pdf" download="Cours ${L.label} - ${esc(ch.title)} - corrige.pdf" target="_blank" rel="noopener">Cours corrigé (PDF)</a></div></div>`;
