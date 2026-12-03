@@ -1493,7 +1493,7 @@ const rows=(...rs)=>`<div class="calc">${rs.map(([l,e,r])=>`<span class="cl">${l
 /* ---------- rédactions à trous ---------- */
 let CUR=[];
 function NB(a){CUR.push({k:'num',a});return`<input class="blank" data-i="${CUR.length-1}" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Case ${CUR.length}">`}
-function SL(opts,a,r){const o2=shuf(r,opts);CUR.push({k:'sel',a,o:o2});return`<select class="blank${opts.some(o=>o.length>16)?' wide':''}" data-i="${CUR.length-1}" aria-label="Case ${CUR.length}"><option value="">…</option>${o2.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select>`}
+function SL(opts,a,r){const o2=shuf(r,[...new Set(opts)]);CUR.push({k:'sel',a,o:o2});return`<select class="blank${opts.some(o=>o.length>16)?' wide':''}" data-i="${CUR.length-1}" aria-label="Case ${CUR.length}"><option value="">…</option>${o2.map((o,j)=>`<option value="${j}">${SAN(o)}</option>`).join('')}</select>`}
 const TH_P='théorème de Pythagore',TH_RP='réciproque du théorème de Pythagore',TH_CP='contraposée du théorème de Pythagore',TH_T='théorème de Thalès',TH_RT='réciproque du théorème de Thalès',TH_CT='contraposée du théorème de Thalès';
 const LETT=[['A','B','C'],['E','F','G'],['R','S','T'],['M','N','P'],['I','J','K'],['D','E','F']];
 function triV(a,b,la,lb,lc,[R,P,Qv]){
@@ -1692,7 +1692,7 @@ const D4={
   return Q(`Un sac contient ${R} boules rouges et ${T-R} boules bleues. Combien de boules bleues faut-il ajouter pour que la probabilité de tirer une rouge soit ${fr(1,k)} ?`,x,`Il faut ${k} fois plus de boules que de rouges : ${k} × ${R} = ${k*R} boules au total. On en a ${T}, donc ${k*R} − ${T} = ${x} à ajouter.`)}
 };
 D4['angles/triangle']=function(r){const x=ri(r,26,34),diff=180-6*x,m=ri(r,Math.max(0,-diff),20),k=m+diff;
-  return Q(`Dans un triangle ABC : Â = x, B̂ = 2x + ${k} et Ĉ = 3x − ${m} (en degrés). Trouve x.`,x,`x + 2x + ${k} + 3x − ${m} = 180, donc 6x ${k-m<0?M:'+'} ${Math.abs(k-m)} = 180 et x = ${x}. Vérifie : ${x} + ${2*x+k} + ${3*x-m} = 180.`)};
+  return Q(`Dans un triangle ABC : Â = x, B̂ = 2x${k?' + '+k:''} et Ĉ = 3x − ${m} (en degrés). Trouve x.`,x,`x + 2x + ${k} + 3x − ${m} = 180, donc 6x ${k-m<0?M:'+'} ${Math.abs(k-m)} = 180 et x = ${x}. Vérifie : ${x} + ${2*x+k} + ${3*x-m} = 180.`)};
 
 
 /* ---------- révisions espacées ---------- */
@@ -2835,7 +2835,7 @@ SK5.litteral5=[
  {id:'tester',t:'Tester une égalité',g(r,L){
   const x=ri(r,1,6),ok=r()<.5;let a,c;do{a=ri(r,2,6);c=ri(r,2,7)}while(a===c);const b=ri(r,1,9),d=a*x+b-c*x+(ok?0:pick(r,[1,2])),left=a*x+b,right=c*x+d;
   if(d<0)return this.g(r,L);
-  const eq=`${a}x + ${b} = ${c}x ${d<0?M:'+'} ${Math.abs(d)}`;
+  const eq=`${a}x + ${b} = ${c}x${d?` ${d<0?M:'+'} ${Math.abs(d)}`:''}`;
   if(L===1){CUR=[];return{type:'cloze',blanks:CUR,text:`L'égalité ${eq} est-elle vraie pour x = ${x} ? Complète.`,lines:[[`D'une part : ${a} × ${x} + ${b} = `,NB(left)],[`D'autre part : ${c} × ${x} + ${d} = `,NB(right)],['On compare : les deux résultats ',SL(['sont égaux','sont différents'],ok?'sont égaux':'sont différents',r),'.'],['Donc : l\'égalité ',SL([`est vraie pour x = ${x}`,`est fausse pour x = ${x}`],ok?`est vraie pour x = ${x}`:`est fausse pour x = ${x}`,r),'.']],
    explain:rows([`${a} × ${x} + ${b}`,'=',`${a*x} + ${b}`],['','=',`${left}`])+rows([`${c} × ${x} + ${d}`,'=',`${c*x} + ${d}`],['','=',`${right}`])}}
   if(L<4)return YN(`L'égalité ${eq} est-elle vraie pour x = ${x} ?`,ok,`D'une part : ${left}. D'autre part : ${right}. ${ok?'Égaux : vraie.':'Différents : fausse.'}`);
@@ -3773,7 +3773,7 @@ SKL.deriv1=[
   if(L===1){const a=nz(r,-5,5),b=nz(r,-9,9),c=nz(r,-9,9),k=nz(r,-4,4);return Q(`f(x) = ${quadG(a,b,c)}. Calcule f′(${n2s(k)}).`,2*a*k+b,`On dérive terme à terme : (x²)′ = 2x et (x)′ = 1. Une constante a pour dérivée 0. Donc f′(x) = ${PL([2*a,b])}. Puis f′(${n2s(k)}) = ${n2s(2*a)} × ${PR(k)}${PM(b)} = ${n2s(2*a*k+b)}.`)}
   if(L===2){const a=nz(r,-3,3),b=nz(r,-5,5),c=nz(r,-9,9),d=nz(r,-9,9),k=nz(r,-3,3),v=3*a*k*k+2*b*k+c;return Q(`f(x) = ${PL([a,b,c,d])}. Calcule f′(${n2s(k)}).`,v,`(x³)′ = 3x². Donc f′(x) = ${PL([3*a,2*b,c])}. Puis f′(${n2s(k)}) = ${n2s(3*a)} × ${k*k} ${2*b*k<0?'−':'+'} ${Math.abs(2*b*k)}${PM(c)} = ${n2s(v)}.`)}
   if(L===3){const t=ri(r,0,3);
-   if(t===0){const a=nz(r,-4,4),b=nz(r,-9,9),k=ri(r,1,4),n=3*a*k*k+b,D=2*k;return FQ(`f(x) = (${PL([a,b])})√x sur ]0 ; +∞[. Calcule f′(${k*k}).`,[n,D],`Produit u × v avec u = ${PL([a,b])}, u′ = ${n2s(a)}, et v = √x, v′ = ${fr(1,'2√x')}. Donc f′(x) = ${n2s(a)}√x + ${fr(PL([a,b]),'2√x')}. En x = ${k*k}, √x = ${k} : f′(${k*k}) = ${n2s(a)} × ${k} + ${fr(n2s(a*k*k+b),2*k)} = ${fxs(n,D)}${SMP(n,D)}.`)}
+   if(t===0){const a=nz(r,-4,4),b=nz(r,-9,9),k=ri(r,1,4),n=3*a*k*k+b,D=2*k;return FQ(`f(x) = (${PL([a,b])})√x sur ]0 ; +∞[. Calcule f′(${k*k}).`,[n,D],`Produit u × v avec u = ${PL([a,b])}, u′ = ${n2s(a)}, et v = √x, v′ = ${fr(1,'2√x')}. Donc f′(x) = ${n2s(a)}√x + ${fr(PL([a,b]),'2√x')}. En x = ${k*k}, √x = ${k} : f′(${k*k}) = ${n2s(a)} × ${k} ${a*k*k+b<0?'−':'+'} ${fr(Math.abs(a*k*k+b),2*k)} = ${fxs(n,D)}${SMP(n,D)}.`)}
    if(t===1){let a,m,x0,b;do{a=nz(r,-6,6);m=ri(r,1,6);x0=ri(r,-5,5);b=m*m-a*x0}while(Math.abs(b)>30);return FQ(`f(x) = √(${PL([a,b])}). Calcule f′(${n2s(x0)}).`,[a,2*m],`(√u)′ = ${fr("u′","2√u")} avec u = ${PL([a,b])} et u′ = ${n2s(a)}. En x = ${n2s(x0)} : u = ${m*m}, √u = ${m}. Donc f′(${n2s(x0)}) = ${fr(n2s(a),`2 × ${m}`)} = ${fxs(a,2*m)}${SMP(a,2*m)}.`)}
    if(t===2){let a,b,k;do{a=nz(r,-3,3);b=nz(r,-4,4);k=ri(r,-2,2)}while(Math.abs(a*k+b)>3);const n=pick(r,[3,4]),v=n*a*(a*k+b)**(n-1);return Q(`f(x) = (${PL([a,b])})<sup>${n}</sup>. Calcule f′(${n2s(k)}).`,v,`(u<sup>n</sup>)′ = n × u′ × u<sup>n−1</sup>. Ici u = ${PL([a,b])}, u′ = ${n2s(a)} : f′(x) = ${n} × ${PR(a)} × (${PL([a,b])})<sup>${n-1}</sup>. En x = ${n2s(k)}, u = ${n2s(a*k+b)} : f′(${n2s(k)}) = ${n*a} × ${PR(a*k+b)}<sup>${n-1}</sup> = ${n2s(v)}.`)}
    let a,b,c,d,x0;do{a=nz(r,-3,3);x0=ri(r,-3,3);b=-a*x0;c=nz(r,-5,5);d=nz(r,-6,6)}while(Math.abs(b)>9);const v=c+a*(c*x0+d);
@@ -3865,7 +3865,7 @@ SKL.expo1=[
   if(L===1){const a=nz(r,-7,7),b=nz(r,-7,7);return Q(`${E(n2s(a))} × ${E(n2s(b))} = ${E('?')}`,a+b,`e<sup>a</sup> × e<sup>b</sup> = e<sup>a+b</sup>. Exposant : ${n2s(a)} + ${PR(b)} = ${n2s(a+b)}.`)}
   if(L===2){const a=nz(r,-6,6),b=nz(r,-5,5);if(r()<.5)return Q(`${fr(E(n2s(a)),E(n2s(b)))} = ${E('?')}`,a-b,`${fr('e<sup>a</sup>','e<sup>b</sup>')} = e<sup>a−b</sup>. Exposant : ${n2s(a)} − ${PR(b)} = ${n2s(a-b)}.`);return Q(`(${E(n2s(a))})<sup>${n2s(b)}</sup> = ${E('?')}`,a*b,`(e<sup>a</sup>)<sup>n</sup> = e<sup>na</sup>. Exposant : ${n2s(a)} × ${PR(b)} = ${n2s(a*b)}.`)}
   if(L===3){const a=nz(r,-4,4),b=nz(r,-3,3),c=nz(r,-6,6),d=nz(r,-6,6),v=a*b+c-d;return Q(`${fr(`(${E(n2s(a))})<sup>${n2s(b)}</sup> × ${E(n2s(c))}`,E(n2s(d)))} = ${E('?')}`,v,`En haut : ${n2s(a)} × ${PR(b)} + ${PR(c)} = ${n2s(a*b+c)}. Puis ${n2s(a*b+c)} − ${PR(d)} = ${n2s(v)}.`)}
-  const k=ri(r,2,4),m=nz(r,-5,5),n=nz(r,-5,5),v=k+m-n;return Q(`${fr(`(${E('x')})<sup>${k}</sup> × ${E(`${n2s(m)}x`)}`,E(`${n2s(n)}x`))} = ${E('?x')}. Quel nombre remplace le ? ?`,v,`On additionne et on soustrait les exposants : ${k}x + ${PR(m)}x − ${PR(n)}x = ${n2s(v)}x.`)}},
+  const k=ri(r,2,4),m=nz(r,-5,5),n=nz(r,-5,5),v=k+m-n;return Q(`${fr(`(${E('x')})<sup>${k}</sup> × ${E(`${n2s(m)}x`)}`,E(`${n2s(n)}x`))} = ${E('?x')}. Quel nombre remplace le ? ?`,v,`On additionne et on soustrait les exposants : ${k}x + ${PR(m)}x − ${PR(n)}x = ${v===0?'0':n2s(v)+'x'}.`)}},
  {id:'eq',t:'Équations avec exponentielle',g(r,L){
   const E=s=>`e<sup>${s}</sup>`;
   if(L===1){const a=nz(r,-9,9),b=nz(r,-9,9);return Q(`Résous ${E(`x${PM(a)}`)} = ${E(n2s(b))}`,b-a,`Deux exponentielles sont égales quand leurs exposants sont égaux. Donc x${PM(a)} = ${n2s(b)}, puis x = ${n2s(b-a)}.`)}
@@ -4666,7 +4666,7 @@ SK3.carre=[{id:'carre',t:'Équations x² = a',g(r,L){const S=v=>`S = {${v.join('
 SK3.etendue=[{id:'etendue',t:'Étendue et valeur manquante',g(r,L){
  const n=L===1?5:L===2?7:6,s=Array.from({length:n},()=>ri(r,4,20)),mx=Math.max(...s),mn=Math.min(...s);
  if(L<=2)return Q(`Série de notes : ${s.join(' ; ')}. Calcule l'étendue de la série.`,mx-mn,`Étendue = plus grande valeur − plus petite valeur = ${mx} − ${mn} = ${mx-mn}.`)
- if(L===3){let m,t;do{m=ri(r,8,15);t=n*m-s.slice(1).reduce((a,b)=>a+b,0)}while(t<0||t>20);const v=s.slice(1);
+ if(L===3){let m,t,v,g=0;do{v=Array.from({length:n-1},()=>ri(r,6,18));m=ri(r,9,14);t=n*m-v.reduce((a,b)=>a+b,0)}while((t<0||t>20)&&++g<500);if(t<0||t>20){v=[10,12,9,14,11];m=11;t=n*m-56}
   return Q(`Voici ${n-1} notes : ${v.join(' ; ')}. Quelle doit être la ${n}e note pour que la moyenne soit ${m} ?`,t,`Il faut une somme de ${n} × ${m} = ${n*m}. Les ${n-1} notes font ${v.reduce((a,b)=>a+b,0)}. Il manque ${n*m} − ${v.reduce((a,b)=>a+b,0)} = ${t}.`)}
  const e=ri(r,6,14),lo=ri(r,2,8);return Q(`Une série a une étendue de ${e} et sa plus petite valeur est ${lo}. Quelle est sa plus grande valeur ?`,lo+e,`Étendue = max − min, donc max = min + étendue = ${lo} + ${e} = ${lo+e}.`)}}];
 
@@ -4763,7 +4763,7 @@ LL.equations2=(LL.equations2||'')+`<h3>Équations avec des fractions</h3><div cl
 /* ---------- seconde : niveau expert, suite ---------- */
 const X5={nz:(r,a,b)=>{let v;do{v=ri(r,a,b)}while(!v);return v},sq:n=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)===0){m/=i*i;k*=i}return[k,m]},
  rt:(k,m)=>m===1?String(k):(k===1?'':k)+'√'+m,pt:(x,y)=>`(${n2s(x)} ; ${n2s(y)})`,pct:v=>(v>0?'+':'')+NT(v)+' %',
- lin:(m,p)=>`y = ${m===1?'':m===-1?'−':NT(m)}x${p?` ${p<0?'−':'+'} ${NT(Math.abs(p))}`:''}`,ins:(arr,id,sk)=>{const i=arr.findIndex(s=>s.id==='exo');arr.splice(i<0?arr.length:i,0,sk)}};
+ lin:(m,p)=>m===0?`y = ${NT(p)}`:`y = ${m===1?'':m===-1?'−':NT(m)}x${p?` ${p<0?'−':'+'} ${NT(Math.abs(p))}`:''}`,ins:(arr,id,sk)=>{const i=arr.findIndex(s=>s.id==='exo');arr.splice(i<0?arr.length:i,0,sk)}};
 X5.ins(SKL.racines2,'expert',{id:'expert',t:'Calculs avancés (racines, puissances)',g(r,L){
  if(L===1){const b=pick(r,[2,3,5,6,7]),a=ri(r,2,5),c=ri(r,2,5),s=r()<.5?1:-1,k=a+s*c;if(!k)return this.g(r,L);const ok=X5.rt(k,b).replace(/^-/,'−');
   return CH(`Écris A = √${a*a*b} ${s>0?'+':'−'} √${c*c*b} sous la forme a√${b}.`,shuf(r,[...new Set([ok,`√${a*a*b+s*c*c*b}`,X5.rt(a*c,b),X5.rt(a+c,b*2)])]),ok,`<p>On fait apparaître le plus grand carré possible sous chaque racine : ${a*a*b} = ${a*a} × ${b} et ${c*c*b} = ${c*c} × ${b}.</p>`+rows(['A','=',`√${a*a} × √${b} ${s>0?'+':'−'} √${c*c} × √${b}`],['','=',`${a}√${b} ${s>0?'+':'−'} ${c}√${b}`],['','=',ok])+`<p>Attention : √a + √b n'est pas égal à √(a + b).</p>`)}
@@ -5862,6 +5862,14 @@ function check(q,v){
 }
 function selOk(b,v){if(v==='')return false;return b.o?b.o[+v]===b.a:v===b.a}
 
+
+/* ---------- nettoyage d'affichage des écritures mathématiques ---------- */
+function SAN(h){if(h==null)return h;return String(h).split(/(<[^>]+>)/).map(t=>t.startsWith('<')?t:t
+  .replace(/(^|[\s(\[=;:×÷,{])-(?=[\d(√a-zα-ω])/g,'$1−')
+  .replace(/\+ −\s?/g,'− ')
+  .replace(/(^|[\s(=+−])1([xyh])(?![a-zA-Z0-9,])/g,'$1$2')
+  .replace(/(^|[\s(=])0[xy] \+ /g,'$1').replace(/(^|[\s(=])0[xy] − /g,'$1−')
+).join('')}
 /* ---------- composant question ---------- */
 let keyHandler=null;
 document.addEventListener('keydown',e=>{
@@ -5874,16 +5882,17 @@ const DEL=`<svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><p
 const PRAISE=['Bravo !','Exact !','Bien joué !','Parfait !','Yes !'];
 function mountQ(host,q,o){
   let val='',done=false;const isC=q.type==='choice',isZ=q.type==='cloze';
-  const body=isC?`<div class="choices">${q.choices.map((c,i)=>`<button type="button" class="choice" data-i="${i}">${c}</button>`).join('')}</div>`
-    :isZ?`<form class="redac" novalidate>${q.lines.map(l=>`<div class="rl">${l.join('')}</div>`).join('')}<p class="cl-msg" aria-live="polite"></p><button class="btn" type="submit">Valider ma rédaction</button></form>`
+  if(isC){const keep=[],seen=new Map();q.choices.forEach(c=>{const k=SAN(c).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(seen.has(k)){if(c===q.answer)keep[seen.get(k)]=c}else{seen.set(k,keep.length);keep.push(c)}});q=Object.assign({},q,{choices:keep})}
+  const body=isC?`<div class="choices">${q.choices.map((c,i)=>`<button type="button" class="choice" data-i="${i}">${SAN(c)}</button>`).join('')}</div>`
+    :isZ?`<form class="redac" novalidate>${q.lines.map(l=>`<div class="rl">${SAN(l.join(''))}</div>`).join('')}<p class="cl-msg" aria-live="polite"></p><button class="btn" type="submit">Valider ma rédaction</button></form>`
     :`<div class="slot" aria-label="Ta réponse"><span class="val"></span><span class="caret"></span></div>
   <div class="pad">${KEYS.map(k=>`<button type="button" class="key ${k==='ok'?'ok':''} ${k==='del'?'del':''}" data-k="${k}" aria-label="${k==='del'?'Effacer':k==='ok'?'Valider':k}">${k==='ok'?'Valider':k==='del'?DEL:k}</button>`).join('')}</div>`;
-  host.innerHTML=`<div class="q"><div class="q-text">${q.text}</div>${q.visual||''}${body}<div class="fb" aria-live="polite"></div></div>`;
+  host.innerHTML=`<div class="q"><div class="q-text">${SAN(q.text)}</div>${q.visual||''}${body}<div class="fb" aria-live="polite"></div></div>`;
   const qEl=$('.q',host),slot=$('.val',host),fb=$('.fb',host);
   function after(ok,g,wrong){
     if(o.exam){fb.innerHTML=`<p class="corr">Réponse enregistrée.</p><button type="button" class="btn next">${o.nextLabel||'Question suivante'}</button>`;const nb=$('.next',fb);nb.onclick=o.onNext;keyHandler=e=>{if(e.key==='Enter'){e.preventDefault();o.onNext()}};setTimeout(()=>nb.scrollIntoView({block:'nearest'}),60);return}
     qEl.classList.add(ok?'is-ok':'is-ko');if(ok&&isZ){S.exoN=(S.exoN||0)+1;save();checkBadges()}if(ok){fxFly(combo>0&&combo%5===0?'star':'swoosh');setTimeout(()=>fxBurst(),380)}
-    const corr=`<div class="explain">${q.meth?`<p class="meth"><b>La méthode</b>${q.meth}</p>`:''}${fmtExplain(q.explain)}</div>`;
+    const corr=`<div class="explain">${q.meth?`<p class="meth"><b>La méthode</b>${q.meth}</p>`:''}${fmtExplain(SAN(q.explain))}</div>`;
     fb.innerHTML=ok?`<span class="stamp ok">${PRAISE[Math.floor(Math.random()*PRAISE.length)]}</span><span class="gain">+${g} XP</span><details class="see"><summary>Voir la correction</summary>${corr}</details>`
       :`<span class="stamp ko">Pas tout à fait</span>${wrong}${corr}`;
     if(o.after)fb.insertAdjacentHTML('beforeend',o.after);
@@ -5905,7 +5914,7 @@ function mountQ(host,q,o){
     done=true;const ok=check(q,v);const g=o.onAnswer(ok,v);
     if(isC)host.querySelectorAll('.choice').forEach(b=>{b.disabled=true;const c=q.choices[+b.dataset.i];if(o.exam){if(c===v)b.classList.add('picked')}else if(c===q.answer)b.classList.add('right');else if(c===v)b.classList.add('wrong')});
     else $('.pad',host).classList.add('locked');
-    after(ok,g,`<p class="corr">La bonne réponse : <strong>${q.display}</strong></p>`);
+    after(ok,g,`<p class="corr">La bonne réponse : <strong>${SAN(q.display)}</strong></p>`);
   }
   if(isZ){
     keyHandler=null;const form=$('form.redac',host);
@@ -5914,7 +5923,7 @@ function mountQ(host,q,o){
       if(els.some(el=>!el.value.trim())){$('.cl-msg',host).textContent='Complète toutes les cases avant de valider.';form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');return}
       done=true;let good=0;$('.cl-msg',host).textContent='';
       els.forEach(el=>{const b=q.blanks[+el.dataset.i],ok=b.k==='num'?check({type:'num',answer:b.a},el.value.trim()):selOk(b,el.value);if(ok)good++;el.disabled=true;if(o.exam)return;el.classList.add(ok?'good':'bad');
-        if(!ok)el.insertAdjacentHTML('afterend',`<span class="fix">${b.k==='num'?numD(b.a):b.a}</span>`)});
+        if(!ok)el.insertAdjacentHTML('afterend',`<span class="fix">${b.k==='num'?numD(b.a):SAN(b.a)}</span>`)});
       const ok=good===els.length,g=o.onAnswer(ok,els.map(e=>e.value).join(' ; '));form.querySelector('button[type=submit]').remove();
       after(ok,g,`<p class="corr">${good} case${good>1?'s':''} juste${good>1?'s':''} sur ${els.length}. La bonne réponse est en vert à côté de chaque case fausse.</p>`);
     };
