@@ -1492,8 +1492,8 @@ const rows=(...rs)=>`<div class="calc">${rs.map(([l,e,r])=>`<span class="cl">${l
 
 /* ---------- rédactions à trous ---------- */
 let CUR=[];
-function NB(a){CUR.push({k:'num',a});return`<input class="blank" data-i="${CUR.length-1}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Case ${CUR.length}">`}
-function SL(opts,a,r){CUR.push({k:'sel',a});return`<select class="blank${opts.some(o=>o.length>16)?' wide':''}" data-i="${CUR.length-1}" aria-label="Case ${CUR.length}"><option value="">…</option>${shuf(r,opts).map(o=>`<option>${o}</option>`).join('')}</select>`}
+function NB(a){CUR.push({k:'num',a});return`<input class="blank" data-i="${CUR.length-1}" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Case ${CUR.length}">`}
+function SL(opts,a,r){const o2=shuf(r,opts);CUR.push({k:'sel',a,o:o2});return`<select class="blank${opts.some(o=>o.length>16)?' wide':''}" data-i="${CUR.length-1}" aria-label="Case ${CUR.length}"><option value="">…</option>${o2.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select>`}
 const TH_P='théorème de Pythagore',TH_RP='réciproque du théorème de Pythagore',TH_CP='contraposée du théorème de Pythagore',TH_T='théorème de Thalès',TH_RT='réciproque du théorème de Thalès',TH_CT='contraposée du théorème de Thalès';
 const LETT=[['A','B','C'],['E','F','G'],['R','S','T'],['M','N','P'],['I','J','K'],['D','E','F']];
 function triV(a,b,la,lb,lc,[R,P,Qv]){
@@ -5848,7 +5848,7 @@ const stars=(n,max=3)=>`<span class="stars" aria-label="${n} étoile${n>1?'s':''
 /* ---------- vérification ---------- */
 function check(q,v){
   if(q.type==='choice')return v===q.answer;
-  const s=v.replace(/−/g,'-').replace(/,/g,'.').replace(/\s/g,'');
+  const s=String(v).replace(/[−–—‒﹣－]/g,'-').replace(/,/g,'.').replace(/\s/g,'').replace(/^\+/,'').replace(/\.$/,'');
   if(q.type==='frac'){
     if(/^-?\d+\.\d+$/.test(s))return !q.irreducible&&Math.abs(parseFloat(s)-q.answer[0]/q.answer[1])<1e-9;
     const m=s.match(/^(-?\d+)(?:\/(-?\d+))?$/);if(!m)return false;
@@ -5856,9 +5856,11 @@ function check(q,v){
     if(n*q.answer[1]!==d*q.answer[0])return false;
     return !q.irreducible||gcd(n,d)===1;
   }
-  if(!/^-?\d+(\.\d+)?$/.test(s))return false;
+  const fm=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);if(fm&&+fm[2]!==0)return Math.abs(fm[1]/fm[2]-q.answer)<1e-9;
+  if(!/^-?(\d+(\.\d*)?|\.\d+)$/.test(s))return false;
   return Math.abs(parseFloat(s)-q.answer)<1e-9;
 }
+function selOk(b,v){if(v==='')return false;return b.o?b.o[+v]===b.a:v===b.a}
 
 /* ---------- composant question ---------- */
 let keyHandler=null;
@@ -5901,7 +5903,7 @@ function mountQ(host,q,o){
   function submit(v){
     if(!v){const t=$('.slot',host);t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');return}
     done=true;const ok=check(q,v);const g=o.onAnswer(ok,v);
-    if(isC)host.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(o.exam){if(b.textContent===v)b.classList.add('picked')}else if(b.textContent===q.answer)b.classList.add('right');else if(b.textContent===v)b.classList.add('wrong')});
+    if(isC)host.querySelectorAll('.choice').forEach(b=>{b.disabled=true;const c=q.choices[+b.dataset.i];if(o.exam){if(c===v)b.classList.add('picked')}else if(c===q.answer)b.classList.add('right');else if(c===v)b.classList.add('wrong')});
     else $('.pad',host).classList.add('locked');
     after(ok,g,`<p class="corr">La bonne réponse : <strong>${q.display}</strong></p>`);
   }
@@ -5911,14 +5913,14 @@ function mountQ(host,q,o){
       const els=[...form.querySelectorAll('.blank')];
       if(els.some(el=>!el.value.trim())){$('.cl-msg',host).textContent='Complète toutes les cases avant de valider.';form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');return}
       done=true;let good=0;$('.cl-msg',host).textContent='';
-      els.forEach(el=>{const b=q.blanks[+el.dataset.i],ok=b.k==='num'?check({type:'num',answer:b.a},el.value.trim()):el.value===b.a;if(ok)good++;el.disabled=true;if(o.exam)return;el.classList.add(ok?'good':'bad');
+      els.forEach(el=>{const b=q.blanks[+el.dataset.i],ok=b.k==='num'?check({type:'num',answer:b.a},el.value.trim()):selOk(b,el.value);if(ok)good++;el.disabled=true;if(o.exam)return;el.classList.add(ok?'good':'bad');
         if(!ok)el.insertAdjacentHTML('afterend',`<span class="fix">${b.k==='num'?numD(b.a):b.a}</span>`)});
       const ok=good===els.length,g=o.onAnswer(ok,els.map(e=>e.value).join(' ; '));form.querySelector('button[type=submit]').remove();
       after(ok,g,`<p class="corr">${good} case${good>1?'s':''} juste${good>1?'s':''} sur ${els.length}. La bonne réponse est en vert à côté de chaque case fausse.</p>`);
     };
   }else{
     host.querySelectorAll('.key').forEach(b=>b.onclick=()=>press(b.dataset.k));
-    host.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(!done)submit(b.textContent)});
+    host.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(!done)submit(q.choices[+b.dataset.i])});
     keyHandler=e=>{
       if(done)return;
       if(isC){const i=parseInt(e.key,10)-1;if(q.choices[i]!=null)submit(q.choices[i]);return}
