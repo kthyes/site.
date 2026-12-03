@@ -1002,7 +1002,7 @@ function genVol(r){
   if(t===2){const R=ri(r,1,6),h=ri(r,3,15),V=Math.round(Math.PI*R*R*h/3);
     return{text:`Un cône a un rayon de ${R} cm et une hauteur de ${h} cm. Calcule son volume, arrondi à l'unité (en cm³).`,type:'num',answer:V,display:String(V),explain:`V = π × ${R}² × ${h} ÷ 3 = π × ${R*R} × ${h} ÷ 3 ≈ ${V}.`}}
   const n=pick(r,[3,4,5,6,8]),w=pick(r,[['faces',n+1],['arêtes',2*n],['sommets',n+1]]);
-  return{text:`Combien de ${w[0]} a une pyramide à base ${POLY[n]} ?`,type:'num',answer:w[1],display:String(w[1]),
+  return{text:`Combien ${w[0]==='arêtes'?'d\'':'de '}${w[0]} a une pyramide à base ${POLY[n]} ?`,type:'num',answer:w[1],display:String(w[1]),
     explain:`Base à ${n} côtés : ${n+1} faces (la base + ${n} triangles), ${2*n} arêtes et ${n+1} sommets.`}
 }
 function fmtH(t){const h=Math.floor(t),m=Math.round((t-h)*60);return h?(m?`${h} h ${m} min`:`${h} h`):`${m} min`}
@@ -1406,7 +1406,7 @@ SK.transfo=[
 ];
 SK.volumes=[
  {id:'elements',t:'Faces, arêtes, sommets',g(r,L){
-  if(L<3){const n=pick(r,L===1?[3,4]:[5,6,8]),w=pick(r,[['faces',n+1],['arêtes',2*n],['sommets',n+1]]);return Q(`Combien de ${w[0]} a une pyramide à base ${POLY[n]} ?`,w[1],`Base à ${n} côtés : ${n+1} faces, ${2*n} arêtes, ${n+1} sommets.`)}
+  if(L<3){const n=pick(r,L===1?[3,4]:[5,6,8]),w=pick(r,[['faces',n+1],['arêtes',2*n],['sommets',n+1]]);return Q(`Combien ${w[0]==='arêtes'?'d\'':'de '}${w[0]} a une pyramide à base ${POLY[n]} ?`,w[1],`Base à ${n} côtés : ${n+1} faces, ${2*n} arêtes, ${n+1} sommets.`)}
   const n=ri(r,3,10);return Q(`Une pyramide a ${2*n} arêtes. Combien de côtés a sa base ?`,n,`Une pyramide dont la base a n côtés a 2n arêtes : n = ${2*n} ÷ 2 = ${n}.`)}},
  {id:'pyr',t:'Volume d\'une pyramide',g(r,L){
   if(L===1){const c=ri(r,2,9),h=3*ri(r,1,5),V=c*c*h/3;return Q(`Une pyramide a une base carrée de côté ${c} cm et une hauteur de ${h} cm. Calcule son volume (en cm³).`,V,`Aire de la base : ${c} × ${c} = ${c*c}. V = ${c*c} × ${h} ÷ 3 = ${V}.`)}
@@ -1652,9 +1652,9 @@ const D4={
 'equations/resoudre'(r){const x0=ri(r,-8,8);let a,c;do{a=ri(r,2,6);c=nz(r,-5,5)}while(a===c);const b=nz(r,-6,6),d=a*(x0+b)-c*x0;
   return Q(`Résous : ${a}(${lin(1,b)}) = ${lin(c,d)}`,x0,`On développe : ${lin(a,a*b)} = ${lin(c,d)}. Puis ${lin(a-c,0)} = ${n2s(d)} − ${rel(a*b)} = ${n2s(d-a*b)}, donc x = ${n2s(x0)}.`)},
 'equations/pb'(r){const p2=ri(r,2,6),g=ri(r,1,4),p1=p2+g,n0=ri(r,5,20),f=g*n0;
-  return Q(`Formule A : ${p1} € la séance. Formule B : abonnement de ${f} € puis ${p2} € la séance. Pour combien de séances les deux formules coûtent-elles le même prix ?`,n0,`On pose ${p1}x = ${f} + ${p2}x, donc ${g}x = ${f} et x = ${n0}. Au-delà, la formule B devient moins chère.`)},
+  return Q(`Formule A : ${p1} € la séance. Formule B : abonnement de ${f} € puis ${p2} € la séance. Pour combien de séances les deux formules coûtent-elles le même prix ?`,n0,`On pose ${p1}x = ${f} + ${p2}x, donc ${g===1?`x = ${f}`:`${g}x = ${f} et x = ${n0}`}. Au-delà, la formule B devient moins chère.`)},
 'angles/paral'(r){const x0=ri(r,10,30);let a,c;do{a=ri(r,2,5);c=ri(r,a+1,7)}while(false);const ang=ri(r,40,140),b=ang-a*x0,d=ang-c*x0;
-  return Q(`(d) // (d′). Deux angles alternes-internes mesurent (${lin(a,b)})° et (${lin(c,d)})°. Trouve x.`,x0,`Les angles sont égaux : ${lin(a,b)} = ${lin(c,d)}, donc ${lin(c-a,0)} = ${n2s(b-d)} et x = ${x0}. Chaque angle mesure ${ang}°.`)},
+  return Q(`(d) // (d′). Deux angles alternes-internes mesurent (${lin(a,b)})° et (${lin(c,d)})°. Trouve x.`,x0,`Les angles sont égaux : ${lin(a,b)} = ${lin(c,d)}, donc ${c-a===1?`x = ${x0}`:`${lin(c-a,0)} = ${n2s(b-d)} et x = ${x0}`}. Chaque angle mesure ${ang}°.`)},
 'angles/triangle'(r){let x,k,m;do{x=ri(r,15,40);k=ri(r,0,30);m=ri(r,0,20)}while(180-x-(2*x+k)-0<=0||true&&(6*x+k-m!==180));return null},
 'pythagore/hyp'(r){const [a,b,c,d]=pick(r,[[2,3,6,7],[1,2,2,3],[2,6,9,11],[4,4,7,9],[2,10,11,15],[6,6,7,11],[3,4,12,13],[2,4,4,6]]);
   return Q(`ABC est rectangle en B avec AB = ${a} cm et BC = ${b} cm. ACD est rectangle en C avec CD = ${c} cm. Calcule AD (en cm).`,d,`Dans ABC : AC² = ${a}² + ${b}² = ${a*a+b*b}. Dans ACD : AD² = AC² + CD² = ${a*a+b*b} + ${c*c} = ${d*d}, donc AD = ${d}. Pas besoin de calculer AC lui-même !`)},
@@ -1671,7 +1671,7 @@ const D4={
 'transfo/reco'(r){const [q,a,e]=pick(r,[['Deux symétries axiales successives d\'axes parallèles équivalent à une…','Translation','Le motif « avance » de deux fois l\'écart entre les axes.'],['Deux symétries axiales successives d\'axes perpendiculaires équivalent à une…','Symétrie centrale','Le centre est le point d\'intersection des axes.'],['Deux symétries centrales successives équivalent à une…','Translation','Le vecteur vaut deux fois celui qui va du 1er centre au 2nd.'],['Deux rotations de même centre, de 30° puis 60°, équivalent à une…','Rotation','Une rotation de 90° de même centre.']]);return CH(q,TR,a,e)},
 'transfo/prop'(r){const n=pick(r,[5,8,9,10,12,15,18,20,24,36]);return Q(`Une rosace est construite par rotations successives de ${360/n}° autour de son centre. Combien a-t-elle de motifs ?`,n,`360 ÷ ${360/n} = ${n} motifs.`)},
 'volumes/elements'(r){const n=ri(r,5,14),w=pick(r,[['sommets','arêtes',n+1,2*n],['faces','arêtes',n+1,2*n],['arêtes','sommets',2*n,n+1]]);
-  return Q(`Une pyramide a ${w[2]} ${w[0]}. Combien a-t-elle d'${w[1]} ?`,w[3],`Base à n côtés : n + 1 sommets, n + 1 faces, 2n arêtes. Ici n = ${n}, donc ${w[3]} ${w[1]}.`)},
+  return Q(`Une pyramide a ${w[2]} ${w[0]}. Combien a-t-elle ${w[1]==='arêtes'?'d\'':'de '}${w[1]} ?`,w[3],`Base à n côtés : n + 1 sommets, n + 1 faces, 2n arêtes. Ici n = ${n}, donc ${w[3]} ${w[1]}.`)},
 'volumes/pyr'(r){const c=pick(r,[10,20,30,15,25]),h=3*ri(r,3,10),V=c*c*h/3;
   return Q(`Une pyramide à base carrée de côté ${c} cm a une hauteur de ${h} cm. Quel est son volume en litres ?`,V/1000,`V = ${c} × ${c} × ${h} ÷ 3 = ${V} cm³. Or 1 L = 1 000 cm³, donc ${dec(V/1000)} L.`)},
 'volumes/cone'(r){const R=ri(r,2,6),h=ri(r,4,15),V=Math.round(Math.PI*R*R*h/3),hh=r1(3*V/(Math.PI*R*R));
@@ -2415,7 +2415,7 @@ function renderChapter(L,ch){
   const key=L.id+'/'+ch.id,b=S.best[key]||0,idx=L.chapters.indexOf(ch)+1;
   app.innerHTML=`<a class="crumb" href="#niveau-${L.id}">Cahier de ${L.label}</a>
   <section class="ch-head" style="--c:${L.hex}"><span class="ch-num">Chapitre ${idx}</span><h1>${ch.title}</h1></section>
-  ${hasCours(L,ch)?coursCard(L,ch):''}
+  ${hasCours(L,ch)?coursCard(L,ch):''}${feuillesCard(L,ch)}
   ${LESSONS[ch.id]?`<details class="card lesson-d" ><summary>Lire le cours ici${L.cycle==='lycee'?' (en détail)':''}</summary><div class="lesson lesson-in">${LESSONS[ch.id]||''}</div></details>`:''}
   ${profOk()?`<div class="cta-row" style="margin:4px 0 0"><a class="btn ghost" href="#projo-${L.id}-${ch.id}">Projeter ce chapitre en classe</a></div>`:''}
   <h2 class="h2s">Les paliers</h2>
@@ -2601,13 +2601,13 @@ SK6.droites6=[
  {id:'notation',t:'Droite, segment, demi-droite',g(r,L){
   const N=[['[AB]','le segment d\'extrémités A et B'],['(AB)','la droite qui passe par A et B'],['[AB)','la demi-droite d\'origine A qui passe par B'],['AB','la longueur du segment [AB]']];
   if(L<3){const [s,m]=pick(r,L===1?N.slice(0,2):N);return CH(`Que désigne ${s} ?`,N.map(x=>x[1]),m,`Crochet : la ligne s'arrête au point. Parenthèse : la ligne continue. Sans rien : c'est un nombre, une longueur.`)}
-  if(L===3){const [q,a,e]=pick(r,[['Trois points sont alignés quand…','ils appartiennent à une même droite','C\'est la définition de l\'alignement.'],['Un point C appartient à (AB) mais pas à [AB]. Alors C est…','sur la droite, en dehors du segment','La droite continue au-delà de A et B, pas le segment.'],['Le symbole ∈ signifie…','appartient à','B ∈ (AC) se lit « B appartient à la droite (AC) ».']]);return CH(q,mcq(r,a,['appartient à','ils appartiennent à une même droite','sur la droite, en dehors du segment','n\'appartient pas à','ils sont à la même distance']),a,e)}
+  if(L===3){const [q,a,e]=pick(r,[['Trois points sont alignés quand…','ils appartiennent à une même droite','C\'est la définition de l\'alignement.'],['Un point C appartient à (AB) mais pas à [AB]. Alors C est…','sur la droite, en dehors du segment','La droite continue au-delà de A et B, pas le segment.'],['Le symbole ∈ signifie…','appartient à','B ∈ (AC) se lit « B appartient à la droite (AC) ».']]);return CH(q,a==='sur la droite, en dehors du segment'?shuf(r,[a,'sur le segment [AB]','en dehors de la droite (AB)','au milieu de [AB]']):a==='appartient à'?shuf(r,[a,'n\'appartient pas à','est parallèle à','est perpendiculaire à']):shuf(r,[a,'ils sont à la même distance','ils forment un triangle','ils sont sur un même cercle']),a,e)}
   const [q,a,e]=pick(r,[['Par deux points distincts, combien de droites passe-t-il ?','1','Une seule droite passe par deux points distincts.'],['Par un point, combien de droites passe-t-il ?','une infinité','On peut en tracer autant qu\'on veut.'],['Combien de segments différents peut-on tracer avec 4 points dont 3 ne sont jamais alignés ?','6','AB, AC, AD, BC, BD, CD : 6 segments.']]);return CH(q,mcq(r,a,['1','2','6','une infinité','4']),a,e)}},
  {id:'mesures',t:'Milieu, cercle et longueurs',g(r,L){
   if(L===1){const d=2*ri(r,2,9);return Q(`Un cercle a un diamètre de ${d} cm. Quel est son rayon (en cm) ?`,d/2,`Le diamètre est le double du rayon : ${d} ÷ 2 = ${d/2}.`)}
   if(L===2){const d=ri(r,5,19);return Q(`M est le milieu de [KC] et KC = ${d} cm. Combien mesure KM (en cm) ?`,d/2,`Le milieu partage le segment en deux longueurs égales : ${d} ÷ 2 = ${dec(d/2)}.`)}
   if(L===3){const a=rd(ri(r,15,60)/10),b=rd(ri(r,15,60)/10);return Q(`A, B et C sont alignés dans cet ordre. AB = ${dec(a)} cm et BC = ${dec(b)} cm. Combien mesure AC (en cm) ?`,rd(a+b),`B est entre A et C : AC = AB + BC = ${dec(a)} + ${dec(b)} = ${dec(rd(a+b))}.`)}
-  const R=ri(r,2,6),d=ri(r,1,2*R-1);return Q(`Un cercle a pour centre O et pour rayon ${R} cm. Le point M est à ${d} cm de O. Combien de cm faut-il ajouter pour atteindre le cercle en partant de O, en passant par M ?`,R-d,`Tous les points du cercle sont à ${R} cm de O. Il reste ${R} − ${d} = ${R-d} cm.`)}}
+  const R=ri(r,3,9),d=ri(r,1,R-1);return Q(`Un cercle a pour centre O et pour rayon ${R} cm. Le point M est à ${d} cm de O (à l'intérieur du cercle). Combien de cm faut-il ajouter pour atteindre le cercle en partant de O, en passant par M ?`,R-d,`Tous les points du cercle sont à ${R} cm de O. Il reste ${R} − ${d} = ${R-d} cm.`)}}
 ];
 SK6.perp6=[
  {id:'props',t:'Perpendiculaires et parallèles',g(r,L){
@@ -2642,7 +2642,7 @@ SK6.angles6=[
 SK6.triangles6=[
  {id:'nature',t:'Triangles et quadrilatères',g(r,L){
   if(L===1){const [q,a,e]=pick(r,[['Un triangle qui a deux côtés de même longueur est…','isocèle','Isocèle : deux côtés égaux.'],['Un triangle qui a trois côtés de même longueur est…','équilatéral','Équilatéral : trois côtés égaux.'],['Un triangle qui a un angle droit est…','rectangle','Rectangle : un angle droit.']]);return CH(q,['isocèle','équilatéral','rectangle','quelconque'],a,e)}
-  if(L===2){const [q,a,e]=pick(r,[['Quel quadrilatère a 4 angles droits et des diagonales de même longueur ?','Rectangle','Le rectangle.'],['Quel quadrilatère a 4 côtés de même longueur et des diagonales perpendiculaires ?','Losange','Le losange (un carré aussi, mais sans angle droit imposé, c\'est le losange).'],['Quel quadrilatère est à la fois un rectangle et un losange ?','Carré','Le carré.']]);return CH(q,['Rectangle','Losange','Carré','Trapèze'],a,e)}
+  if(L===2){const [q,a,e]=pick(r,[['Quel quadrilatère a 4 angles droits et des diagonales de même longueur ?','Rectangle','Le rectangle.'],['Un quadrilatère a 4 côtés de même longueur, mais on ne sait rien de ses angles. C\'est forcément un…','Losange','Si un quadrilatère a 4 côtés de même longueur, alors c\'est un losange. Ce n\'est pas forcément un carré : il faudrait aussi un angle droit.'],['Quel quadrilatère est à la fois un rectangle et un losange ?','Carré','Le carré.']]);return CH(q,['Rectangle','Losange','Carré','Trapèze'],a,e)}
   if(L===3){const [q,ok,e]=pick(r,[['Un carré est un rectangle.',true,'Il a 4 angles droits.'],['Un rectangle est un carré.',false,'Ses 4 côtés ne sont pas forcément égaux.'],['Un carré est un losange.',true,'Il a 4 côtés égaux.'],['Un losange a toujours 4 angles droits.',false,'Pas forcément.'],['Les diagonales d\'un losange sont perpendiculaires.',true,'Oui, c\'est une propriété du losange.']]);return YN(`Vrai ? « ${q} »`,ok,e)}
   const n=2*ri(r,4,12);return Q(`Avec ${n} allumettes posées bout à bout, combien de rectangles différents (côtés entiers, carré compris) peut-on former ?`,Math.floor(n/4),`Longueur + largeur = ${n/2}. Les couples possibles : ${Array.from({length:Math.floor(n/4)},(_,i)=>`${n/2-i-1} et ${i+1}`).join(', ')}. Donc ${Math.floor(n/4)}.`)}},
  {id:'perimetre',t:'Périmètre de triangles et losanges',g(r,L){
@@ -2908,7 +2908,7 @@ SK5.symc5=[
   if(L===1){CUR=[];return{type:'cloze',blanks:CUR,text:`[A′B′] est le symétrique de [AB] par rapport à O, et AB = ${a} cm. Complète.`,lines:[[`On sait que : [A′B′] est le symétrique de [AB] par rapport à O, et AB = ${a} cm.`],['Or : la symétrie centrale ',SL(['conserve les longueurs','double les longueurs','change les longueurs'],'conserve les longueurs',r),'.'],['Donc : A′B′ = ',NB(a),' cm.']],explain:`<p>La symétrie centrale conserve les longueurs : A′B′ = AB = ${a} cm.</p>`}}
   if(L===2)return CH(`(A′B′) est la symétrique de la droite (AB) par rapport à O. Que peut-on dire de ces droites ?`,['Elles sont parallèles','Elles sont perpendiculaires','Elles se coupent en O toujours'],'Elles sont parallèles',`Le symétrique d'une droite par une symétrie centrale est une droite parallèle.`);
   if(L===3){const o=rd(ri(r,15,60)/10);return Q(`A′ est le symétrique de A par rapport à O, et OA = ${dec(o)} cm. Combien mesure AA′ ?`,rd(2*o),`O est le milieu de [AA′] : AA′ = 2 × ${dec(o)} = ${dec(rd(2*o))} cm.`)}
-  const [q,a2,e]=pick(r,[['Une droite et sa symétrique par une symétrie AXIALE sont…','pas toujours parallèles','Seule la symétrie centrale donne toujours des parallèles.'],['La symétrie centrale correspond à…','un demi-tour','Un demi-tour autour du centre.'],['La symétrie axiale correspond à…','un pliage','Un pliage le long de l\'axe.']]);return CH(q,['un demi-tour','un pliage','pas toujours parallèles','toujours perpendiculaires'],a2,e)}},
+  const [q,a2,e]=pick(r,[['Une droite et sa symétrique par une symétrie AXIALE sont…','pas toujours parallèles','Seule la symétrie centrale donne toujours des parallèles.'],['La symétrie centrale correspond à…','un demi-tour','Un demi-tour autour du centre.'],['La symétrie axiale correspond à…','un pliage','Un pliage le long de l\'axe.']]);return CH(q,a2==='pas toujours parallèles'?['toujours parallèles','pas toujours parallèles','toujours perpendiculaires','toujours confondues']:['un demi-tour','un pliage','un glissement','un agrandissement'],a2,e)}},
  {id:'centre',t:'Centre de symétrie',g(r,L){
   if(L===1){const [f,ok]=pick(r,[['un parallélogramme',true],['un cercle',true],['un triangle équilatéral',false],['un rectangle',true],['un triangle isocèle',false]]);return YN(`${f[0].toUpperCase()+f.slice(1)} a-t-il un centre de symétrie ?`,ok,ok?`Oui : ${f==='un cercle'?'son centre':'le point d\'intersection des diagonales'}.`:`Non : aucun demi-tour ne le laisse identique.`)}
   if(L===2){const l=pick(r,['N','S','Z','H','X','O','A','T','M','E']),ok='NSZHXO'.includes(l);return YN(`La lettre ${l} a-t-elle un centre de symétrie ?`,ok,ok?`Tourne-la d'un demi-tour : elle est identique.`:`Après un demi-tour, elle est à l'envers.`)}
@@ -3268,6 +3268,8 @@ const ST=(k,lab)=>`<span class="st st${k}">${k}</span><span class="sl sl${k}">${
 function pbModel(sp){return`<div class="pmodel"><p class="m m1">${ST(1,'On cherche')}${sp.ch[0]}.</p>${sp.notes.map(n=>`<p class="m m2">${ST(2,'On note')}<b>${n.L}</b> ${n.se[0]}.</p>`).join('')}<div class="m m3">${ST(3,'Calcul')}${rows(...sp.calc.map(c=>[c.lhs||'',c.lhs?'=':'',c.parts.map(tokS).join(' ')]))}</div><p class="m m4">${ST(4,'Phrase réponse')}${sp.ans.pre} ${tokS(sp.ans.tok)}${sp.ans.unit?' '+sp.ans.unit:''}${sp.ans.post||''}.</p></div>`}
 function pbQ(r,L,gen){
   const sp=gen(r,L>=2);
+  {const t=sp.ans.tok,v=t&&typeof t==='object'?t.n:+t,SG={roses:'rose',élèves:'élève',bouquets:'bouquet',séances:'séance',classes:'classe',tulipes:'tulipe',lots:'lot',billes:'bille',places:'place',personnes:'personne'};
+   if(v===1&&SG[sp.ans.unit]){const u=sp.ans.unit;sp.ans.unit=SG[u];if(sp.ans.units)sp.ans.units=sp.ans.units.map(x=>x===u?SG[u]:x)}}
   if(sp.ans.unit==='€'){const mk=t=>{if(t&&typeof t==='object'&&t.n!==undefined)t.eur=1};sp.calc.forEach(c=>c.parts.forEach(mk));mk(sp.ans.tok)}
   const head=`${sp.en} <b>${sp.q}</b>`,explain=pbModel(sp);
   if(L===4){const t=sp.ans.tok,isF=!!t.fr;return Object.assign({text:`${head}<br><small class="pb-hint">Rédige les 4 étapes sur ton cahier, puis donne le résultat${sp.ans.unit?` (en ${sp.ans.unit})`:''}.</small>`,explain},isF?{type:'frac',answer:[t.fr[0].n??+t.fr[0],t.fr[1].n??+t.fr[1]],display:`${t.fr[0].n??t.fr[0]}/${t.fr[1].n??t.fr[1]}`}:{type:'num',answer:t.n,display:numD(t.n)})}
@@ -3350,8 +3352,8 @@ const PB4={
   return{en:`Piscine : formule A à ${p1} € la séance ; formule B avec un abonnement de ${f} € puis ${p2} € la séance.`,q:'Pour combien de séances les deux formules coûtent-elles le même prix ?',ch:['le nombre de séances pour lequel les prix sont égaux','le prix d\'une séance','le prix de l\'abonnement'],notes:[{L:'n',se:['le nombre de séances','le prix total','le prix de l\'abonnement']}],
    calc:[{lhs:'',parts:[`${p1}n = ${f} + ${p2}n`]},{lhs:'',parts:[NN(g),'n =',String(f)]},{lhs:'n',parts:[String(f),OPS('÷'),String(g),'=',NN(n0)]}],ans:{pre:'Les deux formules coûtent le même prix pour',tok:NN(n0),unit:'séances',units:['séances','€','h','km']}}},
  lumiere(r,m){const [nm,d,t]=pick(r,[['le Soleil','1,5 × 10<sup>8</sup>',500],['la Lune','3,84 × 10<sup>5</sup>',1.28],['Mars (au plus près)','5,4 × 10<sup>7</sup>',180]]);
-  return{en:`La lumière parcourt 3 × 10<sup>5</sup> km par seconde. La distance entre la Terre et ${nm} est d'environ ${d} km.`,q:`Combien de secondes la lumière met-elle pour venir de ${nm} ?`,ch:['la durée du trajet de la lumière','la vitesse de la lumière','la distance'],notes:[{L:'t',se:['la durée du trajet, en s','la vitesse','la distance']}],
-   calc:[{lhs:'t',parts:[d,OPS('÷'),'3 × 10<sup>5</sup>','=',NN(t)]}],ans:{pre:'La lumière met environ',tok:NN(t),unit:'s',units:['s','km','km/s','min']}}}
+  return{en:`La lumière parcourt 3 × 10<sup>5</sup> km par seconde. La distance entre la Terre et ${nm} est d'environ ${d} km.`,q:`Combien de secondes la lumière met-elle pour venir ${nm.startsWith('le ')?'du '+nm.slice(3):'de '+nm} ?`,ch:['la durée du trajet de la lumière','la vitesse de la lumière','la distance'],notes:[{L:'t',se:['la durée du trajet, en s','la vitesse','la distance']}],
+   calc:[{lhs:'t',parts:['('+d+')',OPS('÷'),'(3 × 10<sup>5</sup>)','=',NN(t)]}],ans:{pre:'La lumière met environ',tok:NN(t),unit:'s',units:['s','km','km/s','min']}}}
 };
 const PB3={bouquets(r,m){const g=ri(r,4,12);let a,b;do{a=ri(r,2,9);b=ri(r,2,9)}while(a===b||gcd(a,b)!==1);
   return{en:`Un fleuriste a ${g*a} roses et ${g*b} tulipes. Il veut faire le plus grand nombre de bouquets identiques en utilisant toutes les fleurs.`,q:m?'Combien de roses y aura-t-il dans chaque bouquet ?':'Combien de bouquets pourra-t-il faire ?',ch:m?['le nombre de roses par bouquet','le nombre de bouquets','le nombre de tulipes']:['le plus grand nombre de bouquets','le nombre de roses par bouquet','le nombre total de fleurs'],notes:[{L:'B',se:['le nombre de bouquets','le nombre de roses','le nombre de tulipes']}].concat(m?[{L:'R',se:['le nombre de roses par bouquet','le nombre de bouquets','le nombre de tulipes']}]:[]),
@@ -4538,9 +4540,13 @@ function coursHTML(blocks,mode){let nIn=0;
  const html=blocks.map(B).join('');return{html,nIn}}
 const normA=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’ʼ`]/g,"'").replace(/[−–—]/g,'-').replace(/×/g,'x').replace(/\s+/g,'').replace(/[.;:]+$/,'');
 const pdfU=(L,ch,v)=>`cours/pdf/${L.id}-${CN[L.id][ch.id]}-${v}.pdf`;
+/* Feuilles d'exercices distribuées en classe : on n'en ajoute une qu'après validation de M. Thyes.
+   Format : 'niveau-chapitre':[{f:'nom-du-fichier-sans-.pdf',t:'Titre',corrige:true}] -> cours/feuilles/<f>-eleve.pdf et <f>-prof.pdf */
+const FEUILLES={};
+const feuillesCard=(L,ch)=>{const k=L.id+'-'+CN[L.id][ch.id],F=FEUILLES[k];if(!F||!F.length)return'';return`<div class="card cours-card" style="--c:${L.hex}"><div><span class="cc-k">Les feuilles d'exercices</span><p>Les feuilles distribuées en classe, à retrouver ici si tu l'as perdue.</p></div><div class="cc-btns">${F.map(x=>`<a class="btn" href="cours/feuilles/${x.f}-eleve.pdf" download="${esc(x.t)} - ${L.label}.pdf" target="_blank" rel="noopener">${esc(x.t)} (PDF)</a>${x.corrige?`<a class="btn ghost" href="cours/feuilles/${x.f}-prof.pdf" download="${esc(x.t)} - corrige.pdf" target="_blank" rel="noopener">Corrigé</a>`:''}`).join('')}</div></div>`};
 const coursCard=(L,ch)=>`<div class="card cours-card" style="--c:${L.hex}"><div><span class="cc-k">Le cours de M. Thyes</span><p>Ton cours du livret en PDF : la version à compléter, et la version corrigée pour vérifier ou rattraper une absence.</p></div><div class="cc-btns"><a class="btn" href="${pdfU(L,ch,'eleve')}" data-pdf="Cours ${L.label} - ${esc(ch.title)} - a completer.pdf" download="Cours ${L.label} - ${esc(ch.title)} - a completer.pdf" target="_blank" rel="noopener">Cours à compléter (PDF)</a><a class="btn ghost" href="${pdfU(L,ch,'prof')}" data-pdf="Cours ${L.label} - ${esc(ch.title)} - corrige.pdf" download="Cours ${L.label} - ${esc(ch.title)} - corrige.pdf" target="_blank" rel="noopener">Cours corrigé (PDF)</a></div></div>`;
 function renderCours(L,ch){const idx=L.chapters.indexOf(ch)+1;
- app.innerHTML=`<a class="crumb" href="#niveau-${L.id}">Cahier de ${L.label}</a><section class="ch-head" style="--c:${L.hex}"><span class="ch-num">Chapitre ${idx}</span><h1>${ch.title}</h1></section>${coursCard(L,ch)}${LESSONS[ch.id]?`<article class="card lesson">${LESSONS[ch.id]}</article>`:''}<p class="hint">Pas encore d'exercices en ligne pour ce chapitre : travaille avec ton cours.</p>`}
+ app.innerHTML=`<a class="crumb" href="#niveau-${L.id}">Cahier de ${L.label}</a><section class="ch-head" style="--c:${L.hex}"><span class="ch-num">Chapitre ${idx}</span><h1>${ch.title}</h1></section>${coursCard(L,ch)}${feuillesCard(L,ch)}${LESSONS[ch.id]?`<article class="card lesson">${LESSONS[ch.id]}</article>`:''}<p class="hint">Pas encore d'exercices en ligne pour ce chapitre : travaille avec ton cours.</p>`}
 /* ======================= 3e : programme et brevet ======================= */
 const SK3={};
 const r1t=x=>+x.toFixed(1),dg3=x=>Math.round(x);
@@ -5869,6 +5875,7 @@ function SAN(h){if(h==null)return h;return String(h).split(/(<[^>]+>)/).map(t=>t
   .replace(/\+ −\s?/g,'− ')
   .replace(/(^|[\s(=+−])1([xyh])(?![a-zA-Z0-9,])/g,'$1$2')
   .replace(/(^|[\s(=])0[xy] \+ /g,'$1').replace(/(^|[\s(=])0[xy] − /g,'$1−')
+  .replace(/(^|[^\d,])1 (rose|élève|bouquet|séance|bille|personne|place|tulipe|boule|partie)s\b/g,'$11 $2').replace(/\bde arêtes/g,'d\'arêtes').replace(/\bd'sommets/g,'de sommets')
 ).join('')}
 /* ---------- composant question ---------- */
 let keyHandler=null;
