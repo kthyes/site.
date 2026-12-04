@@ -4549,6 +4549,7 @@ const FEUILLES={
  '5e-9':[{f:'5e-9-symetries',t:'Symétries et médiatrice',corrige:false}],
  '4e-2':[{f:'4e-2-priorites',t:'Priorités opératoires et fractions',corrige:false},{f:'4e-2-problemes',t:'Problèmes : calculer avec des fractions',corrige:false}],
  '4e-5':[{f:'4e-5-lit',t:'Expressions littérales',corrige:false},{f:'4e-5-dev',t:'Développer pour résoudre des problèmes',corrige:false},{f:'4e-5-fact',t:'Factoriser',corrige:false},{f:'4e-5-prog',t:'Programmes de calcul',corrige:false}],
+ '4e-9':[{f:'4e-9-thales',t:'Thalès : sens direct, réciproque et contraposée',corrige:true}],
  '4e-8':[{f:'4e-8-pythagore',t:'Pythagore : sens direct, réciproque et contraposée',corrige:false}]
 };
 const feuillesCard=(L,ch)=>{const k=L.id+'-'+CN[L.id][ch.id],F=FEUILLES[k];if(!F||!F.length)return'';return`<div class="card cours-card" style="--c:${L.hex}"><div><span class="cc-k">Les feuilles d'exercices</span><p>Les feuilles distribuées en classe, à retrouver ici si tu l'as perdue.</p></div><div class="cc-btns">${F.map(x=>`<a class="btn" href="cours/feuilles/${x.f}-eleve.pdf" download="${esc(x.t)} - ${L.label}.pdf" target="_blank" rel="noopener">${esc(x.t)} (PDF)</a>${x.corrige?`<a class="btn ghost" href="cours/feuilles/${x.f}-prof.pdf" download="${esc(x.t)} - corrige.pdf" target="_blank" rel="noopener">Corrigé</a>`:''}`).join('')}</div></div>`};
