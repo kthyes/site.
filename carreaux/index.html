@@ -1871,6 +1871,11 @@ const ESC_P=500;
 Object.assign(SHAPES,{
  chasse:{t:'Avion de chasse',p:0,need:'diamant3',k:[44,20],m:sw=>`<g stroke="var(--pl)" stroke-width="${sw*.6}" stroke-linejoin="round" fill="${FILL}"><path d="M77 20 L58 16.5 L36 3 L29 3 L37 16 L15 17 L7 8 L3 8 L6 20 L3 32 L7 32 L15 23 L37 24 L29 37 L36 37 L58 23.5 Z"/></g><path d="M58 18 L66 20 L58 22 Z" fill="var(--paper)" opacity=".7"/>`},
  navette:{t:'Navette spatiale',p:0,need:'regulier30',k:[40,20],m:sw=>`<g class="flame"><path d="M9 16 Q-6 20 9 24 Z" fill="var(--orange)"/><path d="M9 18 Q1 20 9 22 Z" fill="var(--fluo)"/></g><g stroke="var(--pl)" stroke-width="${sw*.6}" stroke-linejoin="round" fill="${FILL}"><path d="M24 25 L46 25 L24 38 L17 38 Z"/><path d="M24 15 L46 15 L24 2 L17 2 Z"/><path d="M9 14 L62 14 Q78 20 62 26 L9 26 Z"/></g><path d="M62 16 Q70 20 62 24 Z" fill="var(--paper)" opacity=".6"/>`}});
+const XMAS=(()=>{if(/noel/.test(location.search))return true;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
+Object.assign(SHAPES,{
+ sapin:{t:'Sapin volant',p:120,k:[36,20],d:'Il a quitté le salon pour prendre l\'air.',m:sw=>`<rect x="2" y="16" width="10" height="8" rx="1.5" fill="#8B5A2B" stroke="var(--pl)" stroke-width="${sw*.4}"/><g stroke="var(--pl)" stroke-width="${sw*.6}" stroke-linejoin="round" fill="#2E9E5B"><path d="M12 3 L42 20 L12 37 Z"/><path d="M30 7 L58 20 L30 33 Z"/><path d="M47 11 L72 20 L47 29 Z"/></g><path d="M20 12 Q34 22 24 30 M38 13 Q50 21 40 28" fill="none" stroke="${FILL}" stroke-width="1.6" stroke-dasharray="2 3"/><circle cx="22" cy="14" r="2" fill="#D23C3C"/><circle cx="34" cy="26" r="2" fill="#FFE53D"/><circle cx="52" cy="17" r="1.8" fill="#7FB2FF"/><path d="M76 20 l2.2 -4.5 l1 4.5 l-1 4.5 Z M73 17 l9 3 l-9 3 Z" fill="#FFE53D"/>`},
+ traineau:{t:'Traîneau',p:0,need:'noel',k:[34,18],d:'Débloqué par le badge Esprit de Noël (5 défis réussis pendant les fêtes).',m:sw=>`<g fill="none" stroke="var(--pl)" stroke-width="${sw*.6}" stroke-linecap="round"><path d="M4 34 L64 34 Q76 34 74 24"/><path d="M18 28 L16 34 M50 28 L50 34"/></g><g stroke="var(--pl)" stroke-width="${sw*.6}" stroke-linejoin="round" fill="${FILL}"><path d="M10 10 L56 14 Q66 14 66 6 L70 8 Q70 28 56 28 L12 28 Z"/></g><rect x="20" y="4" width="14" height="10" rx="1.5" fill="#D23C3C" stroke="var(--pl)" stroke-width="${sw*.4}"/><path d="M27 4 V14 M20 9 H34" stroke="#FFE53D" stroke-width="1.6"/>`}});
+if(!XMAS)Object.assign(SHAPES.sapin,{need:'horsaison',d:'Il revient en vente du 1er décembre au 6 janvier.'});
 SHAPES.chasse.d='Débloqué par le badge Collection de diamants (Diamant dans 3 chapitres).';SHAPES.navette.d='Débloquée par le badge Un mois entier (30 jours de suite).';SHAPES.couronne.d='Débloqué par le badge Sujet maîtrisé (80/100 à un sujet blanc).';
 Object.assign(PCOL,{galaxie:{t:'Galaxie',p:0,need:'q500',c:'#9B7BFF',cls:'rainbow',d:'Débloquée par le badge Machine à calcul (500 bonnes réponses).'}});
 Object.assign(MOTIFS,{etoiles:{t:'Ciel étoilé',p:0,need:'note20',d:'Débloqué par le badge Copie parfaite (20/20 à un contrôle blanc).'}});
@@ -5763,10 +5768,11 @@ const BADGES=[
  {id:'pilote',g:'✈',c:'var(--ink)',t:'Pilote',d:'Faire faire un looping à l\'avion de l\'accueil'}
 ,
  {id:'sujet',g:'80',c:'#F2C14E',t:'Sujet maîtrisé',d:'80/100 ou plus à un brevet blanc ou un sujet blanc'}];
+BADGES.push({id:'noel',g:'❄',c:'#D23C3C',t:'Esprit de Noël',d:'Réussir 5 défis du jour entre le 1er décembre et le 6 janvier'});
 function checkBadges(){const b=S.best||{},v=Object.values(b),U=(c,id)=>{if(c&&!S.badges.includes(id))unlock(id)};
  U(v.some(x=>x>=3),'or');U(v.some(x=>x>=4),'diamant');U(v.filter(x=>x>0).length>=10,'collection');U((S.played||[]).length>=4,'explorateur');U(Object.values(S.exams||{}).some(n=>n>=16),'note');U((S.okN||0)>=1||v.length>0,'premier');
  U(combo>=10,'serie10');U(combo>=20,'serie20');U((S.okN||0)>=100,'q100');U((S.okN||0)>=500,'q500');U((S.okN||0)>=1000,'q1000');
- U(S.streak>=7,'regulier7');U(S.streak>=30,'regulier30');U((S.defiN||0)>=10,'defi10');
+ U(S.streak>=7,'regulier7');U(S.streak>=30,'regulier30');U((S.defiN||0)>=10,'defi10');U((S.noelN||0)>=5,'noel');
  U(v.filter(x=>x>=3).length>=5,'or5');U(v.filter(x=>x>=4).length>=3,'diamant3');
  U(LEVELS.some(L=>{const r=ready(L);return r.length>=5&&r.every(c=>(b[L.id+'/'+c.id]||0)>0)}),'cahier');
  U((S.exoN||0)>=5,'redac');U((S.feN||0)>=3,'feuille');U((S.revN||0)>=5,'revision');
@@ -6106,7 +6112,7 @@ function renderDefi(){
     box.innerHTML=head+`<div class="defi-done"><span class="stamp ${S.defiOk?'ok':'ko'}">${S.defiOk?'Défi réussi':'Raté pour aujourd\'hui'}</span><p>Un nouveau défi t'attend demain.</p><p>En attendant, entraîne-toi dans un cahier.</p></div>`;return;
   }
   box.innerHTML=head+'<div id="dq"></div>';combo=0;
-  mountQ($('#dq'),q,{onAnswer(ok){S.defiDay=today();S.defiOk=ok;const g=award(ok,10);if(ok){unlock('defi');S.defiN=(S.defiN||0)+1;checkBadges();setTimeout(()=>toast('Défi réussi : +5 crédits ✦'),700)}save();return g},
+  mountQ($('#dq'),q,{onAnswer(ok){S.defiDay=today();S.defiOk=ok;const g=award(ok,10);if(ok){unlock('defi');S.defiN=(S.defiN||0)+1;if(XMAS)S.noelN=(S.noelN||0)+1;checkBadges();setTimeout(()=>toast('Défi réussi : +5 crédits ✦'),700)}save();return g},
     after:`<p style="color:var(--soft);margin:12px 0 0">Reviens demain pour le prochain défi.</p>`});
 }
 function coverHTML(L){
@@ -6186,11 +6192,11 @@ const scrollPlane=(()=>{let P,T,G,tab=[],len=0,ro;
   function update(){if(!document.getElementById('scrollSky')||!tab.length)return;const top=app.getBoundingClientRect().top+scrollY,target=scrollY+innerHeight*.55-top;
     let lo=0,hi=tab.length-1;if(target<=tab[0][2]){hi=0}else{while(lo<hi){const m=(lo+hi)>>1;if(tab[m][2]<target)lo=m+1;else hi=m}}
     const [l,x,y]=tab[hi],q=P.getPointAtLength(Math.min(len,l+3)),a=Math.atan2(q.y-y,q.x-x)*180/Math.PI;
-    G.setAttribute('transform',`translate(${x} ${y}) rotate(${a}) scale(${app.clientWidth<560?1.5:2.6})`);
+    G.setAttribute('transform',`translate(${x} ${y}) rotate(${a}) scale(${app.clientWidth<560?1.5:2.6})`);if(XMAS&&window.xFlake)xFlake(x,y);
     let d='';for(let k=0;k<hi-2;k++)d+=(k?'L':'M')+tab[k][1].toFixed(1)+' '+tab[k][2].toFixed(1);T.setAttribute('d',d)}
   addEventListener('scroll',()=>requestAnimationFrame(update),{passive:true});addEventListener('resize',()=>requestAnimationFrame(build));
   return function(){app.classList.add('has-plane');app.insertAdjacentHTML('afterbegin',`<div id="scrollSky" class="scroll-sky" aria-hidden="true"><svg><path class="ss-trail" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 8" stroke-linecap="round" opacity=".32"/><path class="ss-path" fill="none" stroke="none"/></svg></div><div id="scrollPl" class="scroll-pl" aria-hidden="true"><svg><g class="ss-plane"><g transform="translate(13 0) scale(.3) translate(-75.2 -20)"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/></g></g></svg></div>`);
-    const box=document.getElementById('scrollSky'),pl=document.getElementById('scrollPl');P=box.querySelector('.ss-path');T=box.querySelector('.ss-trail');G=pl.querySelector('.ss-plane');
+    const box=document.getElementById('scrollSky'),pl=document.getElementById('scrollPl');P=box.querySelector('.ss-path');T=box.querySelector('.ss-trail');G=pl.querySelector('.ss-plane');if(XMAS)G.insertAdjacentHTML('beforeend','<g class="xhat"><path d="M-3.4 -3.6 L4.4 -3.6 L1.2 -11.5 Z" fill="#D23C3C"/><rect x="-4" y="-4.8" width="9" height="2.2" rx="1.1" fill="#fff"/><circle cx="1.2" cy="-11.5" r="1.5" fill="#fff"/></g>');
     if(ro)ro.disconnect();if(window.ResizeObserver){ro=new ResizeObserver(()=>requestAnimationFrame(build));[...app.children].forEach(c=>{if(c!==box&&c!==pl)ro.observe(c)})}
     requestAnimationFrame(build)}})();
 /* avion en papier qui traverse la barre du haut */
@@ -6220,6 +6226,19 @@ route();
  if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
  let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const f=document.querySelector('footer');if(f&&!document.getElementById('instB')){f.insertAdjacentHTML('beforeend','<p style="margin-top:12px"><button type="button" class="btn ghost" id="instB">Installer Carreaux sur cet appareil</button></p>');document.getElementById('instB').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;const b=document.getElementById('instB');if(b)b.remove()}}});
 })();
+</script>
+<style>
+.xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.xsnow i{position:absolute;top:-20px;color:var(--ink);opacity:.45;font-style:normal;animation:xfall linear infinite}
+@keyframes xfall{to{transform:translate(var(--dx),105vh) rotate(200deg)}}
+body.noel .ss-trail{stroke:var(--ink)!important;stroke-dasharray:0 9!important;stroke-width:3.2px!important;stroke-linecap:round;opacity:.55!important;filter:none!important;animation:none!important}
+.xfl{position:absolute;color:var(--ink);font-size:11px;line-height:1;pointer-events:none;animation:xfl 1.8s ease-in forwards}
+@keyframes xfl{from{opacity:.9;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),60px) rotate(140deg)}}
+@media (prefers-reduced-motion:reduce){.xsnow,.xfl{display:none}}
+</style>
+<script>
+var xLast=-1e9;function xFlake(x,y){if(Math.abs(y-xLast)<22||matchMedia('(prefers-reduced-motion:reduce)').matches)return;xLast=y;const pl=document.getElementById('scrollPl');if(!pl)return;const e=document.createElement('span');e.className='xfl';e.textContent=Math.random()<.5?'❄':'•';e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--dx',(Math.random()*30-15).toFixed(0)+'px');pl.appendChild(e);setTimeout(()=>e.remove(),1900)}
+if(XMAS){document.body.classList.add('noel');const b=document.createElement('div');b.className='xsnow';b.setAttribute('aria-hidden','true');let h='';for(let i=0;i<18;i++){const sz=7+Math.random()*9,du=9+Math.random()*9;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${du.toFixed(1)}s;animation-delay:-${(Math.random()*du).toFixed(1)}s;--dx:${(Math.random()*60-30).toFixed(0)}px">${i%3?'•':'❄'}</i>`}b.innerHTML=h;document.body.appendChild(b)}
 </script>
 </body>
 </html>
