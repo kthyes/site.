@@ -6228,6 +6228,8 @@ route();
 })();
 </script>
 <style>
+body.noel :is(.cover,.chap,a.chap:hover){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H200 V7 Q197 12 190 9 Q184 15 176 10 Q168 13 160 9 Q150 16 140 10 Q130 12 122 8 Q112 15 102 10 Q92 13 84 9 Q74 16 64 10 Q54 12 46 8 Q36 14 26 9 Q16 13 10 9 Q2 12 0 7Z' fill='%23F4F3EF'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% 13px;background-position:0 0}body.noel .cover{padding-top:24px}
+body.noel .brand svg{overflow:visible}
 .xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .xsnow i{position:absolute;top:-20px;color:var(--ink);opacity:.45;font-style:normal;animation:xfall linear infinite}
 @keyframes xfall{to{transform:translate(var(--dx),105vh) rotate(200deg)}}
@@ -6238,7 +6240,7 @@ body.noel .ss-trail{stroke:var(--ink)!important;stroke-dasharray:0 9!important;s
 </style>
 <script>
 var xLast=-1e9;function xFlake(x,y){if(Math.abs(y-xLast)<22||matchMedia('(prefers-reduced-motion:reduce)').matches)return;xLast=y;const pl=document.getElementById('scrollPl');if(!pl)return;const e=document.createElement('span');e.className='xfl';e.textContent=Math.random()<.5?'❄':'•';e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--dx',(Math.random()*30-15).toFixed(0)+'px');pl.appendChild(e);setTimeout(()=>e.remove(),1900)}
-if(XMAS){document.body.classList.add('noel');const b=document.createElement('div');b.className='xsnow';b.setAttribute('aria-hidden','true');let h='';for(let i=0;i<18;i++){const sz=7+Math.random()*9,du=9+Math.random()*9;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${du.toFixed(1)}s;animation-delay:-${(Math.random()*du).toFixed(1)}s;--dx:${(Math.random()*60-30).toFixed(0)}px">${i%3?'•':'❄'}</i>`}b.innerHTML=h;document.body.appendChild(b)}
+if(XMAS){document.body.classList.add('noel');const bs=document.querySelector('.brand svg');if(bs)bs.insertAdjacentHTML('beforeend','<path d="M50 15 L76 20 L74 -8 Z" fill="#D23C3C"/><path d="M49 14 L77 19.5" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="74" cy="-8" r="4.5" fill="#fff"/>');const b=document.createElement('div');b.className='xsnow';b.setAttribute('aria-hidden','true');let h='';for(let i=0;i<18;i++){const sz=7+Math.random()*9,du=9+Math.random()*9;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${du.toFixed(1)}s;animation-delay:-${(Math.random()*du).toFixed(1)}s;--dx:${(Math.random()*60-30).toFixed(0)}px">${i%3?'•':'❄'}</i>`}b.innerHTML=h;document.body.appendChild(b)}
 </script>
 </body>
 </html>
