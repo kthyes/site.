@@ -1875,7 +1875,7 @@ const XMAS=(()=>{if(/noel/.test(location.search))return true;const d=new Date(),
 Object.assign(SHAPES,{
  sapin:{t:'Sapin volant',p:120,k:[36,20],d:'Il a quitté le salon pour prendre l\'air.',m:sw=>`<rect x="2" y="16" width="10" height="8" rx="1.5" fill="#8B5A2B" stroke="var(--pl)" stroke-width="${sw*.4}"/><g stroke="var(--pl)" stroke-width="${sw*.6}" stroke-linejoin="round" fill="#2E9E5B"><path d="M12 3 L42 20 L12 37 Z"/><path d="M30 7 L58 20 L30 33 Z"/><path d="M47 11 L72 20 L47 29 Z"/></g><path d="M20 12 Q34 22 24 30 M38 13 Q50 21 40 28" fill="none" stroke="${FILL}" stroke-width="1.6" stroke-dasharray="2 3"/><circle cx="22" cy="14" r="2" fill="#D23C3C"/><circle cx="34" cy="26" r="2" fill="#FFE53D"/><circle cx="52" cy="17" r="1.8" fill="#7FB2FF"/><path d="M76 20 l2.2 -4.5 l1 4.5 l-1 4.5 Z M73 17 l9 3 l-9 3 Z" fill="#FFE53D"/>`},
  traineau:{t:'Traîneau',p:0,need:'noel',k:[34,18],d:'Débloqué par le badge Esprit de Noël (5 défis réussis pendant les fêtes).',m:sw=>`<g fill="none" stroke="var(--pl)" stroke-width="${sw*.6}" stroke-linecap="round"><path d="M4 34 L64 34 Q76 34 74 24"/><path d="M18 28 L16 34 M50 28 L50 34"/></g><g stroke="var(--pl)" stroke-width="${sw*.6}" stroke-linejoin="round" fill="${FILL}"><path d="M10 10 L56 14 Q66 14 66 6 L70 8 Q70 28 56 28 L12 28 Z"/></g><rect x="20" y="4" width="14" height="10" rx="1.5" fill="#D23C3C" stroke="var(--pl)" stroke-width="${sw*.4}"/><path d="M27 4 V14 M20 9 H34" stroke="#FFE53D" stroke-width="1.6"/>`}});
-Object.assign(TRAILS,{guirlande:{t:'Guirlande',p:0,need:'noel',d:'Débloquée par le badge Esprit de Noël (5 défis réussis pendant les fêtes).'}});SHAPES.traineau.d='Débloqué par le badge Esprit de Noël (5 défis réussis pendant les fêtes), avec la traînée Guirlande.';
+Object.assign(TRAILS,{guirlande:{t:'Guirlande',p:0,need:'noel',d:'Débloquée en ouvrant les 18 cases du calendrier de l\'Avent (8 au 25 décembre).'}});SHAPES.traineau.d='Débloqué avec la traînée Guirlande, en ouvrant les 18 cases du calendrier de l\'Avent.';
 if(!XMAS)Object.assign(SHAPES.sapin,{need:'horsaison',d:'Il revient en vente du 1er décembre au 6 janvier.'});
 SHAPES.chasse.d='Débloqué par le badge Collection de diamants (Diamant dans 3 chapitres).';SHAPES.navette.d='Débloquée par le badge Un mois entier (30 jours de suite).';SHAPES.couronne.d='Débloqué par le badge Sujet maîtrisé (80/100 à un sujet blanc).';
 Object.assign(PCOL,{galaxie:{t:'Galaxie',p:0,need:'q500',c:'#9B7BFF',cls:'rainbow',d:'Débloquée par le badge Machine à calcul (500 bonnes réponses).'}});
@@ -5769,11 +5769,11 @@ const BADGES=[
  {id:'pilote',g:'✈',c:'var(--ink)',t:'Pilote',d:'Faire faire un looping à l\'avion de l\'accueil'}
 ,
  {id:'sujet',g:'80',c:'#F2C14E',t:'Sujet maîtrisé',d:'80/100 ou plus à un brevet blanc ou un sujet blanc'}];
-BADGES.push({id:'noel',g:'❄',c:'#D23C3C',t:'Esprit de Noël',d:'Réussir 5 défis du jour entre le 1er décembre et le 6 janvier'});
+BADGES.push({id:'noel',g:'❄',c:'#D23C3C',t:'Esprit de Noël',d:'Ouvrir les 18 cases du calendrier de l\'Avent'});
 function checkBadges(){const b=S.best||{},v=Object.values(b),U=(c,id)=>{if(c&&!S.badges.includes(id))unlock(id)};
  U(v.some(x=>x>=3),'or');U(v.some(x=>x>=4),'diamant');U(v.filter(x=>x>0).length>=10,'collection');U((S.played||[]).length>=4,'explorateur');U(Object.values(S.exams||{}).some(n=>n>=16),'note');U((S.okN||0)>=1||v.length>0,'premier');
  U(combo>=10,'serie10');U(combo>=20,'serie20');U((S.okN||0)>=100,'q100');U((S.okN||0)>=500,'q500');U((S.okN||0)>=1000,'q1000');
- U(S.streak>=7,'regulier7');U(S.streak>=30,'regulier30');U((S.defiN||0)>=10,'defi10');U((S.noelN||0)>=5,'noel');
+ U(S.streak>=7,'regulier7');U(S.streak>=30,'regulier30');U((S.defiN||0)>=10,'defi10');U((S[avKey()]||[]).length>=AVN,'noel');
  U(v.filter(x=>x>=3).length>=5,'or5');U(v.filter(x=>x>=4).length>=3,'diamant3');
  U(LEVELS.some(L=>{const r=ready(L);return r.length>=5&&r.every(c=>(b[L.id+'/'+c.id]||0)>0)}),'cahier');
  U((S.exoN||0)>=5,'redac');U((S.feN||0)>=3,'feuille');U((S.revN||0)>=5,'revision');
@@ -5966,6 +5966,26 @@ function mountQ(host,q,o){
 }
 
 /* ---------- vues ---------- */
+const AV0=8,AVN=18;
+function aventOn(){const d=new Date();return d.getMonth()===11&&d.getDate()<=25}
+function avKey(){return'av'+new Date().getFullYear()}
+function aventQ(day,t){const r=mulberry(hashStr(avKey()+'-'+day+'-'+t));const pl=LEVELS.filter(L=>(S.played||[]).includes(L.id));const L=pick(r,pl.length?pl:LEVELS);const ch=pick(r,ready(L));return{L,ch,q:ch.gen(r)}}
+function renderAvent(open){
+  const box=$('#defi'),D=new Date().getDate(),k=avKey();S[k]=S[k]||[];S.avT=S.avT||{};const done=S[k];
+  let cells='';for(let d=AV0;d<=25;d++){const ok=done.includes(d),fut=d>D,cls=ok?'ok':fut?'lock':d===D?'now':'late';
+    cells+=`<button type="button" class="av-c ${cls}${open===d?' sel':''}" data-d="${d}" ${ok||fut?'disabled':''} aria-label="Case du ${d} décembre${ok?', ouverte':fut?', pas encore disponible':''}"><b>${d}</b>${ok?'<i>✓</i>':d===25?'<i>★</i>':''}</button>`}
+  const full=done.length>=AVN;
+  const msg=D<AV0?`<p class="av-note">Le calendrier ouvre le ${AV0} décembre : une case par jour jusqu'au 25.</p>`:full?`<p class="av-note"><b>Bravo, calendrier complet !</b> La traînée Guirlande t'attend dans le hangar.</p>`:`<p class="av-note">Clique sur la case du jour. Tu as raté un jour ? La case reste ouverte, tu peux la rattraper jusqu'au 25.</p>`;
+  box.innerHTML=`<div class="defi-head"><h2>Calendrier de l'Avent</h2><span class="tag" style="--c:#D23C3C">${done.length} / ${AVN} cases</span></div>
+  <p class="av-intro">Une question par jour, du ${AV0} au 25 décembre, +5 crédits par case. Ouvre les ${AVN} cases et tu gagnes la <b>traînée Guirlande</b> pour ton avion (et le Traîneau en bonus).</p>
+  <div class="av-grid">${cells}</div>${msg}<div id="dq"></div>`;
+  box.onclick=e=>{const c=e.target.closest('.av-c');if(c&&!c.disabled)return renderAvent(+c.dataset.d);if(e.target.id==='avBack')renderAvent()};
+  if(!open)return;
+  const t=S.avT[open]||0,{L,ch,q}=aventQ(open,t);combo=0;
+  $('#dq').insertAdjacentHTML('beforebegin',`<p class="av-q"><b>Case du ${open} décembre</b> · ${esc(ch.title)}, ${L.label}</p>`);
+  mountQ($('#dq'),q,{onAnswer(ok){S.avT[open]=t+1;const g=award(ok,10);if(ok){if(!done.includes(open))done.push(open);S.defiN=(S.defiN||0)+1;checkBadges();setTimeout(()=>toast(done.length>=AVN?'Calendrier complet : traînée Guirlande débloquée !':'Case ouverte : +5 crédits ✦'),700)}save();return g},
+    after:`<p style="margin:12px 0 0"><button type="button" class="btn ghost" id="avBack">${'Retour au calendrier'}</button> <span class="hint">Raté ? Rouvre la case pour une autre question.</span></p>`});
+}
 function defiOfDay(){
   const r=mulberry(hashStr(today()));const L=pick(r,LEVELS);const ch=pick(r,ready(L));return{L,ch,q:ch.gen(r)};
 }
@@ -6107,6 +6127,7 @@ function renderProfClasse(){if(!profOk())return profLock(renderProfClasse);
    <p class="hint">Les numéros sont ceux des chapitres (survole-les pour voir le titre). ★ Bronze, ★★ Argent, ★★★ Or, ◆ Diamant. En rouge : pas d'activité depuis plus d'une semaine.${bad.length?` ${bad.length} ligne(s) non reconnue(s) : vérifie le code.`:''}</p></section>`};
  $('#pcGo').onclick=go;$('#pcL').onchange=go;if(saved)go()}
 function renderDefi(){
+  if(aventOn())return renderAvent();
   const box=$('#defi');const {L,ch,q}=defiOfDay();
   const head=`<div class="defi-head"><h2>Défi du jour</h2><span class="tag" style="--c:${L.hex}">${ch.title}, ${L.label}</span></div>`;
   if(S.defiDay===today()){
@@ -6232,6 +6253,16 @@ route();
 body.noel :is(.cover,.chap,a.chap:hover){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H200 V7 Q197 12 190 9 Q184 15 176 10 Q168 13 160 9 Q150 16 140 10 Q130 12 122 8 Q112 15 102 10 Q92 13 84 9 Q74 16 64 10 Q54 12 46 8 Q36 14 26 9 Q16 13 10 9 Q2 12 0 7Z' fill='%23F4F3EF'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% 13px;background-position:0 0}body.noel .cover{padding-top:24px}
 body.noel .brand svg{overflow:visible}
 :is(body.tr-guirlande :is(#skyTrail,.hs-trail,.fx-trail,.ss-trail,.rt-trail),.tr-demo.tr-guirlande .trl){stroke-dasharray:0 12!important;stroke-width:6px!important;stroke-linecap:round;opacity:1!important;filter:drop-shadow(0 0 3px currentColor);animation:guirl 1.6s steps(1) infinite!important}@keyframes guirl{0%{stroke:#FF4D4D;color:#FF4D4D}25%{stroke:#FFE53D;color:#FFE53D}50%{stroke:#5EE0A8;color:#5EE0A8}75%{stroke:#7FB2FF;color:#7FB2FF}}
+.av-intro{margin:6px 0 14px;color:var(--soft)}.av-intro b{color:var(--ink)}
+.av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;max-width:640px}
+.av-c{position:relative;aspect-ratio:1;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);font:600 1.15rem var(--num);cursor:pointer;display:grid;place-items:center;padding:0}
+.av-c i{position:absolute;right:4px;top:2px;font-style:normal;font-size:.75rem;color:#FFE53D}
+.av-c.ok{background:#2E9E5B;border-color:#2E9E5B;color:#fff;cursor:default}.av-c.ok i{color:#fff}
+.av-c.now{border:2px solid #D23C3C;box-shadow:0 0 0 3px #D23C3C33;animation:avP 1.6s ease-in-out infinite}
+@keyframes avP{50%{box-shadow:0 0 0 6px #D23C3C22}}
+.av-c.late{border-style:dashed}.av-c.lock{opacity:.35;cursor:default}.av-c.sel{background:#D23C3C;color:#fff;border-color:#D23C3C}
+.av-c:not(:disabled):hover{transform:translateY(-2px)}
+.av-note{margin:12px 0 0;color:var(--soft);font-size:.95rem}.av-q{margin:16px 0 6px}
 .xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .xsnow i{position:absolute;top:-20px;color:var(--ink);opacity:.45;font-style:normal;animation:xfall linear infinite}
 @keyframes xfall{to{transform:translate(var(--dx),105vh) rotate(200deg)}}
