@@ -6342,13 +6342,15 @@ function sched(){while(nextT<AC.currentTime+1.2){const [bs,tones]=CH[bar%4],B=.8
 function startMus(){if(!ctx())return;if(!MB){MB=AC.createGain();MB.connect(M)}MB.gain.cancelScheduledValues(AC.currentTime);MB.gain.setValueAtTime(0,AC.currentTime);MB.gain.linearRampToValueAtTime(.55,AC.currentTime+2);nextT=AC.currentTime+.2;clearInterval(timer);timer=setInterval(sched,300);sched();mus=true}
 function stopMus(){if(!AC||!MB)return;MB.gain.cancelScheduledValues(AC.currentTime);MB.gain.setValueAtTime(MB.gain.value,AC.currentTime);MB.gain.linearRampToValueAtTime(0,AC.currentTime+.8);clearInterval(timer);mus=false}
 window.sfxOk=function(big){if(!sfx||!ctx())return;const t=AC.currentTime+.01;const seq=big?[76,79,84,88]:[79,86];seq.forEach((m,i)=>note(m,t+i*.085,.13,big?1.4:.9));if(XMAS)note(96,t+seq.length*.085,.04,.6)};
-window.sfxPage=function(){if(!sfx||!ctx())return;const t=AC.currentTime+.01,sr=AC.sampleRate,n=Math.floor(sr*.38),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);
-  let cr=0;for(let i=0;i<n;i++){const e=i/n;
-    const env=e<.12?e/.12:Math.pow(1-(e-.12)/.88,2.2); /* « fwip » : attaque rapide, fin douce */
-    if(Math.random()<.006)cr=.9+Math.random()*.6;cr*=.985; /* grain du papier */
-    d[i]=(Math.random()*2-1)*env*(.45+cr)}
-  const src=AC.createBufferSource();src.buffer=buf;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=.7;bp.frequency.setValueAtTime(1800,t);bp.frequency.exponentialRampToValueAtTime(4800,t+.16);bp.frequency.exponentialRampToValueAtTime(3000,t+.38);
-  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=700;const g=AC.createGain();g.gain.value=.13;src.connect(bp);bp.connect(hp);hp.connect(g);g.connect(M);src.start(t)};
+window.sfxPage=function(){if(!sfx||!ctx())return;const t=AC.currentTime+.01,sr=AC.sampleRate,n=Math.floor(sr*.55),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);
+  let lp=0,cr=0;for(let i=0;i<n;i++){const e=i/n;
+    const sw=e<.78?Math.pow(Math.sin(Math.PI*e/.78),1.6):0; /* glissement du papier */
+    if(Math.random()<.004)cr=1;cr*=.993; /* petits craquements */
+    const w=Math.random()*2-1;lp=lp*.9+w*.1;
+    const fl=e>.66?Math.sin(Math.PI*Math.min(1,(e-.66)/.34))*.35:0; /* la page se pose, en douceur */
+    d[i]=w*sw*(.35+.65*cr)+lp*fl}
+  const src=AC.createBufferSource();src.buffer=buf;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.setValueAtTime(900,t);hp.frequency.linearRampToValueAtTime(2000,t+.38);hp.frequency.linearRampToValueAtTime(500,t+.5);
+  const sh=AC.createBiquadFilter();sh.type='lowpass';sh.frequency.value=5500;const g=AC.createGain();g.gain.value=.085;src.connect(hp);hp.connect(sh);sh.connect(g);g.connect(M);src.start(t)};
 addEventListener('hashchange',()=>{if(/^#(niveau|lecon|cours|chap)-/.test(location.hash))sfxPage()});
 window.sfxKo=function(){if(!sfx||!ctx())return;const t=AC.currentTime+.01;note(55,t,.08,.35);note(52,t+.12,.07,.45)};
 const _aw=award;award=function(ok,b){const r=_aw(ok,b);ok?sfxOk(combo>=5&&combo%5===0):sfxKo();return r};
