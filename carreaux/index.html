@@ -6169,7 +6169,30 @@ function renderLevel(L){
   <section class="lvl-head" style="--c:${L.hex}"><div class="lvl-big">${L.label}</div><div><h1>${L.full||'Cahier de '+L.label}</h1><p>${L.note||`${rc.length} chapitre${rc.length>1?'s':''} prêt${rc.length>1?'s':''}. Les autres arrivent bientôt.`}</p><div class="lvl-prog"><span class="cbar"><i style="width:${Math.round(100*got/mx)}%"></i></span><span>★ ${got} / ${mx} paliers validés</span></div></div></section>
   ${nextStop(L)}<ol class="chaps map" style="--c:${L.hex}"><svg class="map-svg" aria-hidden="true"><path class="mp-all" fill="none" stroke="var(--soft)" stroke-width="1.4" stroke-dasharray="2 7" stroke-linecap="round" opacity=".5"/><path class="mp-done" fill="none" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><g class="mp-dots"></g><g class="mp-plane"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.6"/></g></svg>${L.chapters.map((c,i)=>c.gen
     ?`<li data-st="${(S.best[L.id+'/'+c.id]||0)>0?'done':'todo'}"><a class="chap" href="#lecon-${L.id}-${c.id}"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span>${pal(c,S.best[L.id+'/'+c.id]||0)}</a></li>`
-    :hasCours(L,c)?`<li data-st="soon"><a class="chap" href="#cours-${L.id}-${c.id}"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span><span class="soon-tag">cours</span></a></li>`:`<li data-st="soon"><div class="chap soon"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span><span class="soon-tag">bientôt</span></div></li>`).join('')}</ol>${sujetCard(L)}`;const sg=$('#sujetGo');if(sg)sg.onclick=()=>startSujet(L);
+    :hasCours(L,c)?`<li data-st="soon"><a class="chap" href="#cours-${L.id}-${c.id}"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span><span class="soon-tag">cours</span></a></li>`:`<li data-st="soon"><div class="chap soon"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span><span class="soon-tag">bientôt</span></div></li>`).join('')}</ol>${sujetCard(L)}`;const sg=$('#sujetGo');if(sg)sg.onclick=()=>startSujet(L);isles(L);
+}
+
+/* ---- carte d'aventure : les chapitres deviennent des îles ---- */
+const ISL=['M14 40 C6 26 26 12 48 14 C64 4 92 8 104 22 C118 30 114 50 98 56 C80 66 40 66 26 58 C16 54 14 48 14 40Z','M10 38 C8 22 30 16 44 18 C58 8 86 10 100 20 C116 26 118 44 104 52 C92 62 58 64 38 60 C20 58 12 50 10 38Z','M16 36 C12 20 38 10 58 14 C76 10 100 16 108 30 C114 44 102 58 82 60 C62 66 34 62 22 54 C14 48 16 42 16 36Z'];
+function isles(L){
+  const ol=app.querySelector('.chaps.map');if(!ol)return;let mode='carte';try{mode=localStorage.getItem('carreaux-vue')||'carte'}catch(e){}
+  const sw=document.createElement('div');sw.className='vue-sw';sw.innerHTML=`<button type="button" data-v="carte" class="${mode==='carte'?'on':''}">Carte</button><button type="button" data-v="liste" class="${mode==='liste'?'on':''}">Liste</button>`;
+  ol.before(sw);sw.onclick=e=>{const v=e.target.dataset.v;if(!v)return;try{localStorage.setItem('carreaux-vue',v)}catch(_){}renderLevel(L);window.scrollTo(0,sw.getBoundingClientRect().top+scrollY-90)};
+  if(mode!=='carte')return;
+  const ch=L.chapters.map((c,i)=>{const b=S.best[L.id+'/'+c.id]||0,play=!!c.gen,cours=!play&&hasCours(L,c);return{c,i,b,play,cours,full:play&&b>=maxP(c),href:play?`#lecon-${L.id}-${c.id}`:cours?`#cours-${L.id}-${c.id}`:''}});
+  let cur=ch.findIndex(x=>x.play&&x.b===0);if(cur<0)cur=ch.reduce((m,x,i)=>x.play?i:m,0);
+  const box=document.createElement('div');box.className='isles';box.style.setProperty('--c',L.hex);
+  box.innerHTML=`<svg class="is-sea" aria-hidden="true"><path class="is-all"/><path class="is-done"/></svg>`+ch.map((x,k)=>{const st=x.full?'full':x.b>0?'done':x.play?'todo':'soon',tag=x.href?'a':'div';
+    return`<${tag} class="isle ${st}${k===cur?' cur':''}" ${x.href?`href="${x.href}"`:''} data-k="${k}"><svg viewBox="0 0 120 72" class="is-g" aria-hidden="true"><ellipse cx="60" cy="52" rx="56" ry="14" class="is-wave"/><path d="${ISL[k%3]}" class="is-land"/><path d="${ISL[k%3]}" class="is-top" transform="translate(12 6) scale(.8)"/>${x.full?'<g class="is-flag"><path d="M62 36 V8" stroke="var(--ink)" stroke-width="2"/><path d="M62 9 L80 14 L62 20Z" fill="#FFE53D"/></g>':x.b>0?'<g class="is-palm"><path d="M70 40 Q72 26 66 16" stroke="#8B5A2B" stroke-width="3" fill="none"/><path d="M66 16 q-12 -4 -18 4 M66 16 q10 -8 20 -2 M66 16 q-4 -10 -14 -10 M66 16 q8 2 12 10" stroke="#2E9E5B" stroke-width="3" fill="none" stroke-linecap="round"/></g>':''}<text x="${x.b>0?40:60}" y="42" class="is-n">${x.i+1}</text></svg><span class="is-t">${x.c.title}</span>${x.play?pal(x.c,x.b):`<span class="soon-tag">${x.cours?'cours':'bientôt'}</span>`}</${tag}>`}).join('')
+    +`<svg class="is-plane" viewBox="-4 -14 88 60" aria-hidden="true"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.6"/>${XMAS?'<path d="M40 6 L54 9 L52 -8 Z" fill="#D23C3C"/><circle cx="52" cy="-8" r="3" fill="#fff"/>':''}</svg>`;
+  ol.replaceWith(box);
+  const lay=()=>{if(!box.isConnected)return removeEventListener('resize',lay);const W=box.clientWidth,sm=W<560,cols=sm?[.28,.72]:[.16,.5,.84,.5],dy=sm?170:150,pts=[];
+    box.querySelectorAll('.isle').forEach((el,k)=>{const x=cols[k%cols.length]*W,y=40+k*dy;el.style.left=x+'px';el.style.top=y+'px';pts.push([x,y+38])});
+    const H=40+ch.length*dy+20;box.style.height=H+'px';const svg=box.querySelector('.is-sea');svg.setAttribute('width',W);svg.setAttribute('height',H);
+    const seg=n=>{let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<=n;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],m=(y1-y0)/2;d+=` C${x0} ${y0+m} ${x1} ${y1-m} ${x1} ${y1}`}return d};
+    svg.querySelector('.is-all').setAttribute('d',seg(pts.length-1));svg.querySelector('.is-done').setAttribute('d',cur>0?seg(cur):'');
+    const [px,py]=pts[cur],pl=box.querySelector('.is-plane');pl.style.left=(px+(sm?18:30))+'px';pl.style.top=(py-78)+'px'};
+  lay();addEventListener('resize',lay);
 }
 function renderLesson(L,ch){
   if(ch.skills)return renderChapter(L,ch);
@@ -6302,6 +6325,31 @@ body.noel .brand svg{overflow:visible}
 @media (prefers-reduced-motion:reduce){.xsleigh{display:none}.xlights i{animation:none;opacity:.8}}
 @media (max-width:700px),(pointer:coarse){.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(11,11,11,.97)!important}.xsnow i:nth-child(n+21){display:none}}
 .xsnow i{will-change:transform}
+
+.vue-sw{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:3px;margin:6px 0 10px;gap:2px}
+.vue-sw button{border:0;background:none;color:var(--soft);font:600 .9rem var(--sans,inherit);padding:6px 14px;border-radius:999px;cursor:pointer}
+.vue-sw button.on{background:var(--ink);color:var(--bg,#111)}
+.isles{position:relative;margin:4px 0 26px;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,rgba(80,140,220,.10),transparent 70%),repeating-radial-gradient(circle at 30% 40%,rgba(127,178,255,.05) 0 2px,transparent 2px 26px);overflow:hidden}
+.is-sea{position:absolute;inset:0;pointer-events:none}
+.is-all{fill:none;stroke:var(--soft);stroke-width:1.6;stroke-dasharray:2 8;stroke-linecap:round;opacity:.55}
+.is-done{fill:none;stroke:var(--c);stroke-width:2.6;stroke-dasharray:2 8;stroke-linecap:round}
+.isle{position:absolute;width:150px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--ink);text-decoration:none;gap:2px}
+.is-g{width:128px;height:77px;overflow:visible;transition:transform .2s}
+a.isle:hover .is-g,a.isle:focus-visible .is-g{transform:translateY(-4px) scale(1.05)}
+.is-wave{fill:rgba(127,178,255,.13)}
+.is-land{fill:#E9D9A6;stroke:var(--ink);stroke-width:1.6}
+.is-top{fill:#9FB98A;opacity:.9}
+.isle.done .is-top,.isle.full .is-top{fill:var(--c);opacity:1}
+.isle.todo .is-top{fill:#9FB98A}
+.isle.soon{opacity:.5}.isle.soon .is-land{fill:#bbb}.isle.soon .is-top{fill:#999}
+.is-n{font:700 20px var(--num,serif);fill:#111;text-anchor:middle}
+.is-t{font-weight:600;font-size:.88rem;line-height:1.2;max-width:150px;text-shadow:0 1px 3px var(--bg,#000)}
+.isle .stars{justify-content:center;transform:scale(.85)}
+.isle.cur .is-g{filter:drop-shadow(0 0 10px var(--c))}
+.is-plane{position:absolute;width:52px;height:36px;transform:rotate(-14deg);animation:isFl 3s ease-in-out infinite;pointer-events:none}
+@keyframes isFl{50%{transform:rotate(-10deg) translateY(-5px)}}
+@media (max-width:600px){.isle{width:140px}.is-g{width:112px;height:67px}.is-t{font-size:.82rem}}
+@media (prefers-reduced-motion:reduce){.is-plane{animation:none}}
 .xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .xsnow i{position:absolute;top:-20px;color:var(--ink);opacity:.55;font-style:normal;animation:xfall linear infinite}
 @keyframes xfall{to{transform:translate(var(--dx),105vh) rotate(200deg)}}
