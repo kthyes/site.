@@ -49,7 +49,7 @@ for (const w of [1100, 390]) {
   let nch = 0;
   for (const lv of levels) {
     await visit(pg, lv);
-    const chaps = await pg.evaluate(() => [...document.querySelectorAll('a.chap')].map(a => a.getAttribute('href')));
+    const chaps = await pg.evaluate(() => [...document.querySelectorAll('a.chap, a.fv-l')].map(a => a.getAttribute('href')));
     if (!chaps.length) problems.push(`${lv} : aucun chapitre`);
     for (const c of chaps) { nch++; await visit(pg, c) }
   }
