@@ -6288,7 +6288,7 @@ if(XMAS){document.body.classList.add('noel');const bs=document.querySelector('.b
 let AC=null,M=null,dl=null,mus=false,timer=null,nextT=0,bar=0;
 const P=(k,d)=>{try{const v=localStorage.getItem('carreaux-'+k);return v===null?d:v==='1'}catch(e){return d}};
 const W=(k,v)=>{try{localStorage.setItem('carreaux-'+k,v?'1':'0')}catch(e){}};
-let sfx=P('sfx',true),musOn=P('mus',false);
+let sfx=P('sfx',true),musOn=P('mus',true);
 function ctx(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();M=AC.createGain();M.gain.value=.9;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;M.connect(lp);lp.connect(AC.destination);
   dl=AC.createDelay(1.5);dl.delayTime.value=.42;const fb=AC.createGain();fb.gain.value=.38;const wet=AC.createGain();wet.gain.value=.32;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(lp)}
   if(AC.state==='suspended')AC.resume();return AC}
@@ -6315,7 +6315,7 @@ const bm=bar0.querySelector('#bMus'),bs=bar0.querySelector('#bSfx');
 const paint=()=>{bm.classList.toggle('on',musOn);bs.classList.toggle('on',sfx);bm.setAttribute('aria-pressed',musOn);bs.setAttribute('aria-pressed',sfx);bs.textContent=sfx?'🔔':'🔕'};paint();
 bm.onclick=()=>{musOn=!musOn;W('mus',musOn);musOn?startMus():stopMus();paint()};
 bs.onclick=()=>{sfx=!sfx;W('sfx',sfx);paint();if(sfx)sfxOk()};
-if(musOn){const go=()=>{if(musOn&&!mus)startMus();removeEventListener('pointerdown',go)};addEventListener('pointerdown',go)}
+if(musOn){const EV=['pointerdown','keydown','touchstart'],go=()=>{if(musOn&&!mus)startMus();if(AC&&AC.state==='running')EV.forEach(e=>removeEventListener(e,go,true))};EV.forEach(e=>addEventListener(e,go,true));try{startMus();if(AC.state!=='running'){stopMus();mus=false}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!AC)return;document.hidden?AC.suspend():AC.resume()});
 })();
 </script>
