@@ -739,7 +739,7 @@ select option{color:#111;background:#fff}
 </header>
 <div class="ddm" id="ddm" hidden></div><div class="mpanel" id="mpanel" hidden></div>
 <main class="wrap" id="app"></main>
-<footer class="foot"><b>Carreaux, le site de maths de M. Thyes.</b><br>Conçu par Kilian Thyes, professeur de mathématiques, avec l'aide de Claude. © 2026 Kilian Thyes, tous droits réservés.<br>Ta progression est enregistrée seulement sur cet appareil : rien n'est envoyé. <a href="#prof" class="prof-link">Espace prof</a></footer>
+<footer class="foot"><b>Carreaux, le site de maths de M. Thyes.</b><br>Conçu par Kilian Thyes, professeur de mathématiques, avec l'aide de Claude. © 2026 Kilian Thyes, tous droits réservés.<br>Ta progression est enregistrée seulement sur cet appareil : rien n'est envoyé.<br>Contact : <a href="mailto:kilian.thyes.maths@gmail.com?subject=%5BCarreaux%5D">kilian.thyes.maths@gmail.com</a> · <a href="#prof" class="prof-link">Espace prof</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -6193,7 +6193,7 @@ function renderHome(){
   ${(()=>{const d=dueList();if(!d.length)return'';const names=[...new Set(d.map(k=>findSk(k).sk.t))];return`<section class="sec"><div class="card review"><h2>À revoir aujourd'hui</h2><p>${d.length} compétence${d.length>1?'s':''} à retravailler : ${names.slice(0,3).join(', ')}${names.length>3?'…':''}.</p><button class="btn" type="button" id="rv">Commencer mes révisions</button></div></section>`})()}
   <section class="sec" id="cahiers"><svg class="rt-svg" aria-hidden="true"><path class="rt-trail" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" opacity="0"/><g class="rt-plane"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.8"/></g></svg><span class="rt-lab" aria-hidden="true"></span><h2>Choisis ton cahier</h2><div class="cyc"><h3>Collège</h3><span>de la 6e à la 3e</span></div><div class="covers">${LEVELS.filter(L=>L.cycle!=='lycee').map(coverHTML).join('')}</div><div class="cyc"><h3>Lycée</h3><span>seconde et spé maths de première</span></div><div class="covers">${LEVELS.filter(L=>L.cycle==='lycee').map(coverHTML).join('')}</div></section>
   <section class="sec"><a class="card hg-teaser" href="#hangar"><svg viewBox="-6 -6 92 52" aria-hidden="true"><path d="${PLP}" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4"/></svg><span><b>Ton hangar</b><span>Tu as ${credits()} crédits. Change la forme de ton avion, sa couleur, sa traînée, l'effet quand tu réussis et le fond du site.</span></span></a></section>
-  <section class="sec"><details class="bd-det"><summary><h2>Tes badges <small>${nb} / ${BADGES.length}</small></h2></summary><div class="badges">${BADGES.map(b=>{const has=S.badges.includes(b.id);return`<div class="badge ${has?'':'locked'}" style="--bc:${b.c}"><span class="disc" aria-hidden="true">${b.g}</span><b>${b.t}</b><span>${b.d}</span></div>`}).join('')}</div></details></section>${saveHTML()}`;
+  <section class="sec"><details class="bd-det"><summary><h2>Tes badges <small>${nb} / ${BADGES.length}</small></h2></summary><div class="badges">${BADGES.map(b=>{const has=S.badges.includes(b.id);return`<div class="badge ${has?'':'locked'}" style="--bc:${b.c}"><span class="disc" aria-hidden="true">${b.g}</span><b>${b.t}</b><span>${b.d}</span></div>`}).join('')}</div></details></section>${saveHTML()}<section class="card contact"><div><h2>Une erreur ? Une idée ?</h2><p>Une correction fausse, un exercice mal posé, une idée pour le site : écris-moi, je lis tout.</p></div><div class="cta-row"><a class="btn ghost" href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Erreur')}">Signaler une erreur</a><a class="btn ghost" href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Idée')}">Proposer une idée</a></div></section>`;
   bindSave();
   const rv=$('#rv');if(rv)rv.onclick=startReview;
   const f=$('#nameForm');
@@ -6602,6 +6602,7 @@ body{--keyboard-background:#131313;--keycap-background:#1E1E1E;--keycap-backgrou
 .ch-step.ch-more[open] .cs-open{display:none}
 .ch-step.ch-more .ch-more-in{padding:0 18px 18px}
 @media (max-width:640px){.ch-step.ch-more>summary{grid-template-columns:auto minmax(0,1fr);align-items:start}.ch-step.ch-more .cs-open{grid-column:1/-1;width:100%;justify-content:center;text-align:center}}
+.contact{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:20px 22px;margin-top:22px}.contact h2{margin:0 0 4px;font:400 1.6rem var(--display,'Instrument Serif'),serif}.contact p{margin:0;color:var(--soft);max-width:520px}
 .xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .xsnow i{position:absolute;top:-20px;color:var(--ink);opacity:.55;font-style:normal;animation:xfall linear infinite}
 @keyframes xfall{to{transform:translate(var(--dx),105vh) rotate(200deg)}}
