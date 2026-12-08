@@ -41,6 +41,8 @@ for (const w of [1100, 390]) {
     });
     console.log(`${bad[0]} exercices générés`);
     bad[1].forEach(b => problems.push('Exercice ' + b));
+    const rb = await pg.evaluate(() => { const bad = []; for (const L of LEVELS) for (const ch of L.chapters) { if (!RDG.has(L, ch)) continue; for (let i = 0; i < 50; i++) { let ex; try { ex = RDG.make(L, ch, Math.random); if (ex.kind === 'eq') ex.a.split('=').forEach(RDX.parse); else RDX.parse(ex.a) } catch (e) { bad.push(L.id + '/' + ch.id + ' : ' + e); break } if (/undefined|NaN/.test(ex.html + ex.sol.join(''))) { bad.push(L.id + '/' + ch.id + ' : texte'); break } } } const C = RDX.check; if (!C({ kind: 'x', a: '((3)/(4))+((5)/(8))', rules: ['sameden'], final: 'frac' }, ['\\frac{6}{8}+\\frac{5}{8}', '\\frac{11}{8}']).ok) bad.push('moteur fractions'); if (!C({ kind: 'eq', a: '(3*x+(5))=(1*x+(-7))', rules: ['steps1'], final: 'xeq' }, ['2x=-12', 'x=-6']).ok) bad.push('moteur équations'); return bad });
+    rb.forEach(b => problems.push('Rédaction ' + b));
     try { await pg.evaluate(() => { for (let d = 1; d <= 25; d++) for (let t = 0; t < 4; t++) xmasQ(mulberry(d * 9 + t), t % 4) }) } catch (e) { problems.push('Calendrier : ' + e.message) }
   }
   const levels = await pg.evaluate(() => [...new Set([...document.querySelectorAll('a[href^="#niveau-"]')].map(a => a.getAttribute('href')))]);
