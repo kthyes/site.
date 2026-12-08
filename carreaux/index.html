@@ -2591,10 +2591,7 @@ function renderChapter(L,ch){
   <div class="ch-steps" style="--c:${L.hex}">
   ${step("S'entraîner",`<p>${b>=4?'Tous les paliers sont validés. Rejoue le Diamant pour garder la main.':`Prochain palier : <b>${PAL[nx].nm}</b>. ${nx===4?'5 bonnes réponses sur 5.':'4 bonnes réponses sur 5 pour le valider.'}`}</p><div class="pils" role="group" aria-label="Les paliers">${pills}</div>`,`<button class="btn big" type="button" data-p="${nx}">${b===0?'Commencer':b>=4?'Rejouer':'Continuer'}</button>`,true)}
   ${rd?step('Rédiger','<p>5 calculs à écrire ligne par ligne, comme sur ta copie. Chaque étape est vérifiée.</p>','<button class="btn ghost" type="button" id="redac">Commencer</button>'):''}
-  ${step('Se tester',`<p>Contrôle blanc : 10 questions corrigées à la fin, note sur 20.${(S.exams||{})[key]!=null?` Ta meilleure note : <b>${S.exams[key]}/20</b>.`:''}</p>`,'<button class="btn ghost" type="button" id="exam">Lancer</button>')}
-  </div>
-  <details class="ch-more"><summary>Plus d'exercices</summary>
-  <div class="ch-more-in">
+  <details class="ch-step ch-more"><summary><span class="cs-n" aria-hidden="true">${++n}</span><div class="cs-t"><h2>Plus d'exercices</h2><p>Par notion, ou une feuille à faire sur ton cahier.</p></div><span class="btn ghost cs-open" aria-hidden="true">Ouvrir</span></summary><div class="ch-more-in">
   <h3 class="h3s">Par notion</h3>
   <p class="hint">Chaque jauge monte avec tes bonnes réponses. « Maîtrisé » demande le palier Diamant.</p>
   <ul class="skills">${ch.skills.map(s=>{const m=mastery(skKey(L,ch,s));return`<li class="skill"><div class="sk-top"><b>${s.t}</b><span class="sk-l">${mLabel(m)}</span></div><span class="jauge" role="img" aria-label="${m} sur 100"><i style="width:${m}%"></i></span><button class="sk-btn" data-s="${s.id}" type="button">S'entraîner sur cette notion</button></li>`}).join('')}</ul>
@@ -2602,6 +2599,8 @@ function renderChapter(L,ch){
   <div class="card exam-card"><p>Une feuille d'exercices à faire sur ton cahier, avec la correction cachée sous chaque exercice.</p><button class="btn ghost" type="button" id="feuille">Générer une feuille</button></div>
   ${profOk()?`<div class="cta-row" style="margin:10px 0 0"><a class="btn ghost" href="#projo-${L.id}-${ch.id}">Projeter ce chapitre en classe</a></div>`:''}
   </div></details>
+  ${step('Se tester',`<p>Contrôle blanc : 10 questions corrigées à la fin, note sur 20.${(S.exams||{})[key]!=null?` Ta meilleure note : <b>${S.exams[key]}/20</b>.`:''}</p>`,'<button class="btn ghost" type="button" id="exam">Lancer</button>')}
+  </div>
 `;
   app.querySelectorAll('[data-p]').forEach(bt=>bt.onclick=()=>startSkillSession(L,ch,{palier:+bt.dataset.p}));
   app.querySelectorAll('[data-skip]').forEach(bt=>bt.onclick=()=>startSkillSession(L,ch,{palier:+bt.dataset.skip,skip:true}));
@@ -6597,6 +6596,12 @@ body{--keyboard-background:#131313;--keycap-background:#1E1E1E;--keycap-backgrou
 .pil span{color:var(--pc);display:inline-flex}.pil.done{border-color:var(--pc);color:var(--ink)}.pil.lock{opacity:.5}
 .h3s{margin:16px 0 6px;font:400 1.4rem var(--display,'Instrument Serif'),serif}
 @media (max-width:640px){.ch-step{grid-template-columns:auto minmax(0,1fr);align-items:start}.cs-n{margin-top:4px}.ch-step>.btn{grid-column:1/-1;width:100%;justify-content:center}.ch-step.main .cs-t h2{font-size:1.7rem}}
+.ch-step.ch-more{display:block;padding:0}
+.ch-step.ch-more>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;cursor:pointer;list-style:none;color:var(--ink);font-weight:400}
+.ch-step.ch-more>summary::before{display:none}.ch-step.ch-more>summary::-webkit-details-marker{display:none}
+.ch-step.ch-more[open] .cs-open{display:none}
+.ch-step.ch-more .ch-more-in{padding:0 18px 18px}
+@media (max-width:640px){.ch-step.ch-more>summary{grid-template-columns:auto minmax(0,1fr);align-items:start}.ch-step.ch-more .cs-open{grid-column:1/-1;width:100%;justify-content:center;text-align:center}}
 .xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .xsnow i{position:absolute;top:-20px;color:var(--ink);opacity:.55;font-style:normal;animation:xfall linear infinite}
 @keyframes xfall{to{transform:translate(var(--dx),105vh) rotate(200deg)}}
