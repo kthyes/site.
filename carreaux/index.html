@@ -5966,7 +5966,7 @@ function mountQ(host,q,o){
 }
 
 /* ---------- vues ---------- */
-const AV0=8,AVN=18;
+const AV0=8,AVN=18,AVE=['🎁','🦌','⛄','🔔','🧦','🍪','⭐','🎄','🕯️','🍬','❄️','🧣','🎅','🛷','🍫','🎀','🌟','🧁','🎶'];
 function aventOn(){const d=new Date();return d.getMonth()===11&&d.getDate()<=25}
 function avKey(){return'av'+new Date().getFullYear()}
 
@@ -5993,7 +5993,7 @@ function aventQ(day,t){const r=mulberry(hashStr(avKey()+'-'+day+'-'+t));const pd
 function renderAvent(open){
   const box=$('#defi'),D=new Date().getDate(),k=avKey();S[k]=S[k]||[];S.avT=S.avT||{};const done=S[k];
   let cells='';for(let d=AV0;d<=25;d++){const ok=done.includes(d),fut=d>D,cls=ok?'ok':fut?'lock':d===D?'now':'late';
-    cells+=`<button type="button" class="av-c ${cls}${open===d?' sel':''}" data-d="${d}" ${ok||fut?'disabled':''} aria-label="Case du ${d} décembre${ok?', ouverte':fut?', pas encore disponible':''}"><b>${d}</b>${ok?'<i>✓</i>':d===25?'<i>★</i>':''}</button>`}
+    cells+=`<button type="button" class="av-c ${cls}${open===d?' sel':''}" data-d="${d}" ${ok||fut?'disabled':''} aria-label="Case du ${d} décembre${ok?', ouverte':fut?', pas encore disponible':''}"><b>${d}</b>${ok?`<em class="av-e">${AVE[d%AVE.length]}</em>`:d===25?'<i>★</i>':''}</button>`}
   const full=done.length>=AVN;
   const msg=D<AV0?`<p class="av-note">Le calendrier ouvre le ${AV0} décembre : une case par jour jusqu'au 25.</p>`:full?`<p class="av-note"><b>Bravo, calendrier complet !</b> La traînée Guirlande t'attend dans le hangar.</p>`:`<p class="av-note">Clique sur la case du jour. Tu as raté un jour ? La case reste ouverte, tu peux la rattraper jusqu'au 25.</p>`;
   box.innerHTML=`<div class="defi-head"><h2>Calendrier de l'Avent</h2><span class="tag" style="--c:#D23C3C">${done.length} / ${AVN} cases</span></div>
@@ -6291,6 +6291,14 @@ body.noel .brand svg{overflow:visible}
 .sndbar button{width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:var(--card);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;opacity:.75;display:grid;place-items:center;padding:0}
 .sndbar button:hover,.sndbar button.on{opacity:1}.sndbar button.on{border-color:var(--c5,#FFB347);box-shadow:0 0 0 2px #FFB34733}
 @media print{.sndbar,.xsnow,.xbank,.xglow{display:none}}
+.av-c.ok b{position:absolute;left:5px;top:3px;font-size:.7rem;opacity:.85}.av-e{font-style:normal;font-size:1.6rem;line-height:1;animation:avPop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes avPop{from{transform:scale(.2) rotate(-30deg);opacity:0}}
+.xlights{position:absolute;left:0;right:0;bottom:0;height:12px;pointer-events:none;display:flex;justify-content:space-around;align-items:flex-start;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12'%3E%3Cpath d='M0 2 Q15 9 30 2 Q45 9 60 2' fill='none' stroke='%23556' stroke-width='1'/%3E%3C/svg%3E") 0 0/60px 12px repeat-x}
+.xlights i{width:5px;height:7px;border-radius:50% 50% 45% 45%;margin-top:4px;background:var(--b);opacity:.3;box-shadow:0 0 0 transparent;animation:xbulb 7s ease-in-out infinite}
+.xlights i:nth-child(odd){margin-top:1px}
+@keyframes xbulb{0%,100%{opacity:.3;box-shadow:0 0 0 transparent}45%,60%{opacity:1;box-shadow:0 0 7px var(--b)}}
+.xsleigh{position:fixed;top:90px;left:0;z-index:2;pointer-events:none;width:260px;animation:xsl 16s linear forwards}
+@keyframes xsl{0%{transform:translate(-280px,40px)}25%{transform:translate(25vw,0)}50%{transform:translate(50vw,30px)}75%{transform:translate(75vw,-5px)}100%{transform:translate(calc(100vw + 20px),25px)}}
+@media (prefers-reduced-motion:reduce){.xsleigh{display:none}.xlights i{animation:none;opacity:.8}}
 .xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .xsnow i{position:absolute;top:-20px;color:var(--ink);opacity:.55;font-style:normal;animation:xfall linear infinite}
 @keyframes xfall{to{transform:translate(var(--dx),105vh) rotate(200deg)}}
@@ -6301,7 +6309,12 @@ body.noel:not(.tr-guirlande) .ss-trail{stroke:var(--ink)!important;stroke-dashar
 </style>
 <script>
 var xLast=-1e9;function xFlake(x,y){if(Math.abs(y-xLast)<22||matchMedia('(prefers-reduced-motion:reduce)').matches)return;xLast=y;const pl=document.getElementById('scrollPl');if(!pl)return;const e=document.createElement('span');e.className='xfl';e.textContent=Math.random()<.5?'❄':'•';e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--dx',(Math.random()*30-15).toFixed(0)+'px');pl.appendChild(e);setTimeout(()=>e.remove(),1900)}
-if(XMAS){document.body.classList.add('noel');const bs=document.querySelector('.brand svg');if(bs)bs.insertAdjacentHTML('beforeend','<path d="M50 15 L76 20 L74 -8 Z" fill="#D23C3C"/><path d="M49 14 L77 19.5" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="74" cy="-8" r="4.5" fill="#fff"/>');const b=document.createElement('div');b.className='xsnow';b.setAttribute('aria-hidden','true');let h='';for(let i=0;i<46;i++){const sz=6+Math.random()*11,du=9+Math.random()*9;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${du.toFixed(1)}s;animation-delay:-${(Math.random()*du).toFixed(1)}s;--dx:${(Math.random()*60-30).toFixed(0)}px">${i%3?'•':'❄'}</i>`}b.innerHTML=h;document.body.appendChild(b);document.body.insertAdjacentHTML('beforeend','<div class="xbank" aria-hidden="true"></div>')}
+if(XMAS){document.body.classList.add('noel');const bs=document.querySelector('.brand svg');if(bs)bs.insertAdjacentHTML('beforeend','<path d="M50 15 L76 20 L74 -8 Z" fill="#D23C3C"/><path d="M49 14 L77 19.5" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="74" cy="-8" r="4.5" fill="#fff"/>');const b=document.createElement('div');b.className='xsnow';b.setAttribute('aria-hidden','true');let h='';for(let i=0;i<46;i++){const sz=6+Math.random()*11,du=9+Math.random()*9;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${du.toFixed(1)}s;animation-delay:-${(Math.random()*du).toFixed(1)}s;--dx:${(Math.random()*60-30).toFixed(0)}px">${i%3?'•':'❄'}</i>`}b.innerHTML=h;document.body.appendChild(b);document.body.insertAdjacentHTML('beforeend','<div class="xbank" aria-hidden="true"></div>');const tp=document.querySelector('header.top');if(tp){const C=['#FF4D4D','#FFE53D','#5EE0A8','#7FB2FF','#FFB347'];let h='';const n=Math.max(14,Math.round(innerWidth/38));for(let i=0;i<n;i++)h+=`<i style="--b:${C[i%5]};animation-delay:${(i*7/n).toFixed(2)}s"></i>`;tp.insertAdjacentHTML('beforeend',`<div class="xlights" aria-hidden="true">${h}</div>`)}
+const fly=()=>{if(!document.querySelector('.hero')||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const d=document.createElement('div');d.className='xsleigh';d.setAttribute('aria-hidden','true');
+d.innerHTML='<svg viewBox="0 0 260 60" width="260" height="60" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#D23C3C" stroke-width="3"><path d="M8 46 L70 46 Q82 46 80 36"/><path d="M22 40 L20 46 M58 40 L58 46"/></g><path d="M14 22 L62 26 Q72 26 72 18 L76 20 Q76 40 62 40 L16 40 Z" fill="#D23C3C" stroke="var(--ink)" stroke-width="2"/><rect x="24" y="14" width="14" height="10" rx="1.5" fill="#FFE53D" stroke="var(--ink)" stroke-width="1.5"/><rect x="40" y="10" width="12" height="14" rx="1.5" fill="#5EE0A8" stroke="var(--ink)" stroke-width="1.5"/><path d="M76 24 Q130 10 180 24" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 4"/><g transform="translate(180 8)"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" stroke="var(--ink)" stroke-width="2.6"/><path d="M40 6 L54 9 L52 -6 Z" fill="#D23C3C"/><circle cx="52" cy="-6" r="2.6" fill="#fff"/></g></svg>';
+document.body.appendChild(d);setTimeout(()=>d.remove(),16500)};
+setTimeout(fly,6000);setInterval(fly,50000);
+}
 
 /* ---- sons & musique (générés, aucun fichier) ---- */
 (function(){
