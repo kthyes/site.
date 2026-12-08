@@ -5969,7 +5969,27 @@ function mountQ(host,q,o){
 const AV0=8,AVN=18;
 function aventOn(){const d=new Date();return d.getMonth()===11&&d.getDate()<=25}
 function avKey(){return'av'+new Date().getFullYear()}
-function aventQ(day,t){const r=mulberry(hashStr(avKey()+'-'+day+'-'+t));const pl=LEVELS.filter(L=>(S.played||[]).includes(L.id));const L=pick(r,pl.length?pl:LEVELS);const ch=pick(r,ready(L));return{L,ch,q:ch.gen(r)}}
+
+/* ---- problèmes de Noël (calendrier) : [tierMin,tierMax,gen] ---- */
+const XQ=[
+[0,1,r=>{const n=ri(r,6,12),p=ri(r,12,25);return Q(`Un lutin prépare ${n} plateaux de ${p} biscuits de Noël. Combien de biscuits en tout ?`,n*p,rows([`${n} × ${p}`,'=',n*p]))}],
+[0,1,r=>{const a=ri(r,15,45)/10,b=ri(r,105,295)/100;return Q(`On accroche bout à bout deux guirlandes de ${dec(a)} m et ${dec(b)} m. Quelle longueur totale, en m ?`,+(a+b).toFixed(2),rows([`${dec(a)} + ${dec(b)}`,'=',dec(a+b)]))}],
+[0,1,r=>{const k=ri(r,5,9),q=ri(r,8,15);return Q(`${k*q} chocolats sont partagés équitablement entre ${k} lutins. Combien chacun en reçoit-il ?`,q,rows([`${k*q} ÷ ${k}`,'=',q]))}],
+[0,1,r=>{const d=pick(r,[3,4,5]),nn=ri(r,1,d-1),t=d*ri(r,8,20);return Q(`Le Père Noël a déjà livré ${fr(nn,d)} de ses ${t} cadeaux de la rue. Combien de cadeaux a-t-il livrés ?`,t/d*nn,rows([`${t} ÷ ${d}`,'=',t/d],[`${t/d} × ${nn}`,'=',t/d*nn]))}],
+[0,0,r=>{const L=ri(r,3,6),l=ri(r,2,L-1);return Q(`Le tapis rouge au pied du sapin est un rectangle de ${L} m sur ${l} m. Quelle est son aire, en m² ?`,L*l,rows([`${L} × ${l}`,'=',L*l]))}],
+[1,2,r=>{const p0=pick(r,[4,6,8]),p1=pick(r,[6,10,12,2].filter(x=>x!==p0)),g=ri(r,2,6)*p0*5;return Q(`Pour une bûche de Noël pour ${p0} personnes, il faut ${g} g de sucre. Combien de grammes pour ${p1} personnes ?`,g/p0*p1,rows([`${g} ÷ ${p0}`,'=',g/p0],[`${g/p0} × ${p1}`,'=',g/p0*p1]))}],
+[1,3,r=>{const P=ri(r,4,16)*5,x=pick(r,[10,20,25,30,40]);return Q(`Un jeu de société coûte ${P} €. Il est soldé de ${x} % pour Noël. Quel est son nouveau prix, en € ?`,+(P*(100-x)/100).toFixed(2),rows([`${P} × ${dec(x/100)}`,'=',dec(P*x/100)],[`${P} ${M} ${dec(P*x/100)}`,'=',dec(P*(100-x)/100)]))}],
+[1,3,r=>{const t=pick(r,[2,3,4,5]),v=ri(r,9,30)*10;return Q(`Le traîneau parcourt ${v*t} km en ${t} h. Quelle est sa vitesse moyenne, en km/h ?`,v,rows([`${v*t} ÷ ${t}`,'=',v]))}],
+[1,2,r=>{const a=ri(r,4,15),b=ri(r,a+2,a+14);return Q(`Au pôle Nord, il fait ${M}${a} °C à minuit. À midi, la température a augmenté de ${b} °C. Quelle température fait-il à midi, en °C ?`,b-a,rows([`${M}${a} + ${b}`,'=',n2s(b-a)]))}],
+[1,3,r=>{const pr=pick(r,[2,3,4]),sap=ri(r,18,35),x=ri(r,6,15);return Q(`Léo achète un sapin à ${sap} € et des boules à ${pr} € l'une. Il paie ${sap+pr*x} € en tout. On note x le nombre de boules. Combien de boules a-t-il achetées ?`,x,rows([`${pr}x + ${sap}`,'=',sap+pr*x],[`${pr}x`,'=',pr*x],['x','=',`${pr*x} ÷ ${pr}`],['x','=',x]))}],
+[2,3,r=>{const [a,b,c]=pick(r,[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17]]);return Q(`Pour décorer le toit, une échelle de ${c} m est posée contre le mur. Son pied est à ${a} m du mur, le sol est horizontal et le mur vertical. À quelle hauteur arrive le haut de l'échelle, en m ?`,b,`Le triangle est rectangle, on utilise le théorème de Pythagore :`+rows([`h² + ${a}²`,'=',`${c}²`],['h²','=',`${c*c} ${M} ${a*a}`],['h²','=',b*b],['h','=',b]))}],
+[2,3,r=>{const rr=ri(r,2,9),v=ri(r,2,9),t=rr+v,g=gcd(rr,t);return FQ(`Dans la hotte, il y a ${rr} paquets rouges et ${v} paquets verts. On en tire un au hasard. Quelle est la probabilité qu'il soit rouge ?`,[rr/g,t/g],`Il y a ${t} paquets dont ${rr} rouges : la probabilité est ${fr(rr,t)}${g>1?` = ${fr(rr/g,t/g)}`:''}.`)}],
+[2,3,r=>{const f0=pick(r,[10,12,15,20]),h=ri(r,3,9),k=pick(r,[3,4,5,6]);return Q(`Louer un traîneau coûte ${f0} € plus ${k} € par heure. On note f(h) le prix pour h heures. Combien coûtent ${h} heures, en € ?`,f0+k*h,rows(['f(h)','=',`${k}h + ${f0}`],[`f(${h})`,'=',`${k} × ${h} + ${f0}`],[`f(${h})`,'=',f0+k*h]))}],
+[2,3,r=>{const n=ri(r,2,6),e=9;const per=Math.round(n*1e9/86400);return Q(`Le Père Noël doit livrer ${n} × 10<sup>${e}</sup> cadeaux en 24 h, soit 86 400 s. Combien de cadeaux par seconde ? (arrondi à l'unité)`,per,rows([`${n} × 10<sup>${e}</sup> ÷ 86 400`,'≈',per]))}],
+[3,3,r=>{const k=pick(r,[2,3,4]),a=ri(r,3,8);return Q(`Une boule de Noël a un rayon de ${a} cm. Une grosse boule a un rayon ${k} fois plus grand. Par combien son volume est-il multiplié ?`,k**3,`Quand les longueurs sont multipliées par ${k}, les volumes sont multipliés par ${k}³ :`+rows([`${k}³`,'=',k**3]))}],
+];
+function xmasQ(r,tier){const ok=XQ.filter(x=>tier>=x[0]&&tier<=x[1]);return pick(r,ok)[2](r)}
+function aventQ(day,t){const r=mulberry(hashStr(avKey()+'-'+day+'-'+t));const pd=S.played||[];const pl=LEVELS.filter(L=>pd.includes(L.id));const lyc=pd.some(x=>/2de|1re|1sp/.test(x));const L=pl.length?pick(r,pl):lyc?LEVELS[3]:LEVELS[ri(r,0,LEVELS.length-1)];const tier=lyc?3:LEVELS.indexOf(L);return{L,ch:{title:'Problème de Noël'},q:xmasQ(r,tier)}}
 function renderAvent(open){
   const box=$('#defi'),D=new Date().getDate(),k=avKey();S[k]=S[k]||[];S.avT=S.avT||{};const done=S[k];
   let cells='';for(let d=AV0;d<=25;d++){const ok=done.includes(d),fut=d>D,cls=ok?'ok':fut?'lock':d===D?'now':'late';
