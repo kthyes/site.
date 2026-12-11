@@ -2427,7 +2427,7 @@ function op(o,a,b){if(isR(a)&&isR(b)){if(o==='+')return R(a.n*b.d+b.n*a.d,a.d*b.
   const x=toF(a),y=toF(b);if(o==='/'&&y===0)throw'div0';return o==='+'?x+y:o==='-'?x-y:o==='*'?x*y:o==='/'?x/y:Math.pow(x,y)}
 function brace(s,i){let d=0;for(let j=i;j<s.length;j++){if(s[j]==='{')d++;else if(s[j]==='}'){d--;if(!d)return[s.slice(i+1,j),j+1]}}throw'brace'}
 function arg(s,i){if(s[i]==='{')return brace(s,i);if(s[i]==='\\'){const m=s.slice(i).match(/^\\[a-zA-Z]+/);return[m[0],i+m[0].length]}return[s[i]||'',i+1]}
-function tex2a(s){s=s.replace(/\\left|\\right|\\[,;!:]|\\ |~|\\mathrm\{([^}]*)\}/g,(m,g)=>g||'').replace(/\\cdot|\\times/g,'*').replace(/\\div/g,'/').replace(/[−–]/g,'-').replace(/\{,\}/g,'.').replace(/,/g,'.').replace(/\\placeholder(\[[^\]]*\])?\{\}/g,'?').replace(/×/g,'*').replace(/÷/g,'/');
+function tex2a(s){s=s.replace(/\\text\{\s*ou\s*\}|\\mathrm\{\s*ou\s*\}|\\operatorname\{ou\}/g,'|').replace(/ou/g,'|').replace(/\\left|\\right|\\[,;!:]|\\ |~|\\mathrm\{([^}]*)\}/g,(m,g)=>g||'').replace(/\\cdot|\\times/g,'*').replace(/\\div/g,'/').replace(/[−–]/g,'-').replace(/\{,\}/g,'.').replace(/,/g,'.').replace(/\\placeholder(\[[^\]]*\])?\{\}/g,'?').replace(/×/g,'*').replace(/÷/g,'/');
   let o='';for(let i=0;i<s.length;){
     const fm=s.slice(i).match(/^\\[dt]?frac/);if(fm){i+=fm[0].length;let a,b;[a,i]=arg(s,i);[b,i]=arg(s,i);o+=`((${tex2a(a)})/(${tex2a(b)}))`;continue}
     if(s.startsWith('\\sqrt',i)){i+=5;let a;[a,i]=arg(s,i);o+=`sqrt(${tex2a(a)})`;continue}
@@ -2457,9 +2457,16 @@ function ev(n,x){switch(n.o){case'num':{const[a,b='']=n.v.split('.');return R(B(
 const same=(a,b)=>isR(a)&&isR(b)?a.n===b.n&&a.d===b.d:Math.abs(toF(a)-toF(b))<=1e-9*Math.max(1,Math.abs(toF(a)));
 const XS=[R(3n,7n),R(-5n,4n),R(11n,3n)];
 function eqv(t1,t2){for(const x of XS){let a=null,b=null;try{a=ev(t1,x)}catch(e){}try{b=ev(t2,x)}catch(e){}if(a===null||b===null){if(a!==b)return false;continue}if(!same(a,b))return false}return true}
-function lin(e){const f=x=>op('-',ev(e.L,x),ev(e.R,x));const f0=f(R(0n)),f1=f(R(1n)),f2=f(R(2n)),a=op('-',f1,f0);
-  if(!same(op('-',f2,f1),a))return{k:'nl'};if(same(a,R(0n)))return{k:same(f0,R(0n))?'all':'none'};return{k:'one',v:op('/',op('-',R(0n),f0),a)}}
-const eqSame=(p,q)=>p.k===q.k&&(p.k!=='one'||same(p.v,q.v));
+function coefs(e){const f=x=>op('-',ev(e.L,x),ev(e.R,x)),y=[0n,1n,2n,3n].map(k=>f(R(k)));
+  const d1=[op('-',y[1],y[0]),op('-',y[2],y[1]),op('-',y[3],y[2])],d2=[op('-',d1[1],d1[0]),op('-',d1[2],d1[1])];if(!same(op('-',d2[1],d2[0]),R(0n)))return null;
+  const a=op('/',d2[0],R(2n)),c=y[0],b=op('-',d1[0],a),y5=f(R(5n));if(!same(y5,op('+',op('+',op('*',a,R(25n)),op('*',b,R(5n))),c)))return null;return[a,b,c]}
+function roots(e){const k=coefs(e);if(!k)throw'deg';const[a,b,c]=k,z=R(0n);
+  if(same(a,z)){if(same(b,z))return same(c,z)?'all':[];return[toF(op('/',op('-',z,c),b))]}
+  const D=toF(op('-',op('*',b,b),op('*',R(4n),op('*',a,c))));if(D<-1e-12)return[];const A2=2*toF(a),bf=toF(b);if(Math.abs(D)<1e-12)return[-bf/A2];const q=Math.sqrt(D);return[(-bf-q)/A2,(-bf+q)/A2]}
+function solveL(parts){let out=[];for(const e of parts){const v=roots(e);if(v==='all')return'all';out.push(...v)}out.sort((p,q)=>p-q);return out.filter((v,i)=>!i||Math.abs(v-out[i-1])>1e-9)}
+const setSame=(p,q)=>p==='all'||q==='all'?p===q:p.length===q.length&&p.every((v,i)=>Math.abs(v-q[i])<1e-9*Math.max(1,Math.abs(v)));
+const hasX=n=>!!n&&(n.o==='x'||hasX(n.a)||hasX(n.b));
+const prodZero=e=>{const l=un(e.L);return intV(e.R)===0n&&l.o==='*'&&hasX(l.a)&&hasX(l.b)};
 const un=n=>{while(n&&n.o==='par')n=n.a;return n};
 function intV(n){n=un(n);if(!n)return null;if(n.o==='num'&&!n.v.includes('.'))return B(n.v);if(n.o==='neg'){const v=intV(n.a);return v===null?null:-v}return null}
 function fracP(n){n=un(n);let s=1n;if(n.o==='neg'){s=-1n;n=un(n.a)}if(n.o!=='/')return null;const a=intV(n.a),b=intV(n.b);return a===null||b===null?null:{n:s*a,d:b}}
@@ -2472,23 +2479,27 @@ function decomp(n){let f=false;(function w(m){if(!m||f)return;if(m.o==='/'&&hasP
 function mono(n){n=un(n);if(n.o==='neg')n=un(n.a);const dg=m=>{m=un(m);if(m.o==='x')return 1;if(m.o==='^'&&un(m.a).o==='x'){const e=intV(m.b);return e!==null&&e>=2n?Number(e):-1}return-1};
   if(n.o==='num')return 0;const d=dg(n);if(d>0)return d;if(n.o==='*'&&un(n.a).o==='num'){const d2=dg(n.b);if(d2>0)return d2}return-1}
 function polyF(n){const ds=terms(n).map(mono);return ds.every(d=>d>=0)&&new Set(ds).size===ds.length}
-function xeq(e){return un(e.L).o==='x'&&(irr(e.R)||un(e.R).o==='num'||(un(e.R).o==='neg'&&un(un(e.R).a).o==='num'))}
-function pLine(lat,isEq){let a=tex2a(lat).trim();if(!isEq){a=a.replace(/^=+/,'');if(a.includes('='))throw'eqsign';return parse(a)}const s=a.split('=');if(s.length!==2)throw'eqsign';return{L:parse(s[0]),R:parse(s[1])}}
+function xeq1(e){return un(e.L).o==='x'&&(irr(e.R)||un(e.R).o==='num'||(un(e.R).o==='neg'&&un(un(e.R).a).o==='num'))}
+function xeq(t){return t.every(xeq1)}
+function pEq(a){const s=a.split('=');if(s.length!==2)throw'eqsign';return{L:parse(s[0]),R:parse(s[1])}}
+function pLine(lat,isEq){let a=tex2a(lat).trim();if(!isEq){a=a.replace(/^=+/,'');if(a.includes('=')||a.includes('|'))throw'eqsign';return parse(a)}return a.split('|').map(x=>x.trim()).filter(Boolean).map(pEq)}
 function check(ex,lats){const isEq=ex.kind==='eq',res=lats.map(()=>({ok:true}));let st;
-  if(isEq){const s=ex.a.split('=');st={L:parse(s[0]),R:parse(s[1])}}else st=parse(ex.a);
-  const ls0=isEq?lin(st):null;let trees=[];
-  for(let i=0;i<lats.length;i++){let t;try{t=pLine(lats[i],isEq)}catch(e){res[i]={ok:false,m:isEq?'Je ne comprends pas cette ligne : écris une égalité avec un seul signe =.':'Je ne comprends pas cette écriture.'};return{ok:false,res,msg:`Ligne ${i+1} : ${res[i].m}`}}
-    let good;try{good=isEq?eqSame(ls0,lin(t)):eqv(st,t)}catch(e){good=false}
+  if(isEq)st=ex.a.split('|').map(pEq);else st=parse(ex.a);
+  const ls0=isEq?solveL(st):null;let trees=[];
+  for(let i=0;i<lats.length;i++){let t;try{t=pLine(lats[i],isEq)}catch(e){res[i]={ok:false,m:isEq?'Je ne comprends pas cette ligne : écris une égalité avec un seul signe = (ou deux égalités séparées par « ou »).':'Je ne comprends pas cette écriture.'};return{ok:false,res,msg:`Ligne ${i+1} : ${res[i].m}`}}
+    let good;try{good=isEq?setSame(ls0,solveL(t)):eqv(st,t)}catch(e){good=false}
     if(!good){res[i]={ok:false,m:isEq?'cette équation n\'a plus la même solution que celle d\'avant.':'ce n\'est plus égal à la ligne d\'avant.'};return{ok:false,res,msg:`Ligne ${i+1} : ${res[i].m}`}}
     trees.push(t)}
   const last=trees[trees.length-1],fin=ex.final;
   if((ex.rules||[]).includes('steps1')&&trees.length<2)return{ok:false,res,msg:'Tout est juste, mais détaille au moins une étape avant le résultat.'};
   if((ex.rules||[]).includes('sameden')&&!trees.slice(0,-1).some(sameDen)&&!(trees.length===1&&sameDen(last)))return{ok:false,res,msg:'Tout est juste, mais il manque l\'étape où les fractions ont le même dénominateur.'};
+  if((ex.rules||[]).includes('facto')&&!trees.some(t=>t.some(prodZero)))return{ok:false,res,msg:'Tout est juste, mais il faut factoriser pour obtenir une équation « produit = 0 » avant de conclure.'};
+  if((ex.rules||[]).includes('split')&&!trees.some(t=>t.length>1))return{ok:false,res,msg:'Tout est juste, mais écris l\'étape avec les deux cas : « … = … ou … = … ».'};
   if((ex.rules||[]).includes('decomp')&&!trees.some(decomp))return{ok:false,res,msg:'Tout est juste, mais décompose le numérateur et le dénominateur en produits pour simplifier avant de multiplier.'};
-  const fm={frac:[t=>irr(t),'une fraction irréductible (ou un entier)'],int:[t=>intV(t)!==null,'un nombre entier'],poly:[t=>polyF(t),'une expression développée et réduite'],xeq:[t=>xeq(t),'« x = … » avec une fraction irréductible ou un entier']}[fin];
+  const fm={frac:[t=>irr(t),'une fraction irréductible (ou un entier)'],int:[t=>intV(t)!==null,'un nombre entier'],poly:[t=>polyF(t),'une expression développée et réduite'],xeq:[t=>xeq(t),'« x = … » (ou « x = … ou x = … ») avec des fractions irréductibles ou des entiers']}[fin];
   if(fm&&!fm[0](last))return{ok:false,res,msg:`Tout est juste, mais ta dernière ligne doit être ${fm[1]}.`};
   return{ok:true,res,msg:''}}
-return{check,parse,tex2a,eqv}})();
+return{check,parse,tex2a,eqv,solveL,pEq}})();
 
 /* --- énoncés à rédiger --- */
 const RDG=(()=>{
@@ -2531,7 +2542,15 @@ G.dev=(r,lv)=>{const s=(lo,hi)=>nz(r,lo,hi);let A,html,a,mid,res;
     else if(f==='ksq'){const k=s(-4,4);a=`${k}*${lA(p,q)}^2`;html=`${k<0?M+(-k):k}(${lH(p,q)})²`;const sq=pMul([q,p],[q,p]);mid=`${k<0?M+(-k):k}(${tH(pTerms(sq))})`;res=pTerms(sq.map(z=>z*k))}
     else{const P1=pMul([q,p],[q,p]),P2=pMul([v,u],[s(-5,5),s(1,4)]);const w=P2;a=`${lA(p,q)}^2-(${w[2]}*x^2+(${w[1]})*x+(${w[0]}))`;html=`(${lH(p,q)})² ${M} (${tH(pTerms(w))})`;mid=`${tH(pTerms(P1))} ${M} (${tH(pTerms(w))})`;res=pTerms(pAdd(P1,w,-1))}}
   return{kind:'x',a,html,sol:[mid,tH(res)],rules:[],final:'poly',cons:'Développe et réduis en détaillant tes étapes.'}};
-const MAP={'6e/fractions':['fsum'],'5e/calcul5':['calc'],'5e/relatifs':['calc'],'5e/fractions5':['fsum'],'5e/litteral5':['dev'],'4e/relatifs4':['calc'],'4e/fractions4':['fsum','fprod'],'4e/litteral':['dev'],'4e/equations':['eq'],'3e/litteral3':['dev'],'3e/equations3':['eq'],'2de/nombres2':['fsum','fprod'],'2de/litteral2':['dev'],'2de/equations2':['eq']};
+G.eqf=(r,lv)=>{const pl=(a,b)=>lH(a,b).replace(/ \+ 0$/,''),s=(lo,hi)=>nz(r,lo,hi);
+  const ff=(n,d)=>{let[p,q]=red(n,d);if(q<0){p=-p;q=-q}return fH(p,q)};const t=ri(r,0,3);
+  if(t===0){const a=ri(r,1,4),b=s(-9,9);let c,d,e,f2;do{c=ri(r,1,6);d=s(-9,9);e=ri(r,1,6);f2=s(-9,9)}while(c===e);const k=c-e,m=d-f2,F=pl(a,b);
+    return{kind:'eq',a:`${lA(a,b)}*${lA(c,d)}=${lA(a,b)}*${lA(e,f2)}`,html:`(${F})(${pl(c,d)}) = (${F})(${pl(e,f2)})`,sol:[`(${F})(${pl(c,d)}) ${M} (${F})(${pl(e,f2)}) = 0`,`(${F})[(${pl(c,d)}) ${M} (${pl(e,f2)})] = 0`,`(${F})(${pl(k,m)}) = 0`,`${F} = 0 ou ${pl(k,m)} = 0`,`x = ${ff(-b,a)} ou x = ${ff(-m,k)}`],rules:lv<=3?['facto']:[],final:'xeq',cons:'Résous l\'équation en détaillant. Ne simplifie pas par la parenthèse commune : factorise. Écris « ou » avec la touche ou.'}}
+  if(t===1){const a=ri(r,1,4),b=s(-9,9),n=ri(r,2,9),F=pl(a,b);return{kind:'eq',a:`${lA(a,b)}^2=${n*n}`,html:`(${F})² = ${n*n}`,sol:[`${F} = ${n} ou ${F} = ${M}${n}`,`x = ${ff(n-b,a)} ou x = ${ff(-n-b,a)}`],rules:lv<=3?['split']:[],final:'xeq',cons:'Résous l\'équation en détaillant tes étapes. Écris « ou » avec la touche ou.'}}
+  if(t===2){const k=ri(r,2,9),m=ri(r,2,9);return{kind:'eq',a:`${k}*x^2=${m}*x`,html:`${k}x² = ${m}x`,sol:[`${k}x² ${M} ${m}x = 0`,`x(${pl(k,-m)}) = 0`,`x = 0 ou ${pl(k,-m)} = 0`,`x = 0 ou x = ${ff(m,k)}`],rules:lv<=3?['facto']:[],final:'xeq',cons:'Résous l\'équation. Attention : on ne divise jamais par x !'}}
+  const a=ri(r,1,4),b=s(-9,9);let c,d;do{c=ri(r,1,4);d=s(-9,9)}while(c===a);const p1=[a-c,b-d],p2=[a+c,b+d],F=pl(a,b),Gg=pl(c,d);
+  return{kind:'eq',a:`${lA(a,b)}^2-${lA(c,d)}^2=0`,html:`(${F})² ${M} (${Gg})² = 0`,sol:[`[(${F}) ${M} (${Gg})][(${F}) + (${Gg})] = 0`,`(${pl(...p1)})(${pl(...p2)}) = 0`,`x = ${ff(-p1[1],p1[0])} ou x = ${ff(-p2[1],p2[0])}`],rules:lv<=3?['facto']:[],final:'xeq',cons:'Résous l\'équation : factorise avec a² − b², puis produit nul. Écris « ou » avec la touche ou.'}};
+const MAP={'6e/fractions':['fsum'],'5e/calcul5':['calc'],'5e/relatifs':['calc'],'5e/fractions5':['fsum'],'5e/litteral5':['dev'],'4e/relatifs4':['calc'],'4e/fractions4':['fsum','fprod'],'4e/litteral':['dev'],'4e/equations':['eq'],'3e/litteral3':['dev'],'3e/equations3':['eq','eqf','eqf'],'2de/nombres2':['fsum','fprod'],'2de/litteral2':['dev'],'2de/equations2':['eq','eqf']};
 const LV={'6e':0,'5e':1,'4e':2,'3e':3,'2de':4,'1re':5};
 return{has:(L,ch)=>!!MAP[L.id+'/'+ch.id],make:(L,ch,r)=>{const g=pick(r,MAP[L.id+'/'+ch.id]);return G[g](r,LV[L.id]??3)},G}})();
 
@@ -2542,7 +2561,7 @@ function loadML(){return mlP||(mlP=new Promise((ok,ko)=>{const s=document.create
       ['7','8','9',{latex:'\\frac{#@}{#?}',label:'<span style="display:inline-flex;flex-direction:column;line-height:.9;font-size:.8em">▢<span style="border-top:1.5px solid;width:1em"></span>▢</span>',class:'small'},'(',')'],
       ['4','5','6',{latex:'\\times',label:'×'},{latex:'\\div',label:'÷'},'x'],
       ['1','2','3','+','-',{latex:'#@^{2}',label:'a²'}],
-      ['0',{latex:'{,}',label:','},'=',{latex:'\\sqrt{#0}',label:'√'},'[left]','[right]','[backspace]']]}];
+      ['0',{latex:'{,}',label:','},'=',{latex:'\\text{ ou }',label:'ou'},{latex:'\\sqrt{#0}',label:'√'},'[left]','[right]','[backspace]']]}];
     }catch(e){}ok()};s.onerror=()=>{mlP=null;ko()};document.head.appendChild(s)}))}
 function startRedac(L,ch){app.innerHTML=`<a class="crumb" href="#lecon-${L.id}-${ch.id}">${ch.title}</a><p class="hint">Chargement du clavier de maths…</p>`;
   loadML().then(()=>runRedac(L,ch,0,0,[])).catch(()=>{app.innerHTML+=`<p class="hint">Le clavier de maths n'a pas pu se charger. Vérifie ta connexion puis réessaie.</p>`})}
@@ -4687,6 +4706,7 @@ const CN={
  '6e':{entiers6:1,decimaux6:2,operations6:3,division6:4,fractions:5,droites6:6,perp6:7,angles6:8,triangles6:9,symetrie6:10,aires6:11,volumes6:12,prop6:13,donnees6:14},
  '5e':{calcul5:1,relatifs:2,fractions5:3,carres5:4,litteral5:5,angles5:6,triangles5:7,para5:8,symc5:9,solides5:10,prop5:11,fonctions5:12,stats5:13,probas5:14,algo5:15},
  '4e':{relatifs4:1,fractions4:2,puissances:3,arith4:4,litteral:5,equations:6,angles:7,pythagore:8,thales:9,transfo:10,volumes:11,proportionnalite:12,stats:13,probas:14},
+ '3e':{arithmetique:1,puissances3:2,litteral3:3,equations3:4,fonctions3:5,affines3:6,prop3:7,thales3:8,trigo3:9,transfo3:10,volumes3:11,stats3:12,probas3:13,tableur3:14},
  '2de':{nombres2:1,arith2:2,racines2:3,litteral2:4,equations2:5,fonctions2:6,var2:7,reference2:8,evol2:9,vecteurs2a:10,vecteurs2:11,droites2:12,stats2:13,probas2:14,algo2:15},
  '1re':{degre1:1,gsuites1:2,suites1:3,deriv1:4,variations1:5,expo1:6,trigo1:7,prodscal1:8,droites1:9,condi1:10,va1:11,listes1:12}};
 const hasCours=(L,ch)=>!!(CN[L.id]&&CN[L.id][ch.id]);
@@ -4757,22 +4777,20 @@ SK3.trigo3=[
   let p,q;if(f==='tan'){p=ri(r,2,12);q=ri(r,2,12)}else{q=ri(r,5,15);p=ri(r,2,q-1)}
   const A=dg3(Math['a'+f](p/q)/DG),lab={ang:'?'};lab[t[u]]=p+' cm';lab[t[d]]=q+' cm';
   return Q(`ABC est rectangle en B, ${t[u]} = ${p} cm et ${t[d]} = ${q} cm. Calcule l'angle ${t.a}, arrondi au degré.`,A,`${n}(${t.a}) = ${fr(t[u],t[d])} = ${fr(p,q)}. À la calculatrice, on utilise ${n}<sup>−1</sup> (ou arc${n}) : ${t.a} = ${n}<sup>−1</sup>(${p} ÷ ${q}) ≈ ${A}°.`,{visual:trSvg(t.V,lab)})}},
- {id:'exo',t:'Rédaction (On sait que, Or, Donc)',g(r,L){CUR=[];const t=TRI3(r);
+ {id:'exo',t:'Rédaction complète',g(r,L){CUR=[];const t=TRI3(r);const W=f=>f==='cos'?'côté adjacent':'côté opposé',H=f=>f==='tan'?'côté adjacent':'hypoténuse';
   if(L<=2){const f=L===1?'cos':pick(r,['sin','tan']),[n,u,d]=TFN[f],a=ri(r,25,65),k=ri(r,4,14),x=r1t(k*tv(f,a)),lab={ang:a+'°'};lab[t[d]]=k+' cm';lab[t[u]]='?';
    return CL(`Le triangle ABC est rectangle en B, ${t.a} = ${a}° et ${t[d]} = ${k} cm. Complète la rédaction pour calculer ${t[u]} (arrondi au dixième).`,
-    [['<b>On sait que :</b>'],['Le triangle ABC est rectangle en ',SL(['B','A','C'],'B',r),', ',t.a,' = ',NB(a),'° et ',t[d],' = ',NB(k),' cm.'],
-     ['<b>Or :</b>'],['Dans le triangle ABC rectangle en B, on utilise le ',SL(['cosinus','sinus','tangente'],f==='cos'?'cosinus':f==='sin'?'sinus':'tangente',r),' de l\'angle ',t.a,' :'],
-     [`${n}(${t.a}) = `,fr(t[u],t[d])],[`${n}(${a}°) = `,fr(t[u],NB(k))],[t[u],' = ',NB(k),` × ${n}(${a}°)`],[t[u],' ≈ ',NB(x)],
-     ['<b>Donc :</b>'],[`La longueur du segment [${t[u]}] est d'environ `,NB(x),' cm.']],
-    `<p>${t[u]} est le ${TFN[f][3]} et ${t[d]} est l'${TFN[f][4]==='hypoténuse'?'hypoténuse':'côté adjacent'} de l'angle ${t.a} : on utilise ${n} = ${TFN[f][3]} ÷ ${TFN[f][4]}.</p>`+rows([`${n}(${t.a})`,'=',fr(t[u],t[d])],[`${n}(${a}°)`,'=',fr(t[u],k)])+rows([t[u],'=',`${k} × ${n}(${a}°)`],['','≈',TRV3(x)])+`<p>Donc : la longueur du segment [${t[u]}] est d'environ ${TRV3(x)} cm.</p>`,trSvg(t.V,lab))}
+    [['Dans le triangle ABC rectangle en ',SL(['B','A','C'],'B',r),' :'],
+     [SL(['cos','sin','tan'],n,r),`(${t.a}) = `,fr(W(f),H(f))],[`${n}(${t.a}) = `,fr(t[u],t[d])],[`${n}(${a}°) = `,fr(t[u],NB(k))],[t[u],' = ',NB(k),` × ${n}(${a}°)`],[t[u],' ≈ ',NB(x)],
+     [`La longueur ${t[u]} mesure environ `,NB(x),' cm.']],
+    `<p>${t[u]} est le ${TFN[f][3]} et ${t[d]} est l'${TFN[f][4]==='hypoténuse'?'hypoténuse':'côté adjacent'} de l'angle ${t.a} : on utilise ${n} = ${TFN[f][3]} ÷ ${TFN[f][4]}.</p><p>Dans le triangle ABC rectangle en B :</p>`+rows([`${n}(${t.a})`,'=',fr(W(f),H(f))],[`${n}(${t.a})`,'=',fr(t[u],t[d])],[`${n}(${a}°)`,'=',fr(t[u],k)])+rows([t[u],'=',`${k} × ${n}(${a}°)`],[t[u],'≈',TRV3(x)])+`<p>La longueur ${t[u]} mesure environ ${TRV3(x)} cm.</p>`,trSvg(t.V,lab))}
   const f=L===3?'cos':pick(r,['sin','tan']),[n,u,d]=TFN[f];let p,q;if(f==='tan'){p=ri(r,2,12);q=ri(r,2,12)}else{q=ri(r,6,15);p=ri(r,2,q-1)}
   const A=dg3(Math['a'+f](p/q)/DG),lab={ang:'?'};lab[t[u]]=p+' cm';lab[t[d]]=q+' cm';
   return CL(`Le triangle ABC est rectangle en B, ${t[u]} = ${p} cm et ${t[d]} = ${q} cm. Complète la rédaction pour calculer l'angle ${t.a} (arrondi au degré).`,
-   [['<b>On sait que :</b>'],['Le triangle ABC est rectangle en B, ',t[u],' = ',NB(p),' cm et ',t[d],' = ',NB(q),' cm.'],
-    ['<b>Or :</b>'],['Dans le triangle ABC rectangle en B, on utilise le ',SL(['cosinus','sinus','tangente'],f==='cos'?'cosinus':f==='sin'?'sinus':'tangente',r),' de l\'angle ',t.a,' :'],
-    [`${n}(${t.a}) = `,fr(t[u],t[d]),' = ',fr(NB(p),NB(q))],[`${t.a} = ${n}`,'<sup>−1</sup>(',NB(p),' ÷ ',NB(q),')'],[t.a,' ≈ ',NB(A),'°'],
-    ['<b>Donc :</b>'],[`L'angle ${t.a} mesure environ `,NB(A),'°.']],
-   `<p>Pour l'angle ${t.a} : ${t[u]} est le ${TFN[f][3]}, ${t[d]} est ${TFN[f][4]==='hypoténuse'?'l\'hypoténuse':'le côté adjacent'}.</p>`+rows([`${n}(${t.a})`,'=',fr(t[u],t[d])],['','=',fr(p,q)])+rows([t.a,'=',`${n}<sup>−1</sup>(${p} ÷ ${q})`],['','≈',`${A}°`])+`<p>Donc : l'angle ${t.a} mesure environ ${A}°.</p>`,trSvg(t.V,lab))}}
+   [['Dans le triangle ABC rectangle en ',SL(['B','A','C'],'B',r),' :'],
+    [SL(['cos','sin','tan'],n,r),`(${t.a}) = `,fr(W(f),H(f))],[`${n}(${t.a}) = `,fr(t[u],t[d]),' = ',fr(NB(p),NB(q))],[`${t.a} = arc${n}(`,NB(p),' ÷ ',NB(q),`) = ${n}`,'<sup>−1</sup>(',NB(p),' ÷ ',NB(q),')'],[t.a,' ≈ ',NB(A),'°'],
+    [`L'angle ${t.a} mesure environ `,NB(A),'°.']],
+   `<p>Pour l'angle ${t.a} : ${t[u]} est le ${TFN[f][3]}, ${t[d]} est ${TFN[f][4]==='hypoténuse'?'l\'hypoténuse':'le côté adjacent'}.</p><p>Dans le triangle ABC rectangle en B :</p>`+rows([`${n}(${t.a})`,'=',fr(W(f),H(f))],[`${n}(${t.a})`,'=',fr(t[u],t[d])],['','=',fr(p,q)])+rows([t.a,'=',`arc${n}(${p} ÷ ${q}) = ${n}<sup>−1</sup>(${p} ÷ ${q})`],[t.a,'≈',`${A}°`])+`<p>L'angle ${t.a} mesure environ ${A}°.</p>`,trSvg(t.V,lab))}}
 ];
 
 const AFX=(a,b)=>{const A=a===1?'x':a===-1?M+'x':NT(a)+'x';return b?`${A} ${b<0?'−':'+'} ${NT(Math.abs(b))}`:A};
@@ -5029,6 +5047,61 @@ LL.probas2=(LL.probas2||'')+EXH('réunion et intersection',`<div class="rule">P(
 
 /* ---------- programme ---------- */
 const C3=(o,arr,ids)=>arr.filter(x=>!ids||ids.includes(x.id)).map(x=>({...x,_o:o}));
+/* ---- 3e : exercices difficiles (écriture scientifique, équations à factoriser, antécédents de 0) ---- */
+const SCI=(m,e)=>`${dec(m)} × 10<sup>${n2s(e)}</sup>`;
+const sciN=v=>{let e=Math.floor(Math.log10(Math.abs(v))+1e-9),m=+(v/10**e).toPrecision(6);if(m>=10){m=+(m/10).toPrecision(6);e++}return[m,e]};
+const SK3X={sci:{id:'sci3',t:'Écriture scientifique : calculs poussés',g(r,L){
+  const MS=[1.2,1.5,2,2.5,3,4,5,6,8],e1=ri(r,-9,9),e2=ri(r,-9,9),e3=ri(r,-8,8);let a,b,c,v;
+  do{a=pick(r,MS);b=pick(r,MS);c=pick(r,[2,3,4,5,6,8,1.5,2.5]);v=a*b/c}while(Math.abs(v*100-Math.round(v*100))>1e-9);
+  let m,e,txt,ex;
+  if(L<=2){[m,e]=sciN(a*b*10**(e1+e2));[m]=sciN(a*b);const pe=Math.floor(Math.log10(a*b));e=e1+e2+pe;m=+(a*b/10**pe).toPrecision(6);
+   txt=`A = ${SCI(a,e1)} × ${SCI(b,e2)}`;ex=rows(['A','=',`${dec(a)} × ${dec(b)} × 10<sup>${n2s(e1)}</sup> × 10<sup>${n2s(e2)}</sup>`],['A','=',`${dec(a*b)} × 10<sup>${n2s(e1+e2)}</sup>`],['A','=',SCI(m,e)])}
+  else{const p=Math.floor(Math.log10(v)+1e-9);m=+(v/10**p).toPrecision(6);e=e1+e2-e3+p;
+   const sq=L===4&&r()<.5;
+   if(sq){const a2=pick(r,[2,3,4,5]),q=+(a2*a2*b/c).toPrecision(8),pq=Math.floor(Math.log10(q)+1e-9),ee=2*e1+e2-e3+pq;m=+(q/10**pq).toPrecision(6);e=ee;
+    if(Math.abs(m*100-Math.round(m*100))>1e-9)return SK3X.sci.g(r,3);
+    txt=`A = ${fr(`(${a2} × 10<sup>${n2s(e1)}</sup>)² × ${SCI(b,e2)}`,SCI(c,e3))}`;ex=rows(['A','=',fr(`${a2*a2} × 10<sup>${n2s(2*e1)}</sup> × ${dec(b)} × 10<sup>${n2s(e2)}</sup>`,`${dec(c)} × 10<sup>${n2s(e3)}</sup>`)],['A','=',`${fr(`${a2*a2} × ${dec(b)}`,dec(c))} × ${fr(`10<sup>${n2s(2*e1+e2)}</sup>`,`10<sup>${n2s(e3)}</sup>`)}`],['A','=',`${dec(q)} × 10<sup>${n2s(2*e1+e2-e3)}</sup>`],['A','=',SCI(m,e)])}
+   else{txt=`A = ${fr(`${SCI(a,e1)} × ${SCI(b,e2)}`,SCI(c,e3))}`;ex=rows(['A','=',`${fr(`${dec(a)} × ${dec(b)}`,dec(c))} × ${fr(`10<sup>${n2s(e1)}</sup> × 10<sup>${n2s(e2)}</sup>`,`10<sup>${n2s(e3)}</sup>`)}`],['A','=',`${dec(v)} × 10<sup>${n2s(e1+e2-e3)}</sup>`],['A','=',SCI(m,e)])}}
+  const ok=SCI(m,e),bad=[SCI(m,e+1),SCI(m,e-1),SCI(m,-e)].filter(x=>x!==ok);
+  return CH(`Donne l'écriture scientifique de : ${txt}`,shuf(r,[ok,...[...new Set(bad)].slice(0,3)]),ok,`On regroupe les nombres décimaux et les puissances de 10, puis on remet le résultat en écriture scientifique (un seul chiffre non nul avant la virgule) :`+ex)}},
+ facto:{id:'facto3',t:'Équations : factoriser d\'abord',g(r,L){const nz2=(a,b)=>{let v;do{v=ri(r,a,b)}while(!v);return v};
+  let a=ri(r,1,5),b=nz2(-9,9);while(gcd(a,Math.abs(b))!==1)b=nz2(-9,9);const F=PL([a,b]),s1=[-b,a];
+  if(L<=2||r()<.4){let c,d,e,g2;do{c=ri(r,1,6);d=nz2(-9,9);e=ri(r,1,6);g2=nz2(-9,9)}while(c===e||(d-g2)*a===b*(e-c)*-1&&false);
+   const k=c-e,m=d-g2,s2=[-m,k],ans=SETF(s1,s2),G=PL([c,d]),Hh=PL([e,g2]);
+   return CH(`Résous (${F})(${G}) = (${F})(${Hh})`,mcq(r,ans,[SETF(s1),SETF([b,a],s2),SETF(s2)]),ans,`On ne simplifie pas par (${F}) : on passe tout à gauche et on factorise.`+rows([`(${F})(${G}) − (${F})(${Hh})`,'=','0'],[`(${F})[(${G}) − (${Hh})]`,'=','0'],[`(${F})(${PL([k,m])})`,'=','0'])+`<p>Produit nul : ${F} = 0 ou ${PL([k,m])} = 0, donc x = ${fxs(-b,a)}${SMP(-b,a)} ou x = ${fxs(-m,k)}${SMP(-m,k)}.</p>`)}
+  const t=ri(r,0,1);
+  if(t===0){let c,d;do{c=ri(r,1,6);d=nz2(-9,9)}while(c===a);const k=a-c,m=b-d,s2=[-m,k],ans=SETF(s1,s2),G=PL([c,d]);
+   return CH(`Résous (${F})² = (${F})(${G})`,mcq(r,ans,[SETF(s1),SETF(s2),SETF([b,a],s2)]),ans,rows([`(${F})² − (${F})(${G})`,'=','0'],[`(${F})[(${F}) − (${G})]`,'=','0'],[`(${F})(${PL([k,m])})`,'=','0'])+`<p>Donc x = ${fxs(-b,a)}${SMP(-b,a)} ou x = ${fxs(-m,k)}${SMP(-m,k)}.</p>`)}
+  let c,d;do{c=ri(r,1,5);d=nz2(-9,9)}while(c===a||(a+c===0));const G=PL([c,d]),p1=[a-c,b-d],p2=[a+c,b+d];if(!p1[0]||!p2[0])return SK3X.facto.g(r,L);
+  const ans=SETF([-p1[1],p1[0]],[-p2[1],p2[0]]);
+  return CH(`Résous (${F})² − (${G})² = 0`,mcq(r,ans,[SETF([-b,a],[-d,c]),SETF([p1[1],p1[0]],[p2[1],p2[0]]),SETF([-p1[1],p1[0]])]),ans,`On reconnaît a² − b² = (a − b)(a + b) :`+rows([`[(${F}) − (${G})][(${F}) + (${G})]`,'=','0'],[`(${PL(p1)})(${PL(p2)})`,'=','0'])+`<p>Donc x = ${fxs(-p1[1],p1[0])}${SMP(-p1[1],p1[0])} ou x = ${fxs(-p2[1],p2[0])}${SMP(-p2[1],p2[0])}.</p>`)}},
+ zero:{id:'zero3',t:'Antécédents de 0 (produit nul)',g(r,L){const nz2=(a,b)=>{let v;do{v=ri(r,a,b)}while(!v);return v};
+  if(L<=2){const a=ri(r,1,L===1?1:5),b=nz2(-9,9),c=ri(r,1,L===1?1:4),d=nz2(-9,9);if(b*c===a*d)return SK3X.zero.g(r,L);const ans=SETF([-b,a],[-d,c]);
+   return CH(`f(x) = (${PL([a,b])})(${PL([c,d])}). Quels sont les antécédents de 0 par f ?`,mcq(r,ans,[SETF([b,a],[d,c]),SETF([-b,a]),SETF([-a,b],[-c,d])]),ans,`On résout f(x) = 0 : un produit est nul si l'un de ses facteurs est nul. ${PL([a,b])} = 0 donne x = ${fxs(-b,a)}${SMP(-b,a)} ; ${PL([c,d])} = 0 donne x = ${fxs(-d,c)}${SMP(-d,c)}.`)}
+  if(L===3||r()<.5){const k=ri(r,1,5),m=ri(r,1,9);if(gcd(k,m)!==1)return SK3X.zero.g(r,L);const K=k===1?'x²':`${k*k}x²`,ans=SETF([m,k],[-m,k]);
+   return CH(`f(x) = ${K} − ${m*m}. Quels sont les antécédents de 0 par f ?`,mcq(r,ans,[SETF([m,k]),SETF([m*m,k*k],[-m*m,k*k]),SET()]),ans,`On factorise avec a² − b² : ${K} − ${m*m} = (${PL([k,-m])})(${PL([k,m])}). Produit nul : x = ${fxs(m,k)} ou x = ${fxs(-m,k)}.`)}
+  const k=ri(r,2,9),ans=SET('0',String(k));return CH(`f(x) = x² − ${k}x. Quels sont les antécédents de 0 par f ?`,mcq(r,ans,[SET(String(k)),SET('0',n2s(-k)),SET()]),ans,`f(x) = x(x − ${k}). Produit nul : x = 0 ou x = ${k}.`)}}};
+/* ---- 3e : tableur ---- */
+const shT=(rows,hl)=>`<table class="shq"><tr><th></th>${rows[0].map((_,j)=>`<th>${'ABCDEF'[j]}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr><th>${i+1}</th>${r.map((c,j)=>`<td${hl&&hl[0]===i+1&&hl[1]===j?' class="hl"':''}>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const NOMS=['Léo','Inès','Tom','Sarah','Noé','Lina','Yanis','Jade','Hugo'];
+const SK3T=[
+ {id:'lire',t:'Lire le résultat d\'une formule',g(r,L){const n=L<=2?5:7,v=Array.from({length:n},()=>ri(r,4,20));if(L<=2){const s0=v.reduce((a,b)=>a+b,0);v[n-1]+=(n-s0%n)%n;if(v[n-1]>20)v[n-1]-=n}
+  const rows=[['Élève','Note']].concat(v.map((x,i)=>[NOMS[i],x])),R=`B2:B${n+1}`,tb=shT(rows),S0=v.reduce((a,b)=>a+b,0),so=[...v].sort((a,b)=>a-b);
+  const opts=[[`=SOMME(${R})`,S0,`la somme des notes : ${v.join(' + ')} = ${S0}`],[`=MAX(${R})`,Math.max(...v),'la plus grande note'],[`=MIN(${R})`,Math.min(...v),'la plus petite note']];
+  if(S0%n===0)opts.push([`=MOYENNE(${R})`,S0/n,`la moyenne : ${S0} ÷ ${n} = ${S0/n}`]);
+  if(L>=2)opts.push([`=MAX(${R})−MIN(${R})`,Math.max(...v)-Math.min(...v),`l'étendue : ${Math.max(...v)} − ${Math.min(...v)}`]);
+  if(L>=3){opts.push([`=NB.SI(${R};"&gt;=10")`,v.filter(x=>x>=10).length,'le nombre de notes supérieures ou égales à 10']);opts.push([`=MEDIANE(${R})`,so[(n-1)/2],`la médiane : notes rangées ${so.join(' ; ')}`]);opts.push([`=B2*2+B3`,v[0]*2+v[1],`${v[0]} × 2 + ${v[1]}`])}
+  const [fo,ans,ex]=pick(r,opts);return Q(`${tb}Quel résultat affiche la formule <code>${fo}</code> ?`,ans,`Cette formule calcule ${ex}, soit ${ans}.`)}},
+ {id:'ecrire',t:'Écrire une formule',g(r,L){
+  if(L<=2){const n=ri(r,6,9),R=`B2:B${n+1}`,[q,good,bad]=pick(r,[['la moyenne des notes',`=MOYENNE(${R})`,[`=MOYENNE(B2;B${n+1})`,`MOYENNE(${R})`,`=SOMME(${R})/2`]],['la somme des notes',`=SOMME(${R})`,[`=SOMME(B2;B${n+1})`,`SOMME(${R})`,`=B2+B${n+1}`]],['la plus grande note',`=MAX(${R})`,[`=MAX(B2;B${n+1})`,`MAX(${R})`,`=MIN(${R})`]],['l\'étendue des notes',`=MAX(${R})−MIN(${R})`,[`=MAX(${R})`,`=B${n+1}−B2`,`=MIN(${R})−MAX(${R})`]]]);
+   return CH(`Les notes sont dans les cellules B2 à B${n+1}. Quelle formule calcule ${q} ?`,shuf(r,[good,...bad]),good,`On écrit le signe =, le nom de la fonction, puis la plage ${R} (avec deux-points : de B2 jusqu'à B${n+1}).`)}
+  const a=ri(r,2,9),b=ri(r,1,9),[ex,good,bad]=pick(r,[[`${a}x² − ${b}`,`=${a}*A2^2−${b}`,[`=${a}A2^2−${b}`,`=(${a}*A2)^2−${b}`,`${a}*A2^2−${b}`]],[`(x + ${b})²`,`=(A2+${b})^2`,[`=A2+${b}^2`,`=A2^2+${b}^2`,`(A2+${b})^2`]],[`${a}(x − ${b})`,`=${a}*(A2−${b})`,[`=${a}*A2−${b}`,`=${a}(A2−${b})`,`=(${a}*A2)−${b}*A2`]]]);
+  return CH(`Le nombre x est en A2. Quelle formule écrire en B2 pour calculer ${ex} ?`,shuf(r,[good,...bad]),good,`On commence par =, on écrit * pour multiplier et ^ pour les puissances : ${good}.`)}},
+ {id:'recopie',t:'Recopier une formule',g(r,L){const k=ri(r,2,9),row=ri(r,4,8);
+  if(L<=2||r()<.5){const good=`=B${row}*${k}+A${row}`;return CH(`En C2, on a écrit <code>=B2*${k}+A2</code>, puis on a recopié la formule vers le bas. Quelle formule contient C${row} ?`,shuf(r,[good,`=B2*${k}+A2`,`=B${row}*${k}+A2`,`=C${row}*${k}+B${row}`]),good,`En recopiant vers le bas, les numéros de ligne avancent : 2 devient ${row} partout.`)}
+  const good=`=B${row}*$E$1`;return CH(`En C2, on a écrit <code>=B2*$E$1</code> (E1 contient le coefficient), puis on a recopié vers le bas. Quelle formule contient C${row} ?`,shuf(r,[good,`=B${row}*$E$${row}`,`=B2*$E$1`,`=B${row}*E${row}`]),good,`B2 est une référence relative : elle devient B${row}. $E$1 est bloquée par les $ : elle ne change pas.`)}},
+ {id:'fonc',t:'Tableur et fonctions',g(r,L){const a=ri(r,2,5),b=ri(r,1,9),x=ri(r,-4,4),[fo,val,ex]=pick(r,[[`=${a}*A2^2−${b}`,a*x*x-b,`${a} × (${rel(x)})² − ${b}`],[`=(A2+${b})^2`,(x+b)**2,`(${rel(x)} + ${b})²`],[`=${a}*A2−${b}*A2^2`,a*x-b*x*x,`${a} × ${rel(x)} − ${b} × (${rel(x)})²`]]);
+  return Q(`${shT([['x','f(x)'],[n2s(x),'']],[2,1])}La cellule B2 contient <code>${fo}</code>. Quel nombre affiche-t-elle ?`,val,`On remplace A2 par ${n2s(x)} : ${ex} = ${n2s(val)}.`)}}];
 const LEVELS=[
  {id:'6e',label:'6e',hex:'var(--c6)',note:'Les chapitres suivent ton livret de 6e, dans le même ordre.',chapters:[
   {id:'entiers6',n:18,title:'Nombres entiers',skills:SK6.entiers6},
@@ -5078,10 +5151,10 @@ const LEVELS=[
   {id:'probas',n:17,title:'Probabilités',skills:SK.probas}]},
  {id:'3e',label:'3e',hex:'var(--c3)',note:'Le cahier de 3e suit le programme officiel et prépare au brevet.',chapters:[
   {id:'arithmetique',n:5,title:'Arithmétique',skills:[...C3('arith4',SK.arith4),...SK3.pgcd]},
-  {id:'puissances3',n:76,title:'Puissances et racines carrées',skills:[...C3('puissances',SK.puissances),...C3('racines2',SKL.racines2,['rac'])]},
+  {id:'puissances3',n:76,title:'Puissances et racines carrées',skills:[...C3('puissances',SK.puissances),SK3X.sci,...C3('racines2',SKL.racines2,['rac'])]},
   {id:'litteral3',n:77,title:'Calcul littéral',skills:[...C3('litteral',SK.litteral,['calc','reduire']),...C3('litteral2',SKL.litteral2,['dev','fact','exo'])]},
-  {id:'equations3',n:78,title:'Équations',skills:[...C3('equations',SK.equations),...C3('equations2',SKL.equations2,['prod']),...SK3.carre]},
-  {id:'fonctions3',n:79,title:'Notion de fonction',skills:C3('fonctions2',SKL.fonctions2,['image','antec','exo'])},
+  {id:'equations3',n:78,title:'Équations',skills:[...C3('equations',SK.equations),...C3('equations2',SKL.equations2,['prod']),SK3X.facto,...SK3.carre]},
+  {id:'fonctions3',n:79,title:'Notion de fonction',skills:[...C3('fonctions2',SKL.fonctions2,['image','antec']),SK3X.zero,...C3('fonctions2',SKL.fonctions2,['exo'])]},
   {id:'affines3',n:80,title:'Fonctions affines et linéaires',skills:SK3.affines3},
   {id:'prop3',n:81,title:'Proportionnalité et pourcentages',skills:[...C3('proportionnalite',SK.proportionnalite,['tableau','pct']),...C3('evol2',SKL.evol2,['cm','succ'])]},
   {id:'thales3',n:82,title:'Théorème de Thalès',skills:[...C3('thales',SK.thales),...SK3.pap]},
@@ -5089,7 +5162,8 @@ const LEVELS=[
   {id:'transfo3',n:84,title:'Transformations et homothéties',skills:[...C3('transfo',SK.transfo),...SK3.homo]},
   {id:'volumes3',n:85,title:'Volumes, boule et réductions',skills:[...C3('volumes',SK.volumes,['pyr','cone']),...SK3.vol]},
   {id:'stats3',n:86,title:'Statistiques',skills:[...C3('stats',SK.stats),...SK3.etendue]},
-  {id:'probas3',n:87,title:'Probabilités',skills:[...C3('probas',SK.probas),...C3('probas2',SKL.probas2,['tab','des','exo'])]}]}
+  {id:'probas3',n:87,title:'Probabilités',skills:[...C3('probas',SK.probas),...C3('probas2',SKL.probas2,['tab','des','exo'])]},
+  {id:'tableur3',n:88,title:'Tableur',skills:SK3T}]}
 ];
 LEVELS[0].chapters.push({id:'problemes6',n:45,title:'Problèmes',skills:SK6.problemes6});
 LEVELS[1].chapters.push({id:'problemes5',n:46,title:'Problèmes',skills:SK5.problemes5});
@@ -6255,7 +6329,7 @@ function fxFly(kind){if(matchMedia('(prefers-reduced-motion:reduce)').matches)re
 /* ---------- carte de voyage d'un cahier ---------- */
 
 /* ---- carte de vol : chaque cahier en carte de navigation ---- */
-const FVCOL={"1re-1":"#E83838","1re-10":"#E8307D","1re-11":"#D84848","1re-12":"#46D3C1","1re-2":"#2E93EA","1re-3":"#5363C6","1re-4":"#26F2D9","1re-5":"#59C059","1re-6":"#F85E20","1re-7":"#B046D3","1re-8":"#6E4FC9","1re-9":"#22D3F6","2de-1":"#2E93EA","2de-10":"#6E4FC9","2de-11":"#22D3F6","2de-12":"#E8307D","2de-13":"#D94040","2de-14":"#E83838","2de-15":"#46D3C1","2de-2":"#B046D3","2de-3":"#F85E20","2de-4":"#59C059","2de-5":"#E83838","2de-6":"#26F2D9","2de-7":"#5363C6","2de-8":"#85C059","2de-9":"#F99320","4e-1":"#9459C0","4e-10":"#408CD9","4e-11":"#E63274","4e-12":"#F8BB20","4e-13":"#E868A8","4e-14":"#E83838","4e-2":"#49CF96","4e-3":"#E85858","4e-4":"#3F6DD9","4e-5":"#F8A848","4e-6":"#B8B8B4","4e-7":"#C05959","4e-8":"#38E8E8","4e-9":"#ABC94F","5e-1":"#3F6DD9","5e-10":"#E63274","5e-11":"#F8BB20","5e-12":"#D94848","5e-13":"#E868A8","5e-14":"#C27F5E","5e-15":"#5868C8","5e-2":"#9459C0","5e-3":"#49CF96","5e-4":"#E85858","5e-5":"#F8A848","5e-6":"#C05959","5e-7":"#38E8E8","5e-8":"#ABC94F","5e-9":"#408CD9","6e-1":"#3DCDDC","6e-10":"#B674E7","6e-11":"#F8A848","6e-12":"#97C059","6e-13":"#F86363","6e-14":"#5959C0","6e-2":"#59C0C0","6e-3":"#C653AF","6e-4":"#F7BA21","6e-5":"#3CDDAF","6e-6":"#4BCD68","6e-7":"#E23670","6e-8":"#4868E8","6e-9":"#C08259"};
+const FVCOL={"3e-1":"#5363C6","3e-2":"#B842D7","3e-3":"#3A92DF","3e-4":"#DF3F3B","3e-5":"#3ADFCE","3e-6":"#59C05D","3e-7":"#DF963A","3e-8":"#774ECA","3e-9":"#DF3A76","3e-10":"#3ACDDF","3e-11":"#8EC157","3e-12":"#DF613A","3e-13":"#44D4C7","3e-14":"#599FC0","1re-1":"#E83838","1re-10":"#E8307D","1re-11":"#D84848","1re-12":"#46D3C1","1re-2":"#2E93EA","1re-3":"#5363C6","1re-4":"#26F2D9","1re-5":"#59C059","1re-6":"#F85E20","1re-7":"#B046D3","1re-8":"#6E4FC9","1re-9":"#22D3F6","2de-1":"#2E93EA","2de-10":"#6E4FC9","2de-11":"#22D3F6","2de-12":"#E8307D","2de-13":"#D94040","2de-14":"#E83838","2de-15":"#46D3C1","2de-2":"#B046D3","2de-3":"#F85E20","2de-4":"#59C059","2de-5":"#E83838","2de-6":"#26F2D9","2de-7":"#5363C6","2de-8":"#85C059","2de-9":"#F99320","4e-1":"#9459C0","4e-10":"#408CD9","4e-11":"#E63274","4e-12":"#F8BB20","4e-13":"#E868A8","4e-14":"#E83838","4e-2":"#49CF96","4e-3":"#E85858","4e-4":"#3F6DD9","4e-5":"#F8A848","4e-6":"#B8B8B4","4e-7":"#C05959","4e-8":"#38E8E8","4e-9":"#ABC94F","5e-1":"#3F6DD9","5e-10":"#E63274","5e-11":"#F8BB20","5e-12":"#D94848","5e-13":"#E868A8","5e-14":"#C27F5E","5e-15":"#5868C8","5e-2":"#9459C0","5e-3":"#49CF96","5e-4":"#E85858","5e-5":"#F8A848","5e-6":"#C05959","5e-7":"#38E8E8","5e-8":"#ABC94F","5e-9":"#408CD9","6e-1":"#3DCDDC","6e-10":"#B674E7","6e-11":"#F8A848","6e-12":"#97C059","6e-13":"#F86363","6e-14":"#5959C0","6e-2":"#59C0C0","6e-3":"#C653AF","6e-4":"#F7BA21","6e-5":"#3CDDAF","6e-6":"#4BCD68","6e-7":"#E23670","6e-8":"#4868E8","6e-9":"#C08259"};
 function chCol(L,c){const n=CN[L.id]&&CN[L.id][c.id];return(n&&FVCOL[L.id+'-'+n])||L.hex}
 function fvRand(seed){let x=hashStr(seed)>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%10000)/10000}}
 function fvBlob(r,cx,cy,R){const n=13,ps=[];for(let k=0;k<n;k++){const a=2*Math.PI*k/n,rr=R*(1+(r()-.5)*.42);ps.push([cx+rr*Math.cos(a),cy+rr*.72*Math.sin(a)])}
@@ -6601,6 +6675,7 @@ body{--keyboard-background:#131313;--keycap-background:#1E1E1E;--keycap-backgrou
 .ch-step.ch-more .ch-more-in{padding:0 18px 18px}
 @media (max-width:640px){.ch-step.ch-more>summary{grid-template-columns:auto minmax(0,1fr);align-items:start}.ch-step.ch-more .cs-open{grid-column:1/-1;width:100%;justify-content:center;text-align:center}}
 .contact{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:20px 22px;margin-top:22px}.contact h2{margin:0 0 4px;font:400 1.6rem var(--display,'Instrument Serif'),serif}.contact p{margin:0;color:var(--soft);max-width:520px}
+.shq{border-collapse:collapse;margin:6px 0 10px;font-size:.92rem}.shq th{background:#1E1E1E;border:1px solid #3A3A3A;padding:2px 8px;font-weight:400;color:var(--soft)}.shq td{border:1px solid #3A3A3A;padding:2px 10px;min-width:44px;text-align:right}.shq td.hl{outline:2px solid var(--c,#8fb0ff);outline-offset:-2px}
 .xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .xsnow i{position:absolute;top:-20px;color:var(--ink);opacity:.55;font-style:normal;animation:xfall linear infinite}
 @keyframes xfall{to{transform:translate(var(--dx),105vh) rotate(200deg)}}
