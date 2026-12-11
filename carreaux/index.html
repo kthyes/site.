@@ -6609,7 +6609,8 @@ function flightMap(L){
   <span><svg width="18" height="18" aria-hidden="true"><circle cx="4" cy="9" r="3" style="fill:${ch[0].col}"/><circle cx="10" cy="9" r="3" style="fill:${(ch[1]||ch[0]).col}"/><circle cx="16" cy="9" r="3" style="fill:${(ch[2]||ch[0]).col}"/></svg>Couleur du cours du chapitre</span>
   <span><svg width="26" height="10" aria-hidden="true"><line x1="2" y1="5" x2="24" y2="5" style="stroke:var(--c)" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"/></svg>Trajet déjà parcouru</span></div></aside>`;
   ol.replaceWith(wrap);
-  const map=wrap.querySelector('.fv-map'),svg=wrap.querySelector('.fv-svg'),labs=wrap.querySelector('.fv-labs');
+  const map=wrap.querySelector('.fv-map'),svg=wrap.querySelector('.fv-svg'),labs=wrap.querySelector('.fv-labs');let P=[],PA=[0,0,0];
+  const fvPos=()=>{const v=S.fvLast&&S.fvLast[L.id];return v>=0&&v<ch.length?v:cur},fvTr=a=>`translate(${a[0].toFixed(1)} ${a[1].toFixed(1)}) rotate(${a[2].toFixed(1)})`;
   const lay=()=>{if(!wrap.isConnected)return;const W=map.clientWidth,sm=W<620,r=fvRand('fv'+L.id),pts=[];let H;
     if(sm){ch.forEach((x,i)=>pts.push([i%2?84:40,64+i*96]));H=64+ch.length*96}
     else{const cols=[.17,.5,.83],rh=200;ch.forEach((x,i)=>{const row=Math.floor(i/3),k=i%3,c=row%2?2-k:k;pts.push([Math.round(W*(cols[c]+(r()-.5)*.06)),Math.round(130+row*rh+(r()-.5)*44)])});H=130+Math.ceil(ch.length/3)*200-30}
@@ -6622,7 +6623,7 @@ function flightMap(L){
       :x.b>0?`<circle cx="${px}" cy="${py}" r="9" fill="var(--paper)" style="stroke:${c}" stroke-width="2"/><path d="M${px} ${py-9} A9 9 0 0 1 ${px} ${py+9} Z" style="fill:${c}"/>`
       :i===cur?`<circle cx="${px}" cy="${py}" r="9" fill="var(--paper)" style="stroke:${c}" stroke-width="2.2"/><circle cx="${px}" cy="${py}" r="3.2" style="fill:${c}"/><circle class="fv-pulse" cx="${px}" cy="${py}" r="20" fill="none" style="stroke:${c}" stroke-opacity=".6" stroke-dasharray="2 4"/>`
       :`<path d="M${px} ${py-9} L${px+9} ${py} L${px} ${py+9} L${px-9} ${py} Z" fill="var(--paper)" stroke="var(--soft)" stroke-width="1.4" ${x.play?'':'stroke-dasharray="2 2"'}/><circle cx="${px}" cy="${py}" r="3.2" style="fill:${c}" ${x.play?'':'opacity=".45"'}/>`});
-    let plane='';if(cur>=0){const a=pts[cur],b=pts[cur+1]||[a[0]+40,a[1]+30],ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;plane=`<g transform="translate(${(a[0]+(b[0]-a[0])*.3).toFixed(0)} ${(a[1]+(b[1]-a[1])*.3).toFixed(0)}) rotate(${ang.toFixed(0)}) scale(.42) translate(-40 -20)"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${XMAS?'<path d="M40 6 L54 9 L52 -8 Z" fill="#D23C3C"/><circle cx="52" cy="-8" r="3" fill="#fff"/>':''}</g>`}
+    P=pts;const pk=fvPos();let plane='';if(pk>=0){const a=pts[pk],b=pts[pk+1]||[a[0]+40,a[1]+30],ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;PA=[a[0],a[1]-26,ang];plane=`<g class="fv-plane" transform="${fvTr(PA)}"><g transform="scale(.42) translate(-40 -20)"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${XMAS?'<path d="M40 6 L54 9 L52 -8 Z" fill="#D23C3C"/><circle cx="52" cy="-8" r="3" fill="#fff"/>':''}</g></g>`}
     const cx=W-(sm?40:62),cy=sm?40:62,R=sm?22:30;
     svg.innerHTML=`<g class="fv-rel">${g}</g><g class="fv-grat">${grat}</g><path class="fv-all" d="${fvCurve(pts)}"/>${upto>0?`<path class="fv-halo" d="${fvCurve(pts.slice(0,upto+1))}"/><path class="fv-done" d="${fvCurve(pts.slice(0,upto+1))}"/>`:''}${wp}${plane}
       <g class="fv-rose" transform="translate(${cx} ${cy})"><circle r="${R}"/><circle r="${R*.62}" stroke-dasharray="1 3"/><path d="M0 ${-R-8} L${R*.16} 0 L0 ${R+8} L${-R*.16} 0Z M${-R-8} 0 L0 ${R*.16} L${R+8} 0 L0 ${-R*.16}Z"/></g><text x="${cx}" y="${cy-R-12}" class="fv-n">N</text>`;
@@ -6631,6 +6632,14 @@ function flightMap(L){
       pos=sm?`left:${px+24}px;top:${py-16}px;max-width:${W-px-34}px`:`left:${px}px;top:${py+18}px;transform:translateX(-50%);text-align:center;align-items:center`;
       return(x.full?`<span class="fv-stamp" style="left:${Math.max(6,px-50)}px;top:${Math.max(6,py-58)}px">VALIDÉE</span>`:'')+`<${tag} class="fv-l${x.b>0||i===cur?' on':''}${x.play?'':' off'}" ${x.href?`href="${x.href}"`:''} style="${pos}"><span class="fv-e">Escale ${i+1}${stt?' · '+stt:''}</span><span class="fv-t">${x.c.title}</span>${stars?`<span class="fv-st${x.b?' got':''}" aria-label="${x.b} palier${x.b>1?'s':''} sur ${x.mx}">${stars}</span>`:''}</${tag}>`}).join('');
   };
+  labs.addEventListener('click',e=>{const a=e.target.closest('a.fv-l');if(!a||e.metaKey||e.ctrlKey)return;const i=[...labs.querySelectorAll('.fv-l')].indexOf(a),G=svg.querySelector('.fv-plane');if(i<0)return;
+   try{S.fvLast=S.fvLast||{};S.fvLast[L.id]=i;save()}catch(_){}
+   if(!G||!P[i]||matchMedia('(prefers-reduced-motion: reduce)').matches)return;e.preventDefault();
+   const A=PA.slice(),B=[P[i][0],P[i][1]-26],d=Math.hypot(B[0]-A[0],B[1]-A[1]),ang=d<2?A[2]:Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI,T=Math.min(900,350+d*.9),t0=performance.now();
+   let da=((ang-A[2]+540)%360)-180;
+   const step=t=>{const k=Math.min(1,(t-t0)/T),q=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,lift=Math.sin(Math.PI*q)*Math.min(60,d*.25);
+    G.setAttribute('transform',fvTr([A[0]+(B[0]-A[0])*q,A[1]+(B[1]-A[1])*q-lift,A[2]+da*Math.min(1,k*3)]));
+    if(k<1)requestAnimationFrame(step);else setTimeout(()=>{location.hash=a.getAttribute('href')},120)};requestAnimationFrame(step)});
   let lw=0;const ro=new ResizeObserver(()=>{if(!wrap.isConnected)return ro.disconnect();const w=map.clientWidth;if(w!==lw){lw=w;lay()}});ro.observe(map);lay();lw=map.clientWidth;return true;
 }
 function nextStop(L){const rc=ready(L),nx=rc.find(c=>!(S.best[L.id+'/'+c.id]>0))||rc.find(c=>(S.best[L.id+'/'+c.id]||0)<maxP(c));
