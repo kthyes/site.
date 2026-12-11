@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
-  --paper:#0B0B0B;--card:#131313;--card2:#1B1B1B;--rule:#2A2A2A;--grid:rgba(255,255,255,.035);--gl:#2E2E2E;
+  --paper:#0B0B0B;--card:#131313;--card2:#1B1B1B;--rule:#2A2A2A;--grid:rgba(255,255,255,.035);--gl:#56606F;--gl2:#2E343D;
   --ink:#F4F4F2;--soft:#A3A3A0;--on:#0B0B0B;
   --pen:#8FB0FF;--red:#FF7A6E;--green:#5BD69A;--orange:#FFAA5C;--pink:#F28BC8;
   --fluo:#FFE15A;--fluo-l:rgba(255,225,90,.09);--hl:rgba(255,225,90,.10);
@@ -288,7 +288,7 @@ form.shake{animation:shake .35s}
 .review h2{font-size:1.5rem;margin-bottom:6px}.review p{margin:0 0 14px}
 .pj{--pjf:clamp(20px,2.4vw,34px);background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:14px;padding:16px;margin-top:12px}
 .pj:fullscreen{border:0;border-radius:0;padding:24px 4vw;overflow:auto;display:flex;flex-direction:column}
-.pj.light{--paper:#fff;--card:#fff;--card2:#F4F4F2;--rule:#CFCFCB;--gl:#E3E3E0;--ink:#111;--soft:#555;--on:#fff;--pen:#2446E0;--red:#C62E26;--green:#118A4B;--orange:#C25A00;--pink:#B4307C;--fluo:#FFE53D;--hl:#FFF6B8;--okbg:#EAF8F0;--kobg:#FDEDEC;--penbg:#EEF2FF;--obg:#FFF3E6;--pbg:#FBEAF4;color-scheme:light}
+.pj.light{--paper:#fff;--card:#fff;--card2:#F4F4F2;--rule:#CFCFCB;--gl:#C9C9C3;--gl2:#E8E8E4;--ink:#111;--soft:#555;--on:#fff;--pen:#2446E0;--red:#C62E26;--green:#118A4B;--orange:#C25A00;--pink:#B4307C;--fluo:#FFE53D;--hl:#FFF6B8;--okbg:#EAF8F0;--kobg:#FDEDEC;--penbg:#EEF2FF;--obg:#FFF3E6;--pbg:#FBEAF4;color-scheme:light}
 .pj-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pj-bar select{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink);max-width:100%}
 .pj-bar .btn{padding:8px 12px;font-size:14px}
 .pj-stage{flex:1;min-height:46vh;padding:22px 4px;font-size:var(--pjf);line-height:1.45}
@@ -351,7 +351,7 @@ form.shake{animation:shake .35s}
 .hg-gar{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.hg-gp{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:12px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:15px}.hg-gp.on{border-color:#F2C14E;box-shadow:0 0 0 1px #F2C14E inset}.hg-gp .btn{font-size:13px;padding:6px 10px}.hg-gp .hg-st{color:#F2C14E}
 .hg-it.try{border-color:var(--pen);box-shadow:0 0 0 1px var(--pen) inset}.hg-it.try .hg-st{color:var(--pen)}.hg-it.sup{grid-column:1/-1;min-height:0;border-color:#F2C14E55}
 .hg-modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}.hg-mbox{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:22px;max-width:380px;width:100%}.hg-mbox h2{margin:0 0 8px;font-family:var(--display);font-weight:400;font-size:1.7rem}.hg-mbox p{margin:0 0 8px}.hg-mbox .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.ev-page{--paper:#fff;--card:#fff;--card2:#F4F4F2;--rule:#CFCFCB;--grid:transparent;--gl:#E3E3E0;  --ink:#111;--soft:#555;--on:#fff;  --pen:#2446E0;--red:#C62E26;--green:#118A4B;--orange:#C25A00;--pink:#B4307C;  --fluo:#FFE53D;--fluo-l:#FFF6B8;--hl:#FFF6B8;  --okbg:#EAF8F0;--kobg:#FDEDEC;--penbg:#EEF2FF;--obg:#FFF3E6;--pbg:#FBEAF4;color-scheme:light;background:#fff;color:#111;font-family:"Liberation Serif","Times New Roman",Times,serif;color:#111;background:#fff;width:186mm;height:272mm;margin:18px auto;display:grid;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.ev-page{--paper:#fff;--card:#fff;--card2:#F4F4F2;--rule:#CFCFCB;--grid:transparent;--gl:#C9C9C3;--gl2:#E8E8E4;  --ink:#111;--soft:#555;--on:#fff;  --pen:#2446E0;--red:#C62E26;--green:#118A4B;--orange:#C25A00;--pink:#B4307C;  --fluo:#FFE53D;--fluo-l:#FFF6B8;--hl:#FFF6B8;  --okbg:#EAF8F0;--kobg:#FDEDEC;--penbg:#EEF2FF;--obg:#FFF3E6;--pbg:#FBEAF4;color-scheme:light;background:#fff;color:#111;font-family:"Liberation Serif","Times New Roman",Times,serif;color:#111;background:#fff;width:186mm;height:272mm;margin:18px auto;display:grid;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #ev-out{overflow-x:auto;padding-bottom:10px}
 .ev-p4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.ev-p2{grid-template-rows:1fr 1fr}.ev-p1{grid-template-rows:1fr}
 .ev-card{position:relative;overflow:hidden;border-right:1px dashed #AAA;border-bottom:1px dashed #AAA;padding:4mm 4.5mm;font-size:10pt;line-height:1.3}
@@ -720,8 +720,18 @@ select option{color:#111;background:#fff}
 .fe-corr .explain,.see .explain{background:var(--card2)}
 .foot{border-top:1px solid var(--rule);margin-top:40px}
 .foot b{font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--ink)}
-.sheet{--paper:#fff;--card:#fff;--card2:#F4F4F2;--rule:#CFCFCB;--grid:transparent;--gl:#E3E3E0;  --ink:#111;--soft:#555;--on:#fff;  --pen:#2446E0;--red:#C62E26;--green:#118A4B;--orange:#C25A00;--pink:#B4307C;  --fluo:#FFE53D;--fluo-l:#FFF6B8;--hl:#FFF6B8;  --okbg:#EAF8F0;--kobg:#FDEDEC;--penbg:#EEF2FF;--obg:#FFF3E6;--pbg:#FBEAF4;color-scheme:light;background:#fff;color:#111}
-@media print{:root{--paper:#fff;--card:#fff;--card2:#F4F4F2;--rule:#CFCFCB;--grid:transparent;--gl:#E3E3E0;  --ink:#111;--soft:#555;--on:#fff;  --pen:#2446E0;--red:#C62E26;--green:#118A4B;--orange:#C25A00;--pink:#B4307C;  --fluo:#FFE53D;--fluo-l:#FFF6B8;--hl:#FFF6B8;  --okbg:#EAF8F0;--kobg:#FDEDEC;--penbg:#EEF2FF;--obg:#FFF3E6;--pbg:#FBEAF4;color-scheme:light} body{color:#111}}
+.sheet{--paper:#fff;--card:#fff;--card2:#F4F4F2;--rule:#CFCFCB;--grid:transparent;--gl:#C9C9C3;--gl2:#E8E8E4;  --ink:#111;--soft:#555;--on:#fff;  --pen:#2446E0;--red:#C62E26;--green:#118A4B;--orange:#C25A00;--pink:#B4307C;  --fluo:#FFE53D;--fluo-l:#FFF6B8;--hl:#FFF6B8;  --okbg:#EAF8F0;--kobg:#FDEDEC;--penbg:#EEF2FF;--obg:#FFF3E6;--pbg:#FBEAF4;color-scheme:light;background:#fff;color:#111}
+@media print{:root{--paper:#fff;--card:#fff;--card2:#F4F4F2;--rule:#CFCFCB;--grid:transparent;--gl:#C9C9C3;--gl2:#E8E8E4;  --ink:#111;--soft:#555;--on:#fff;  --pen:#2446E0;--red:#C62E26;--green:#118A4B;--orange:#C25A00;--pink:#B4307C;  --fluo:#FFE53D;--fluo-l:#FFF6B8;--hl:#FFF6B8;  --okbg:#EAF8F0;--kobg:#FDEDEC;--penbg:#EEF2FF;--obg:#FFF3E6;--pbg:#FBEAF4;color-scheme:light} body{color:#111}}
+.ev-page.fp-page{width:794px;height:1123px;margin:0;display:block;position:relative;overflow:hidden;font-family:Inter,Arial,sans-serif;font-size:14.5px;line-height:1.45;box-shadow:none}
+.fp-in{position:absolute;left:57px;top:49px;right:91px;bottom:49px;overflow:hidden}
+.fp-tr{position:absolute;left:665px;top:0;width:129px;height:1123px}.fp-pl{position:absolute;left:0;top:0;width:794px;height:1123px}
+.fp-pn{position:absolute;left:0;right:91px;bottom:18px;text-align:center;font-size:11px;color:#777}
+.fp-top{display:flex;justify-content:space-between;font-size:12px;color:#444;border-bottom:1.5px solid var(--c);padding-bottom:5px}
+.fp-h h1{font-family:Kalam,cursive;font-weight:700;font-size:34px;margin:12px 0 0;line-height:1.1}.fp-h h1 span{background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--c) 38%,transparent),transparent 70%);padding:0 10px}
+.fp-sub{font-size:12px;color:#666;margin:2px 0 10px}
+.fp-ex{padding:8px 0 4px;border-top:1px dashed #ccc}.fp-ex.fp-c{border-top:0;padding-top:2px}.fp-page .q-text{font-size:13.5px!important;font-weight:600!important;line-height:1.4}.fp-page .sub-q{padding:4px 0}.fp-eh{font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:8px}.fp-eh b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:13px}
+.fp-ex svg{max-width:330px;max-height:190px;height:auto;width:auto}.fp-page .sub-q svg[viewBox]{display:block}.fp-lines{height:66px;margin-bottom:6px;background:repeating-linear-gradient(transparent 0 21px,#d6d6d0 21px 22px)}
+.fp-page .fe-corr,.fp-page .fe-self{display:none}
 </style>
 </head>
 <body>
@@ -2389,6 +2399,38 @@ function buildSheet(o){
     C1.push(`<section class="sheet pb corr"><div class="sh-head"><h1>Corrigé${V} : ${esc(o.title)}</h1><p class="sh-code">Code de la fiche : ${esc(o.seed)}</p></div>${exs.map((e,i)=>`<div class="ex-item"><p class="ex-h"><b>Exercice ${i+1}</b> <span class="lv-t">${e.s.t}, palier ${PALN[e.l]}</span></p>${METH[e.c.id+'/'+e.s.id]?`<p class="cr-m"><b>Méthode :</b> ${METH[e.c.id+'/'+e.s.id]}</p>`:''}${e.subs.map((q,j)=>subC(q,j,e.subs.length)).join('')}</div>`).join('')}</section>`);
   }
   return S1.join('')+C1.join('')}
+/* ---------- fiche d'entraînement en PDF (avion + traînée de M. Thyes) ---------- */
+let FPFONT=null;
+async function fpFonts(){if(FPFONT!==null)return FPFONT;FPFONT='';
+ try{const css=await (await fetch('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Kalam:wght@700&family=Instrument+Serif&display=swap')).text();
+  const blocks=css.split('/*').filter(b=>/^\s*latin \*\//.test(b));let out='';
+  for(const b of blocks){const m=b.match(/url\((https:[^)]+)\)/);if(!m)continue;const buf=await (await fetch(m[1])).arrayBuffer();let bin='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+   out+=b.slice(b.indexOf('@font-face')).replace(m[0],`url(data:font/woff2;base64,${btoa(bin)})`)}
+  FPFONT=out}catch(e){FPFONT=''}return FPFONT}
+const FPTR={};
+async function fpTrail(k,col,first){const key=k+col+first;if(FPTR[key])return FPTR[key];
+ const im=new Image();im.src=`lib/trail/t${k}.png`;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
+ x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);if(first)x.clearRect(0,0,c.width,112);
+ return FPTR[key]=c.toDataURL('image/png')}
+const FPPLANE=c=>`<g transform="translate(199.6,13.5) rotate(-4)" fill="none" stroke="${c}" stroke-width=".55" stroke-linejoin="round"><path d="M0 -7.5 L-5.2 5.5 L0 2.2 Z" fill="#fff"/><path d="M0 -7.5 L5.2 5.5 L0 2.2 Z" fill="#fff"/><path d="M0 -7.5 L1.4 6.8 L0 2.2"/></g>`;
+async function fichePDF(L,ch,exs,lvl){toast('Fabrication du PDF…');
+ try{const col=chCol(L,ch),n=CN[L.id]&&CN[L.id][ch.id],font=await fpFonts();
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-3000px;top:0;width:794px;pointer-events:none';document.body.appendChild(box);
+  const pages=[];const newPage=()=>{const p=document.createElement('div');p.className='ev-page fp-page';p.style.setProperty('--c',col);p.innerHTML='<div class="fp-in"></div>';box.appendChild(p);pages.push(p);return p.firstChild};
+  let cur=newPage();const LIM=1123-2*49;
+  const add=html=>{const d=document.createElement('div');d.innerHTML=html;const el=d.firstElementChild;cur.appendChild(el);el.querySelectorAll('.sub-q').forEach(e=>{if(e.querySelector('.dv'))dvArrows(e)});
+   if(cur.scrollHeight>LIM&&cur.children.length>1){cur.removeChild(el);cur=newPage();cur.appendChild(el)}};
+  const head=t=>`<div class="fp-h"><div class="fp-top"><span>${t} ${L.label}${n?' · Chapitre '+n:''}</span><span>Nom : ……………………… Classe : ………</span></div><h1><span>${esc(ch.title)}</span></h1><p class="fp-sub">Feuille d'entraînement · palier ${PALN[lvl]}</p></div>`;
+  add(head("Fiche d'exercices"));
+  const eh=(e,i)=>`<p class="fp-eh"><b>${i+1}</b>${e.s.t}</p>`;
+  exs.forEach((e,i)=>{e.subs.forEach((q,j)=>add(`<div class="fp-ex${j?' fp-c':''}">${j?'':eh(e,i)}${subQ(q,j,e.subs.length)}</div>`));add('<div class="fp-lines"></div>')});
+  cur=newPage();add(head('Corrigé'));
+  exs.forEach((e,i)=>e.subs.forEach((q,j)=>add(`<div class="fp-ex${j?' fp-c':''}">${j?'':eh(e,i)+(METH[ch.id+'/'+e.s.id]?`<p class="cr-m"><b>Méthode :</b> ${METH[ch.id+'/'+e.s.id]}</p>`:'')}${subC(q,j,e.subs.length)}</div>`)));
+  for(let k=0;k<pages.length;k++){const tr=await fpTrail(k%3+1,col,k===0);pages[k].insertAdjacentHTML('beforeend',`<img class="fp-tr" src="${tr}" alt=""><svg class="fp-pl" viewBox="0 0 210 297">${k===0?FPPLANE(col):''}</svg><p class="fp-pn">${k+1}/${pages.length}</p>`)}
+  PDFCSS=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n')+font;
+  const imgs=[];for(const p of pages)imgs.push(await domShot(p,794,1123,2));box.remove();PDFCSS=null;
+  await savePDF(makePDF(imgs,0),`Fiche ${L.label} - ${ch.title}.pdf`)}
+ catch(e){console.log(e);toast('Le PDF n\'a pas pu être fabriqué ici.')}}
 function renderFeuille(L,ch,lvl,n,skid){
   const key=L.id+'/'+ch.id,b=S.best[key]||0,maxL=ch.skills?4:1;lvl=Math.min(lvl||(ch.skills?Math.min(4,b+1):1),maxL);n=n||3;skid=skid||'';
   const one=ch.skills&&skid?ch.skills.find(s=>s.id===skid):null,exs=makeExercises(Math.random,[one?{...ch,skills:[one]}:ch],[lvl],n,4);
@@ -2397,7 +2439,7 @@ function renderFeuille(L,ch,lvl,n,skid){
   <div class="row fe-opts">${ch.skills?`<label>Palier <select id="fe-l">${[1,2,3,4].filter(p=>p<=maxL).map(p=>`<option value="${p}" ${p===lvl?'selected':''}>${PALN[p]}</option>`).join('')}</select></label>`:''}
   ${ch.skills&&ch.skills.length>1?`<label>Notion <select id="fe-s"><option value="">Toutes les notions</option>${ch.skills.map(s=>`<option value="${s.id}" ${s.id===skid?'selected':''}>${s.t}</option>`).join('')}</select></label>`:''}
   <label>Exercices <select id="fe-n">${[2,3,4,5].map(x=>`<option ${x===n?'selected':''}>${x}</option>`).join('')}</select></label>
-  <button class="btn ghost" id="fe-new" type="button">Nouvelle feuille</button></div></section>
+  <button class="btn ghost" id="fe-new" type="button">Nouvelle feuille</button><button class="btn" id="fe-pdf" type="button">Télécharger en PDF</button></div><p class="hint" style="margin-top:6px">Le PDF contient la feuille à imprimer, puis son corrigé sur une page à part.</p></section>
   <div class="fe-list">${exs.map((e,i)=>`<article class="card fe-item" data-i="${i}"><p class="ex-h"><b>Exercice ${i+1}</b> <span class="lv-t">${e.s.t}</span></p>${e.subs.map((q,j)=>subQ(q,j,e.subs.length)).join('')}
    <details class="fe-corr"><summary>Voir la correction de l'exercice ${i+1}</summary>${METH[ch.id+'/'+e.s.id]?`<p class="cr-m"><b>Méthode :</b> ${METH[ch.id+'/'+e.s.id]}</p>`:''}${e.subs.map((q,j)=>subC(q,j,e.subs.length)).join('')}
    <div class="fe-self"><span>Combien de questions as-tu réussies ?</span><div class="fe-btns">${Array.from({length:e.subs.length+1},(_,k)=>`<button class="btn ${k===e.subs.length?'':'ghost'}" type="button" data-k="${k}">${k}/${e.subs.length}</button>`).join('')}</div></div>${repLink(e.subs[0])}</details></article>`).join('')}</div>
@@ -2411,7 +2453,7 @@ function renderFeuille(L,ch,lvl,n,skid){
     box.innerHTML=k===n2?`<span class="stamp ok" style="font-size:1.6rem">Bravo !</span><span class="gain">+${g} XP</span>`:`<span class="fe-ko">${k}/${n2} : relis la correction des questions ratées. Cette compétence reviendra dans tes révisions demain.${g?` +${g} XP`:''}</span>`;
     if(done===exs.length){$('#fe-sum').textContent=`Feuille terminée : ${good} questions réussies sur ${tot}.`;S.feN=(S.feN||0)+1;save();checkBadges()}}));
   const re=()=>renderFeuille(L,ch,+(($('#fe-l')||{}).value||1),+$('#fe-n').value,($('#fe-s')||{}).value||'');
-  $('#fe-new').onclick=re;$('#fe-n').onchange=re;if($('#fe-l'))$('#fe-l').onchange=re;if($('#fe-s'))$('#fe-s').onchange=re;window.scrollTo(0,0);
+  $('#fe-new').onclick=re;$('#fe-pdf').onclick=()=>fichePDF(L,ch,exs,lvl);$('#fe-n').onchange=re;if($('#fe-l'))$('#fe-l').onchange=re;if($('#fe-s'))$('#fe-s').onchange=re;window.scrollTo(0,0);
 }
 
 /* ---------- paliers et compétences : vues ---------- */
@@ -3743,15 +3785,18 @@ function smoothPath(P){const n=P.length,dl=[],m=[];for(let i=0;i<n-1;i++)dl.push
  m[0]=dl[0];m[n-1]=dl[n-2];for(let i=1;i<n-1;i++)m[i]=dl[i-1]*dl[i]<=0?0:(dl[i-1]+dl[i])/2;
  for(let i=0;i<n-1;i++){if(!dl[i]){m[i]=m[i+1]=0;continue}const a=m[i]/dl[i],b=m[i+1]/dl[i],s=a*a+b*b;if(s>9){const t=3/Math.sqrt(s);m[i]=t*a*dl[i];m[i+1]=t*b*dl[i]}}
  let d=`M${P[0][0]} ${P[0][1]}`;for(let i=0;i<n-1;i++){const h=P[i+1][0]-P[i][0];d+=` C${(P[i][0]+h/3).toFixed(1)} ${(P[i][1]+m[i]*h/3).toFixed(1)} ${(P[i+1][0]-h/3).toFixed(1)} ${(P[i+1][1]-m[i+1]*h/3).toFixed(1)} ${P[i+1][0]} ${P[i+1][1]}`}return d}
+const FSC=(r,L)=>L<2?{sx:1,sy:1}:pick(r,L===2?[{sx:1,sy:1,sub:1},{sx:1,sy:2},{sx:2,sy:1},{sx:1,sy:1,sub:1}]:[{sx:1,sy:2,sub:1},{sx:2,sy:2},{sx:.5,sy:1,sub:1},{sx:1,sy:.5,sub:1},{sx:2,sy:1,sub:1}]);
+const FDOM=g=>`[${n2s(-4*g.sx)} ; ${n2s(4*g.sx)}]`,FGR=g=>g.sx===1&&g.sy===1?(g.sub?'Attention : chaque unité est partagée en deux petits carreaux.':''):`Attention à la graduation : un carreau vaut ${n2s(g.sx)} sur l'axe des abscisses et ${n2s(g.sy)} sur l'axe des ordonnées.`;
 function mkCurve(r){for(let k=0;k<300;k++){const t1=ri(r,-2,-1),t2=ri(r,1,2),d=r()<.5?1:-1,ys=[ri(r,-2,3)];let ok=true;
  for(let x=-3;x<=4;x++){const dir=x<=t1?d:x<=t2?-d:d,v=ys[ys.length-1]+dir*ri(r,1,2);if(v<-3||v>4){ok=false;break}ys.push(v)}
  if(ok)return{ys,t1,t2,d}}return{ys:[0,1,2,1,0,-1,0,1,2],t1:-2,t2:1,d:1}}
-function fSvg(ys,o={}){const s=28,X0=-5,X1=5,Y0=-4,Y1=5,px=x=>(x-X0)*s,py=y=>(Y1-y)*s,W=px(X1),H=py(Y0);let g='';
+function fSvg(ys,o={}){const s=28,X0=-5,X1=5,Y0=-4,Y1=5,px=x=>(x-X0)*s,py=y=>(Y1-y)*s,W=px(X1),H=py(Y0),sx=o.sx||1,sy=o.sy||1;let g='';
+ if(o.sub){for(let x=X0;x<X1;x+=.5)g+=`<line x1="${px(x)}" y1="0" x2="${px(x)}" y2="${H}" stroke="var(--gl2)"/>`;for(let y=Y0;y<Y1;y+=.5)g+=`<line x1="0" y1="${py(y)}" x2="${W}" y2="${py(y)}" stroke="var(--gl2)"/>`}
  for(let x=X0;x<=X1;x++)g+=`<line x1="${px(x)}" y1="0" x2="${px(x)}" y2="${H}" stroke="var(--gl)"/>`;
  for(let y=Y0;y<=Y1;y++)g+=`<line x1="0" y1="${py(y)}" x2="${W}" y2="${py(y)}" stroke="var(--gl)"/>`;
  g+=`<line x1="0" y1="${py(0)}" x2="${W}" y2="${py(0)}" stroke="var(--soft)" stroke-width="1.6"/><line x1="${px(0)}" y1="0" x2="${px(0)}" y2="${H}" stroke="var(--soft)" stroke-width="1.6"/>`;
- g+=`<g font-family="Inter,sans-serif" font-size="12" fill="var(--soft)"><text x="${px(1)}" y="${py(0)+15}" text-anchor="middle">1</text><text x="${px(0)-5}" y="${py(1)+4}" text-anchor="end">1</text><text x="${px(0)-5}" y="${py(0)+15}" text-anchor="end">0</text></g>`;
- if(o.h!==undefined)g+=`<line x1="0" y1="${py(o.h)}" x2="${W}" y2="${py(o.h)}" stroke="var(--orange)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-4}" y="${py(o.h)-6}" text-anchor="end" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="var(--orange)">y = ${n2s(o.h)}</text>`;
+ g+=`<g font-family="Inter,sans-serif" font-size="12" fill="var(--soft)"><text x="${px(1)}" y="${py(0)+15}" text-anchor="middle">${n2s(sx)}</text><text x="${px(0)-5}" y="${py(1)+4}" text-anchor="end">${n2s(sy)}</text><text x="${px(0)-5}" y="${py(0)+15}" text-anchor="end">0</text></g>`;
+ if(o.h!==undefined)g+=`<line x1="0" y1="${py(o.h)}" x2="${W}" y2="${py(o.h)}" stroke="var(--orange)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-4}" y="${py(o.h)-6}" text-anchor="end" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="var(--orange)">y = ${n2s(o.h*sy)}</text>`;
  const P=ys.map((y,i)=>[px(i-4),py(y)]);
  g+=`<path d="${smoothPath(P)}" fill="none" stroke="var(--pen)" stroke-width="3" stroke-linecap="round"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="3.5" fill="var(--pen)"/><circle cx="${P[8][0]}" cy="${P[8][1]}" r="3.5" fill="var(--pen)"/>`;
  g+=`<text x="${P[0][0]+6}" y="${P[0][1]+(ys[1]>ys[0]?20:-10)}" font-family="Instrument Serif,serif" font-size="18" font-style="italic" fill="var(--pen)">C</text>`;
@@ -3774,11 +3819,11 @@ function zCurve(r,h){for(let k=0;k<600;k++){const C=mkCurve(r),ys=C.ys;let ok=ys
   if(ys[i]===h){const l=i>0?ys[i-1]-h:null,q=i<8?ys[i+1]-h:null;if(l===0||q===0)ok=false;if(l!==null&&q!==null&&l*q>0)ok=false;}}
  if(ys[0]===h||ys[8]===h)ok=false;
  if(ok)return C}return null}
-function ineqSet(ys,h,op){const pos=op==='≥'||op==='>',st=op==='>'||op==='<',pts=[];
+function ineqSet(ys,h,op,sx=1){const pos=op==='≥'||op==='>',st=op==='>'||op==='<',pts=[];
  for(let i=0;i<9;i++){const v=ys[i]-h;pts.push({x:i-4,int:true,in:pos?(st?v>0:v>=0):(st?v<0:v<=0)});
   if(i<8){const s=Math.sign(ys[i]-h)||Math.sign(ys[i+1]-h);pts.push({x:i-3.5,int:false,in:pos?s>0:s<0})}}
  const out=[];let i=0;while(i<pts.length){if(!pts[i].in){i++;continue}let j=i;while(j+1<pts.length&&pts[j+1].in)j++;
-  const A=pts[i],B=pts[j],a=A.int?A.x:A.x-.5,b=B.int?B.x:B.x+.5;out.push(IV(n2s(a),n2s(b),A.int,B.int));i=j+1}
+  const A=pts[i],B=pts[j],a=A.int?A.x:A.x-.5,b=B.int?B.x:B.x+.5;out.push(IV(n2s(a*sx),n2s(b*sx),A.int,B.int));i=j+1}
  return out.length?'S = '+out.join(' ∪ '):'S = ∅'}
 function lSvg(p,q,b,o={}){const s=26,X0=-5,X1=5,Y0=-5,Y1=5,px=x=>(x-X0)*s,py=y=>(Y1-y)*s,W=px(X1),H=py(Y0);let g='';
  for(let x=X0;x<=X1;x++)g+=`<line x1="${px(x)}" y1="0" x2="${px(x)}" y2="${H}" stroke="var(--gl)"/>`;
@@ -3926,16 +3971,16 @@ SKL.fonctions2=[
   let a,b,c,d,x;do{a=nz(r,-5,5);b=nz(r,-6,6);c=nz(r,-3,3);d=nz(r,-6,6);x=nz(r,-4,4)}while(c*x+d===0||a*d===b*c);const n=a*x+b,D=c*x+d;
   return FQ(`f(x) = ${fr(PL([a,b]),PL([c,d]))}. Calcule f(${n2s(x)}).`,[n,D],`En haut : ${n2s(a)} × ${PR(x)} ${b<0?'−':'+'} ${Math.abs(b)} = ${n2s(n)}. En bas : ${n2s(c)} × ${PR(x)} ${d<0?'−':'+'} ${Math.abs(d)} = ${n2s(D)}. Donc f(${n2s(x)}) = ${fxs(n,D)}${SMP(n,D)}.`)}},
  {id:'antec',t:'Antécédents',g(r,L){
-  if(L<=2){const C=mkCurve(r),mn=Math.min(...C.ys),mx=Math.max(...C.ys),h=L===1?ri(r,mn,mx):ri(r,mn-1,mx+1),k=nSol(C.ys,h);
-   return Q(L===1?`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Combien le nombre ${n2s(h)} a-t-il d'antécédents par f ?`:`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Combien de solutions l'équation f(x) = ${n2s(h)} a-t-elle ?`,k,`On trace la droite horizontale à la hauteur ${n2s(h)}. On compte ses points d'intersection avec la courbe : il y en a ${k}. ${k?`Les solutions sont les abscisses de ces points.`:`La courbe ne monte jamais jusqu'à cette hauteur.`}`,{visual:fSvg(C.ys,L===1?{h}:{})})}
+  if(L<=2){const C=mkCurve(r),mn=Math.min(...C.ys),mx=Math.max(...C.ys),h=L===1?ri(r,mn,mx):ri(r,mn-1,mx+1),k=nSol(C.ys,h),G=FSC(r,L),H=h*G.sy;
+   return Q(L===1?`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Combien le nombre ${n2s(h)} a-t-il d'antécédents par f ?`:`Voici la courbe C d'une fonction f définie sur ${FDOM(G)}. Combien de solutions l'équation f(x) = ${n2s(H)} a-t-elle ?`,k,`${FGR(G)} On trace la droite horizontale à la hauteur ${n2s(H)}. On compte ses points d'intersection avec la courbe : il y en a ${k}. ${k?`Les solutions sont les abscisses de ces points.`:`La courbe ne monte jamais jusqu'à cette hauteur.`}`,{visual:fSvg(C.ys,L===1?{h}:G)})}
   if(L===3){const a=nz(r,-7,7),b=nz(r,-9,9),k=nz(r,-12,12);return FQ(`f(x) = ${PL([a,b])}. Quel est l'antécédent de ${n2s(k)} par f ?`,[k-b,a],`On résout f(x) = ${n2s(k)} : ${PL([a,b])} = ${n2s(k)}. Donc ${n2s(a)}x = ${n2s(k-b)}, puis x = ${fxs(k-b,a)}${SMP(k-b,a)}.`)}
   const p=nz(r,-9,9),t=ri(r,0,3),m=t===0?-ri(r,1,9):t===1?0:ri(r,1,8)**2,k=m+p,ans=m<0?SET():m===0?SET('0'):SET(n2s(-Math.sqrt(m)),String(Math.sqrt(m)));
   return CH(`f(x) = x²${PM(p)}. Quels sont les antécédents de ${n2s(k)} par f ?`,mcq(r,ans,[m>0?SET(String(Math.sqrt(m))):SET(`${Math.abs(m)||1}`),m>0?SET(n2s(-(m+2*p)),String(m+2*p)):SET('0','1'),SET(String(k*k+p)),SET(n2s(-k),n2s(k))]),ans,`On résout x²${PM(p)} = ${n2s(k)}, soit x² = ${n2s(m)}. ${m<0?'Un carré n\'est jamais négatif : aucun antécédent.':m===0?'Seul 0 a pour carré 0.':`Deux solutions : x = √${m} = ${Math.sqrt(m)} et x = ${M}√${m} = ${n2s(-Math.sqrt(m))}.`}`)}},
  {id:'var',t:'Variations et extremums',g(r,L){
-  const C=mkCurve(r),{ys,t1,t2,d}=C,vis={visual:fSvg(ys)};
+  const C=mkCurve(r),{ys,t1,t2,d}=C,G=L===2||L===3?FSC(r,L):{sx:1,sy:1},vis={visual:fSvg(ys,G)};
   if(L===1){const up=d<0,ans=IV(n2s(t1),n2s(t2),true,true);return CH(`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Sur quel intervalle f est-elle ${up?'croissante':'décroissante'} ?`,shuf(r,[ans,IV('−4',n2s(t1),true,true),IV(n2s(t2),'4',true,true),IV('−4',n2s(t2),true,true)]),ans,`Entre les abscisses ${n2s(t1)} et ${n2s(t2)}, la courbe ${up?'monte':'descend'} quand on va vers la droite : f est ${up?'croissante':'décroissante'} sur ${ans}.`,vis)}
-  if(L===2){const mx=Math.max(...ys),xm=ys.indexOf(mx)-4;return Q(`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Quel est le maximum de f sur [−4 ; 4] ?`,mx,`Le point le plus haut de la courbe a pour ordonnée ${n2s(mx)}, atteint en x = ${n2s(xm)}. Le maximum de f est ${n2s(mx)}.`,vis)}
-  if(L===3){const a=ri(r,-4,0),b=ri(r,a+2,4),sl=ys.slice(a+4,b+5),mn=Math.min(...sl);return Q(`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Quel est le minimum de f sur l'intervalle [${n2s(a)} ; ${b}] ?`,mn,`On ne regarde que la partie de la courbe entre x = ${n2s(a)} et x = ${b}. Le point le plus bas de cette partie a pour ordonnée ${n2s(mn)}.`,vis)}
+  if(L===2){const mx=Math.max(...ys),xm=ys.indexOf(mx)-4;return Q(`Voici la courbe C d'une fonction f définie sur ${FDOM(G)}. Quel est le maximum de f sur ${FDOM(G)} ?`,mx*G.sy,`${FGR(G)} Le point le plus haut de la courbe a pour ordonnée ${n2s(mx*G.sy)}, atteint en x = ${n2s(xm*G.sx)}. Le maximum de f est ${n2s(mx*G.sy)}.`,vis)}
+  if(L===3){const a=ri(r,-4,0),b=ri(r,a+2,4),sl=ys.slice(a+4,b+5),mn=Math.min(...sl);return Q(`Voici la courbe C d'une fonction f définie sur ${FDOM(G)}. Quel est le minimum de f sur l'intervalle [${n2s(a*G.sx)} ; ${n2s(b*G.sx)}] ?`,mn*G.sy,`${FGR(G)} On ne regarde que la partie de la courbe entre x = ${n2s(a*G.sx)} et x = ${n2s(b*G.sx)}. Le point le plus bas de cette partie a pour ordonnée ${n2s(mn*G.sy)}.`,vis)}
   const up=d<0,[a,b]=shuf(r,['−0,5','0,5']),lt=(a==='−0,5')===up,ans=lt?`f(${a}) < f(${b})`:`f(${a}) > f(${b})`;
   return CH(`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Compare f(${a}) et f(${b}) sans lire leurs valeurs.`,[`f(${a}) < f(${b})`,`f(${a}) > f(${b})`,`f(${a}) = f(${b})`],ans,`−0,5 et 0,5 sont tous les deux dans [${n2s(t1)} ; ${n2s(t2)}], où f est ${up?'croissante':'décroissante'}. Comme −0,5 < 0,5, on a f(−0,5) ${up?'<':'>'} f(0,5). Donc ${ans}.`,vis)}}
 ];
@@ -5381,10 +5426,10 @@ const FG2=[
   const op=['≥','≤','>','<'][L-1];let C=null,h=0;
   for(let k=0;k<30&&!C;k++){h=L===3?0:ri(r,-2,3);C=zCurve(r,h)}
   if(!C){C={ys:[-2,0,1,3,2,1,-1,-2,-1]};h=1}
-  const ys=C.ys,ans=ineqSet(ys,h,op),ds=['≥','≤','>','<'].filter(o=>o!==op).map(o=>ineqSet(ys,h,o));
+  const ys=C.ys,G=L===2||L===3?FSC(r,L):{sx:1,sy:1},H=h*G.sy,ans=ineqSet(ys,h,op,G.sx),ds=['≥','≤','>','<'].filter(o=>o!==op).map(o=>ineqSet(ys,h,o,G.sx));
   const up=op==='≥'||op==='>',st=op==='>'||op==='<';
-  return CH(`Voici la courbe C d'une fonction f définie sur [−4 ; 4]. Résous graphiquement l'inéquation f(x) ${op} ${n2s(h)}.`,mcq(r,ans,ds),ans,
-   `${h===0?'La droite y = 0, c\'est l\'axe des abscisses.':`On trace la droite horizontale y = ${n2s(h)}.`} On garde les abscisses des points de la courbe situés ${up?'au-dessus':'en dessous'} de cette droite${st?' (strictement : les points où f(x) = '+n2s(h)+' sont exclus, crochets ouverts)':' (ou dessus : les points où f(x) = '+n2s(h)+' sont inclus, crochets fermés)'}. Donc ${ans}.`,{visual:fSvg(ys,L<=2?{h}:{})})}},
+  return CH(`Voici la courbe C d'une fonction f définie sur ${FDOM(G)}. Résous graphiquement l'inéquation f(x) ${op} ${n2s(H)}.`,mcq(r,ans,ds),ans,
+   `${FGR(G)} ${h===0?'La droite y = 0, c\'est l\'axe des abscisses.':`On trace la droite horizontale y = ${n2s(H)}.`} On garde les abscisses des points de la courbe situés ${up?'au-dessus':'en dessous'} de cette droite${st?' (strictement : les points où f(x) = '+n2s(H)+' sont exclus, crochets ouverts)':' (ou dessus : les points où f(x) = '+n2s(H)+' sont inclus, crochets fermés)'}. Donc ${ans}.`,{visual:fSvg(ys,{...G,...(L<=2?{h}:{})})})}},
  {id:'signes',t:'Tableau de signes',g(r,L){CUR=[];
   if(L===1){const a=nz(r,-6,6),k=ri(r,-6,6),b=-a*k;
    return CL(`f(x) = ${PL([a,b])}. Complète le tableau de signes de f(x).`,
