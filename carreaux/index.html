@@ -2678,6 +2678,33 @@ const tbl=(rows,head=1)=>`<table class="dt">${rows.map((r,i)=>`<tr>${r.map(c=>i<
 function barsSvg(labels,vals,step){const W=300,H=170,mx=Math.ceil(Math.max(...vals)/step)*step,bw=W/labels.length;
   let g='';for(let v=0;v<=mx;v+=step){const y=140-120*v/mx;g+=`<line x1="34" y1="${y}" x2="${W+30}" y2="${y}" stroke="var(--gl)"/><text x="28" y="${y+4}" text-anchor="end" font-size="11" fill="var(--soft)">${v}</text>`}
   return`<svg viewBox="0 0 ${W+40} ${H+14}" aria-hidden="true" font-family="Inter,sans-serif">${g}${vals.map((v,i)=>`<rect x="${40+i*bw+bw*.18}" y="${140-120*v/mx}" width="${bw*.64}" height="${120*v/mx}" fill="var(--c4)" stroke="var(--ink)" stroke-width="1.5"/><text x="${40+i*bw+bw/2}" y="160" text-anchor="middle" font-size="12" fill="var(--ink)">${labels[i]}</text>`).join('')}<line x1="34" y1="140" x2="${W+34}" y2="140" stroke="var(--ink)" stroke-width="2"/></svg>`}
+/* ---- droites graduées : pas décimaux, deux points éloignés, graduations en fractions ---- */
+function gradSvg(n,labs,pts){const W=360,x=i=>22+i*((W-40)/n);let s=`<line x1="${x(0)}" y1="40" x2="${W-6}" y2="40" stroke="var(--ink)" stroke-width="2.5"/><path d="M${W-4} 40 l-9 -5 v10 z" fill="var(--ink)"/>`;
+ for(let i=0;i<=n;i++)s+=`<line x1="${x(i).toFixed(1)}" y1="33" x2="${x(i).toFixed(1)}" y2="47" stroke="var(--ink)" stroke-width="1.4"/>`;
+ labs.forEach(([i,t])=>{if(Array.isArray(t)){const[a,b]=t;s+=`<text x="${x(i).toFixed(1)}" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${a}</text><line x1="${(x(i)-7).toFixed(1)}" y1="66" x2="${(x(i)+7).toFixed(1)}" y2="66" stroke="var(--ink)" stroke-width="1.2"/><text x="${x(i).toFixed(1)}" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${b}</text>`}
+  else s+=`<text x="${x(i).toFixed(1)}" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${t}</text>`;s+=`<line x1="${x(i).toFixed(1)}" y1="28" x2="${x(i).toFixed(1)}" y2="52" stroke="var(--ink)" stroke-width="2.4"/>`});
+ pts.forEach(([i,t])=>{s+=`<circle cx="${x(i).toFixed(1)}" cy="40" r="5.5" fill="var(--fluo)" stroke="var(--ink)" stroke-width="2"/><text x="${x(i).toFixed(1)}" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="var(--red)">${t}</text>`});
+ return`<svg viewBox="0 0 ${W} 84" aria-hidden="true" font-family="Inter,sans-serif">${s}</svg>`}
+const GRAD={dec:{id:'gradue',t:'Droites graduées : pas de 0,25, graduation à retrouver',g(r,L){
+  if(L===1){const st=pick(r,[.25,.5,.2]),per=Math.round(1/st),n=per*3,k=ri(r,1,n);if(k%per===0)return this.g(r,L);const v=rd(k*st);
+   return Q(`Quelle est l'abscisse du point A ?`,v,`Entre 0 et 1, il y a ${per} graduations : une graduation vaut 1 ÷ ${per} = ${dec(st)}. A est à ${k} graduations de 0 : ${k} × ${dec(st)} = ${dec(v)}.`,{visual:gradSvg(n,[[0,'0'],[per,'1']],[[k,'A']])})}
+  if(L===2){const st=pick(r,[.25,.5,.2,.1]),a=rd(ri(r,1,40)*st),n=pick(r,[8,10,12]),g2=n-ri(r,1,2),b=rd(a+g2*st),k=ri(r,1,n);if(k===g2)return this.g(r,L);const v=rd(a+k*st);
+   return Q(`Quelle est l'abscisse du point A ? (Les deux nombres sont éloignés : trouve d'abord la valeur d'une graduation.)`,v,`De ${dec(a)} à ${dec(b)}, il y a ${g2} graduations : une graduation vaut (${dec(b)} − ${dec(a)}) ÷ ${g2} = ${dec(st)}. A est à ${k} graduations de ${dec(a)} : ${dec(a)} + ${k} × ${dec(st)} = ${dec(v)}.`,{visual:gradSvg(n,[[0,dec(a)],[g2,dec(b)]],[[k,'A']])})}
+  if(L===3){const st=pick(r,[.05,.02,.25,.5]),a=rd(ri(r,2,30)*st*(st<.1?10:1)),n=10,g2=ri(r,5,9),b=rd(a+g2*st);
+   return Q(`Combien vaut une graduation sur cette droite ?`,st,`De ${dec(a)} à ${dec(b)}, il y a ${g2} graduations : (${dec(b)} − ${dec(a)}) ÷ ${g2} = ${dec(rd(b-a))} ÷ ${g2} = ${dec(st)}.`,{visual:gradSvg(n,[[0,dec(a)],[g2,dec(b)]],[])})}
+  const st=pick(r,[.25,.2,.5]),a=rd(ri(r,4,20)*st),n=12,g2=8,b=rd(a+g2*st),ks=shuf(r,[1,2,3,4,5,6,7,9,10,11]).slice(0,4).sort((p,q)=>p-q),nm=['A','B','C','D'],j=ri(r,0,3),v=rd(a+ks[j]*st);
+  return CH(`Quel point a pour abscisse ${dec(v)} ?`,nm,nm[j],`Une graduation vaut (${dec(b)} − ${dec(a)}) ÷ ${g2} = ${dec(st)}. ${dec(v)} = ${dec(a)} + ${ks[j]} × ${dec(st)} : c'est le point situé à ${ks[j]} graduations de ${dec(a)}, le point ${nm[j]}.`,{visual:gradSvg(n,[[0,dec(a)],[g2,dec(b)]],ks.map((k,i)=>[k,nm[i]]))})}},
+ frac:{id:'gradfr',t:'Droites graduées en fractions',g(r,L){
+  if(L<=2){const d=L===1?pick(r,[2,4,3]):pick(r,[3,5,6,7]),n=d*2+ri(r,0,d-1),k=ri(r,1,n);if(k%d===0)return this.g(r,L);
+   return FQ(`L'unité est partagée en parts égales. Quelle est l'abscisse du point A ? (écris une fraction)`,[k,d],`L'unité (de 0 à 1) est partagée en ${d} : une graduation vaut ${fr(1,d)}. A est à ${k} graduations de 0 : son abscisse est ${fr(k,d)}${gcd(k,d)>1?` = ${fsimpH(k,d)}`:''}.`,{visual:gradSvg(n,[[0,'0'],[d,'1']],[[k,'A']])})}
+  if(L===3){const d=pick(r,[3,4,5,6]),a=ri(r,1,4),n=d*3,ia=0,ib=d*2,k=ri(r,1,n);if(k===ib)return this.g(r,L);const num=a*d+k;
+   return FQ(`Quelle est l'abscisse du point A ? (écris une fraction) Commence par trouver ce que vaut une graduation.`,[num,d],`De ${a} à ${a+2}, il y a ${ib} graduations : une graduation vaut 2 ÷ ${ib} = ${fr(1,d)}. A est à ${k} graduations de ${a} : ${a} + ${fr(k,d)} = ${fr(a*d,d)} + ${fr(k,d)} = ${fr(num,d)}.`,{visual:gradSvg(n,[[ia,String(a)],[ib,String(a+2)]],[[k,'A']])})}
+  const d=pick(r,[3,4,5,6]),p=ri(r,1,d-1),n=d*2+2,k=ri(r,2,n);if(gcd(p,d)!==1)return this.g(r,L);// graduation 0 = 0 ; graduation d = 1 ; repère à p/d
+  const nm=['A','B','C','D'],ks=shuf(r,Array.from({length:n},(_,i)=>i+1).filter(i=>i!==d)).slice(0,4).sort((x,y)=>x-y),j=ri(r,0,3);
+  return CH(`Sur cette droite, une graduation vaut ${fr(1,d)}. Quel point a pour abscisse ${fr(ks[j],d)} ?`,nm,nm[j],`${fr(ks[j],d)} = ${ks[j]} × ${fr(1,d)} : c'est le point situé à ${ks[j]} graduations de 0, le point ${nm[j]}.`,{visual:gradSvg(n,[[0,'0'],[d,'1']],ks.map((k,i)=>[k,nm[i]]))})}},
+ rel:{id:'gradrel',t:'Droites graduées avec des relatifs',g(r,L){
+  const st=L<=2?pick(r,[1,2,.5]):pick(r,[.5,.25,.2]),a=-ri(r,2,8)*(st<1?1:st),n=12,g2=pick(r,[8,10]),b=rd(a+g2*st),k=ri(r,1,n);if(k===g2)return this.g(r,L);const v=rd(a+k*st);
+  return Q(`Quelle est l'abscisse du point A ?`,v,`De ${n2s(a)} à ${n2s(b)}, il y a ${g2} graduations : une graduation vaut (${n2s(b)} − (${n2s(a)})) ÷ ${g2} = ${dec(rd(b-a))} ÷ ${g2} = ${dec(st)}. A est à ${k} graduations de ${n2s(a)} : ${n2s(a)} + ${k} × ${dec(st)} = ${n2s(v)}.`,{visual:gradSvg(n,[[0,n2s(a)],[g2,n2s(b)]],[[k,'A']])})}}};
 function nlSvg(start,step,n,mark,lab){const x=i=>20+i*(300/n);let s=`<line x1="10" y1="40" x2="330" y2="40" stroke="var(--ink)" stroke-width="2.5"/>`;
   for(let i=0;i<=n;i++)s+=`<line x1="${x(i)}" y1="${i%5===0?30:34}" x2="${x(i)}" y2="${i%5===0?50:46}" stroke="var(--ink)" stroke-width="${i%5===0?2:1.2}"/>`;
   s+=`<text x="${x(0)}" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${start}</text><text x="${x(5)}" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${lab}</text>`;
@@ -5126,13 +5153,25 @@ const SK3T=[
   const good=`=B${row}*$E$1`;return CH(`En C2, on a écrit <code>=B2*$E$1</code> (E1 contient le coefficient), puis on a recopié vers le bas. Quelle formule contient C${row} ?`,shuf(r,[good,`=B${row}*$E$${row}`,`=B2*$E$1`,`=B${row}*E${row}`]),good,`B2 est une référence relative : elle devient B${row}. $E$1 est bloquée par les $ : elle ne change pas.`)}},
  {id:'fonc',t:'Tableur et fonctions',g(r,L){const a=ri(r,2,5),b=ri(r,1,9),x=ri(r,-4,4),[fo,val,ex]=pick(r,[[`=${a}*A2^2−${b}`,a*x*x-b,`${a} × (${rel(x)})² − ${b}`],[`=(A2+${b})^2`,(x+b)**2,`(${rel(x)} + ${b})²`],[`=${a}*A2−${b}*A2^2`,a*x-b*x*x,`${a} × ${rel(x)} − ${b} × (${rel(x)})²`]]);
   return Q(`${shT([['x','f(x)'],[n2s(x),'']],[2,1])}La cellule B2 contient <code>${fo}</code>. Quel nombre affiche-t-elle ?`,val,`On remplace A2 par ${n2s(x)} : ${ex} = ${n2s(val)}.`)}}];
+/* ---- 4e : fractions, niveau expert ---- */
+const FR4=(()=>{const R=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(Math.abs(n),d)||1;return[n/g,d/g]},ad=(a,b)=>R(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),sb=(a,b)=>R(a[0]*b[1]-b[0]*a[1],a[1]*b[1]),ml=(a,b)=>R(a[0]*b[0],a[1]*b[1]),dv=(a,b)=>R(a[0]*b[1],a[1]*b[0]);
+ const H=(f,par)=>{const t=f[1]===1?n2s(f[0]):(f[0]<0?'−':'')+fr(Math.abs(f[0]),f[1]);return par&&f[0]<0?`(${t})`:t};
+ const rf=(r,neg)=>{let d=pick(r,[2,3,4,5,6,8,9,10,12]),n=ri(r,1,2*d-1);if(gcd(n,d)>1)n=ri(r,1,d-1)*0+1+(n%(d-1));const s=neg&&r()<.4?-1:1;return R(s*n,d)};
+ return{id:'fexpert',t:'Calculs de fractions difficiles',g(r,L){let a,b,c,d,res,txt,ex;
+  for(let k=0;k<80;k++){a=rf(r,L>=3);b=rf(r,L>=3);c=rf(r,L>=3);d=rf(r,L>=3);
+   if(L===1){res=ad(a,ml(b,c));txt=`${H(a)} + ${H(b,1)} × ${H(c,1)}`;ex=rows(['A','=',txt],['A','=',`${H(a)} + ${H(ml(b,c),1)}`],['A','=',H(res)])+'<p>Priorité : la multiplication avant l\'addition. Pour multiplier, on simplifie d\'abord en décomposant.</p>'}
+   else if(L===2){res=ml(sb(a,b),c);txt=`(${H(a)} − ${H(b,1)}) × ${H(c,1)}`;ex=rows(['A','=',txt],['A','=',`${H(sb(a,b),1)} × ${H(c,1)}`],['A','=',H(res)])+'<p>D\'abord la parenthèse (même dénominateur), puis le produit (on simplifie avant de multiplier).</p>'}
+   else if(L===3){const top=ad(a,b),bot=sb(c,d);if(!bot[0])continue;res=dv(top,bot);txt=fr(`${H(a)} + ${H(b,1)}`,`${H(c)} − ${H(d,1)}`);ex=rows(['A','=',fr(H(top),H(bot))],['A','=',`${H(top,1)} × ${H(R(bot[1],bot[0]),1)}`],['A','=',H(res)])+'<p>On calcule le numérateur et le dénominateur séparément, puis diviser revient à multiplier par l\'inverse.</p>'}
+   else{const e=rf(r,true);res=sb(dv(a,b),ml(c,ad(d,e)));txt=`${H(a)} ÷ ${H(b,1)} − ${H(c,1)} × (${H(d)} + ${H(e,1)})`;ex=rows(['A','=',txt],['A','=',`${H(dv(a,b))} − ${H(c,1)} × ${H(ad(d,e),1)}`],['A','=',`${H(dv(a,b))} − ${H(ml(c,ad(d,e)),1)}`],['A','=',H(res)])+'<p>Priorités : la parenthèse, puis la division et la multiplication, enfin la soustraction.</p>'}
+   if(res&&res[1]<=60&&Math.abs(res[0])<=200&&res[1]>1)break}
+  return FQ(`Calcule et donne le résultat sous forme de fraction irréductible : A = ${txt}`,res,ex,{irreducible:true})}}})();
 const LEVELS=[
  {id:'6e',label:'6e',hex:'var(--c6)',note:'Les chapitres suivent ton livret de 6e, dans le même ordre.',chapters:[
   {id:'entiers6',n:18,title:'Nombres entiers',skills:SK6.entiers6},
-  {id:'decimaux6',n:19,title:'Nombres décimaux',skills:SK6.decimaux6},
+  {id:'decimaux6',n:19,title:'Nombres décimaux',skills:[...SK6.decimaux6,GRAD.dec]},
   {id:'operations6',n:20,title:'Opérations',skills:SK6.operations6},
   {id:'division6',n:21,title:'Division',skills:SK6.division6},
-  {id:'fractions',n:1,title:'Fractions',skills:SK6.fractions},
+  {id:'fractions',n:1,title:'Fractions',skills:[...SK6.fractions,GRAD.frac]},
   {id:'droites6',n:22,title:'Droites, segments, cercles',skills:SK6.droites6},
   {id:'perp6',n:23,title:'Perpendiculaires et parallèles',skills:SK6.perp6},
   {id:'angles6',n:24,title:'Angles',skills:SK6.angles6},
@@ -5144,8 +5183,8 @@ const LEVELS=[
   {id:'donnees6',n:30,title:'Tableaux et diagrammes',skills:SK6.donnees6}]},
  {id:'5e',label:'5e',hex:'var(--c5)',note:'Les chapitres suivent ton livret de 5e, dans le même ordre.',chapters:[
   {id:'calcul5',n:31,title:'Calculs et divisibilité',skills:SK5.calcul5},
-  {id:'relatifs',n:2,title:'Nombres relatifs',skills:SK5.relatifs},
-  {id:'fractions5',n:32,title:'Fractions',skills:SK5.fractions5},
+  {id:'relatifs',n:2,title:'Nombres relatifs',skills:[...SK5.relatifs,GRAD.rel]},
+  {id:'fractions5',n:32,title:'Fractions',skills:[...SK5.fractions5,GRAD.frac]},
   {id:'carres5',n:33,title:'Carrés et cubes',skills:SK5.carres5},
   {id:'litteral5',n:34,title:'Calcul littéral',skills:SK5.litteral5},
   {id:'angles5',n:35,title:'Angles et parallèles',skills:SK5.angles5},
@@ -5160,7 +5199,7 @@ const LEVELS=[
   {id:'algo5',n:44,title:'Algorithmique',skills:SK5.algo5}]},
  {id:'4e',label:'4e',hex:'var(--c4)',note:'Les chapitres suivent ton livret de 4e, dans le même ordre.',chapters:[
   {id:'relatifs4',n:6,title:'Nombres relatifs',skills:SK.relatifs4},
-  {id:'fractions4',n:7,title:'Fractions',skills:SK.fractions4},
+  {id:'fractions4',n:7,title:'Fractions',skills:[...SK.fractions4,FR4]},
   {id:'puissances',n:3,title:'Puissances',skills:SK.puissances},
   {id:'arith4',n:8,title:'Arithmétique',skills:SK.arith4},
   {id:'litteral',n:9,title:'Expressions littérales',skills:SK.litteral},
