@@ -962,12 +962,12 @@ function genPyth4(r){
 function thSvg(){return`<svg viewBox="0 0 300 180" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round"><polygon points="150,14 40,164 270,164" fill="var(--hl)"/><line x1="113" y1="64" x2="190" y2="64" stroke="var(--pen)"/></g><g font-family="Inter,sans-serif" font-weight="800" font-size="16" fill="var(--ink)"><text x="144" y="12">A</text><text x="22" y="174">B</text><text x="274" y="174">C</text><text x="96" y="66">E</text><text x="196" y="66">D</text></g></svg>`}
 function genThales(r){
   const t=ri(r,0,3),k=ri(r,2,5),AD=ri(r,2,8),AC=AD*k,AE=ri(r,2,9),AB=AE*k,ED=ri(r,2,9),BC=ED*k,head=`(ED) // (BC). A, E, B sont alignés, ainsi que A, D, C.`;
-  if(t===0)return{text:`${head} AD = ${AD} cm, AC = ${AC} cm, AE = ${AE} cm. Calcule AB (en cm).`,visual:thSvg(),type:'num',answer:AB,display:String(AB),
+  if(t===0)return{text:`${head} AD = ${AD} cm, AC = ${AC} cm, AE = ${AE} cm. Calcule AB (en cm).`,visual:thSvgL({AD:AD+' cm',AC:AC+' cm',AE:AE+' cm',AB:'?'}),type:'num',answer:AB,display:String(AB),
     explain:`Thalès : ${fr('AE','AB')} = ${fr('AD','AC')}, soit ${fr(AE,'AB')} = ${fr(AD,AC)}. Donc AB = ${AE} × ${AC} ÷ ${AD} = ${AB}.`};
-  if(t===1)return{text:`${head} AD = ${AD} cm, AC = ${AC} cm, BC = ${BC} cm. Calcule ED (en cm).`,visual:thSvg(),type:'num',answer:ED,display:String(ED),
+  if(t===1)return{text:`${head} AD = ${AD} cm, AC = ${AC} cm, BC = ${BC} cm. Calcule ED (en cm).`,visual:thSvgL({AD:AD+' cm',AC:AC+' cm',BC:BC+' cm',ED:'?'}),type:'num',answer:ED,display:String(ED),
     explain:`Thalès : ${fr('ED','BC')} = ${fr('AD','AC')}, soit ${fr('ED',BC)} = ${fr(AD,AC)}. Donc ED = ${BC} × ${AD} ÷ ${AC} = ${ED}.`};
   if(t===2){const ok=r()<.5,AB2=ok?AB:AB+1;
-    return{text:`A, E, B et A, D, C sont alignés dans le même ordre. AE = ${AE}, AB = ${AB2}, AD = ${AD}, AC = ${AC}. Les droites (ED) et (BC) sont-elles parallèles ?`,visual:thSvg(),type:'choice',choices:['Oui','Non'],answer:ok?'Oui':'Non',display:ok?'Oui':'Non',
+    return{text:`A, E, B et A, D, C sont alignés dans le même ordre. AE = ${AE}, AB = ${AB2}, AD = ${AD}, AC = ${AC}. Les droites (ED) et (BC) sont-elles parallèles ?`,visual:thSvgL({AE:AE,AB:AB2,AD:AD,AC:AC}),type:'choice',choices:['Oui','Non'],answer:ok?'Oui':'Non',display:ok?'Oui':'Non',
       explain:`On compare ${fr(AE,AB2)} et ${fr(AD,AC)} : ${AE} × ${AC} = ${AE*AC} et ${AB2} × ${AD} = ${AB2*AD}. ${ok?'C\'est égal : les droites sont parallèles.':'Ce n\'est pas égal : elles ne sont pas parallèles.'}`}}
   const h=pick(r,[1,1.5,2]),s=pick(r,[1,2,4]),m=ri(r,3,8),S=s*m,H=h*m;
   return{text:`Un bâton vertical de ${dec(h)} m a une ombre de ${s} m. Au même moment, l'ombre d'un arbre mesure ${S} m. Quelle est la hauteur de l'arbre (en m) ?`,type:'num',answer:H,display:dec(H),
@@ -1372,31 +1372,31 @@ SK.pythagore=[
  {id:'cote',t:'Calculer un autre côté',g(r,L){
   if(L<3){const [a,b,c]=pick(r,L===1?TRI1:TRI2);return Q(`Le triangle est rectangle. Calcule le côté manquant (en cm).`,b,`?² = ${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b}, donc ? = ${b}.`,{visual:triSvg(a,b,a,'?',c)})}
   const Lg=pick(r,[4,5,6,8,10]),f=pick(r,[1,1.5,2,2.5]),S=Lg*Lg-f*f,h=r1(Math.sqrt(S));
-  return Q(`Une échelle de ${Lg} m est posée contre un mur vertical. Son pied est à ${dec(f)} m du mur. À quelle hauteur touche-t-elle le mur ? (arrondi au dixième, en m)`,h,`L'échelle est l'hypoténuse : h² = ${Lg}² − ${dec(f)}² = ${dec(S)}, donc h = √${dec(S)} ≈ ${dec(h)}.`)}},
+  return Q(`Une échelle de ${Lg} m est posée contre un mur vertical. Son pied est à ${dec(f)} m du mur. À quelle hauteur touche-t-elle le mur ? (arrondi au dixième, en m)`,h,`L'échelle est l'hypoténuse : h² = ${Lg}² − ${dec(f)}² = ${dec(S)}, donc h = √${dec(S)} ≈ ${dec(h)}.`,{visual:ladderSvg(Lg,f)})}},
  {id:'recip',t:'Montrer qu\'un triangle est rectangle (ou non)',g(r,L){
-  const ok=r()<.5;let [a,b,c]=pick(r,L===1?TRI1:TRI2);if(!ok)c=c+pick(r,[1,2]);
+  const ok=r()<.5;let [a,b,c]=pick(r,L===1?TRI1:TRI2);if(!ok)c=c+(a+b>c+2?pick(r,[1,2]):1);
   let s=[a,b,c],f=x=>String(x),sq=x=>x*x;
   if(L===3){s=s.map(x=>x/2);f=dec;sq=x=>+(x*x).toFixed(2)}
   const so=s.slice().sort((x,y)=>x-y),big=so[2],o=[so[0],so[1]],shown=L===1?s:shuf(r,s),eq=sq(big)===+(sq(o[0])+sq(o[1])).toFixed(2);
-  return YN(`Un triangle a des côtés de ${shown.map(f).join(' cm, ')} cm. Est-il rectangle ?`,eq,`Le plus grand côté est ${f(big)} : ${f(big)}² = ${dec(sq(big))} et ${f(o[0])}² + ${f(o[1])}² = ${dec(+(sq(o[0])+sq(o[1])).toFixed(2))}. ${eq?'C\'est égal : d\'après la réciproque, il est rectangle.':'Ce n\'est pas égal : il n\'est pas rectangle.'}`)}}
+  return YN(`Un triangle a des côtés de ${shown.map(f).join(' cm, ')} cm. Est-il rectangle ?`,eq,`Le plus grand côté est ${f(big)} : ${f(big)}² = ${dec(sq(big))} et ${f(o[0])}² + ${f(o[1])}² = ${dec(+(sq(o[0])+sq(o[1])).toFixed(2))}. ${eq?'C\'est égal : d\'après la réciproque, il est rectangle.':'Ce n\'est pas égal : il n\'est pas rectangle.'}`,{visual:triG(s[0],s[1],s[2],0,0,x=>f(x)+' cm')})}}
 ];
 SK.thales=[
  {id:'calc',t:'Calculer une longueur',g(r,L){
   const head=`Les points A, E, B sont alignés dans cet ordre et les points A, D, C dans le même ordre. Les droites (ED) et (BC) sont parallèles.`;
   let p=1,q=ri(r,2,5);if(L===3){do{p=ri(r,2,4);q=ri(r,p+1,7)}while(gcd(p,q)!==1)}
   const u=ri(r,1,L===3?3:8),v=ri(r,1,L===3?4:9),w=ri(r,1,L===3?4:9),AD=p*u,AC=q*u,AE=p*v,AB=q*v,ED=p*w,BC=q*w;
-  if(L===2||(L===3&&r()<.5))return Q(`${head} AD = ${AD} cm, AC = ${AC} cm, BC = ${BC} cm. Calcule ED (en cm).`,ED,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr('ED',BC)} = ${fr(AD,AC)}. Donc ED = ${BC} × ${AD} ÷ ${AC} = ${ED}. La longueur du segment [ED] est de ${ED} cm.`,{visual:thSvg()});
-  return Q(`${head} AD = ${AD} cm, AC = ${AC} cm, AE = ${AE} cm. Calcule AB (en cm).`,AB,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr(AE,'AB')} = ${fr(AD,AC)}. Donc AB = ${AE} × ${AC} ÷ ${AD} = ${AB}. La longueur du segment [AB] est de ${AB} cm.`,{visual:thSvg()})}},
+  if(L===2||(L===3&&r()<.5))return Q(`${head} AD = ${AD} cm, AC = ${AC} cm, BC = ${BC} cm. Calcule ED (en cm).`,ED,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr('ED',BC)} = ${fr(AD,AC)}. Donc ED = ${BC} × ${AD} ÷ ${AC} = ${ED}. La longueur du segment [ED] est de ${ED} cm.`,{visual:thSvgL({AD:AD+' cm',AC:AC+' cm',BC:BC+' cm',ED:'?'})});
+  return Q(`${head} AD = ${AD} cm, AC = ${AC} cm, AE = ${AE} cm. Calcule AB (en cm).`,AB,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr(AE,'AB')} = ${fr(AD,AC)}. Donc AB = ${AE} × ${AC} ÷ ${AD} = ${AB}. La longueur du segment [AB] est de ${AB} cm.`,{visual:thSvgL({AD:AD+' cm',AC:AC+' cm',AE:AE+' cm',AB:'?'})})}},
  {id:'recip',t:'Montrer que des droites sont parallèles',g(r,L){
   let p=1,q=ri(r,2,5);if(L>1){do{p=ri(r,2,4);q=ri(r,p+1,7)}while(gcd(p,q)!==1)}
   const u=ri(r,1,3),v=ri(r,1,4),AD=p*u,AC=q*u,AE=p*v,ok=r()<.5,AB=q*v+(ok?0:pick(r,[-1,1])),f=L===3?(x=>dec(x/10)):String;
-  return YN(`Les points A, E, B sont alignés dans cet ordre et les points A, D, C dans le même ordre. AE = ${f(AE)}, AB = ${f(AB)}, AD = ${f(AD)}, AC = ${f(AC)}. (ED) et (BC) sont-elles parallèles ?`,ok,`On compare ${fr(f(AE),f(AB))} et ${fr(f(AD),f(AC))} avec le produit en croix : ${AE} × ${AC} = ${AE*AC} et ${AB} × ${AD} = ${AB*AD}${L===3?' (en dixièmes)':''}. ${ok?'Égal : les droites sont parallèles.':'Différent : elles ne sont pas parallèles.'}`,{visual:thSvg()})}},
+  return YN(`Les points A, E, B sont alignés dans cet ordre et les points A, D, C dans le même ordre. AE = ${f(AE)}, AB = ${f(AB)}, AD = ${f(AD)}, AC = ${f(AC)}. (ED) et (BC) sont-elles parallèles ?`,ok,`On compare ${fr(f(AE),f(AB))} et ${fr(f(AD),f(AC))} avec le produit en croix : ${AE} × ${AC} = ${AE*AC} et ${AB} × ${AD} = ${AB*AD}${L===3?' (en dixièmes)':''}. ${ok?'Égal : les droites sont parallèles.':'Différent : elles ne sont pas parallèles.'}`,{visual:thSvgL({AE:f(AE),AB:f(AB),AD:f(AD),AC:f(AC)})})}},
  {id:'pb',t:'Problèmes avec Thalès',g(r,L){
   let h,s,S,H;
   if(L===1){h=pick(r,[1,2]);s=pick(r,[1,2]);const m=ri(r,3,8);S=s*m;H=h*m}
   else if(L===2){h=pick(r,[1.5,1.2,0.8]);s=pick(r,[1,2,4]);const m=ri(r,3,8);S=s*m;H=+(h*m).toFixed(2)}
   else{do{h=pick(r,[1.2,1.5,1.6,1.8]);s=pick(r,[2,2.5,4,5]);S=ri(r,6,30);H=h*S/s}while(Math.abs(H*100-Math.round(H*100))>1e-6);H=+H.toFixed(2)}
-  return Q(`Un bâton vertical de ${dec(h)} m a une ombre de ${dec(s)} m. Au même moment, l'ombre d'un arbre mesure ${S} m. Quelle est la hauteur de l'arbre (en m) ?`,H,`Les rayons du soleil sont parallèles : ${fr('H',S)} = ${fr(dec(h),dec(s))}, donc H = ${dec(h)} × ${S} ÷ ${dec(s)} = ${dec(H)} m.`)}}
+  return Q(`Un bâton vertical de ${dec(h)} m a une ombre de ${dec(s)} m. Au même moment, l'ombre d'un arbre mesure ${S} m. Quelle est la hauteur de l'arbre (en m) ?`,H,`Les rayons du soleil sont parallèles : ${fr('H',S)} = ${fr(dec(h),dec(s))}, donc H = ${dec(h)} × ${S} ÷ ${dec(s)} = ${dec(H)} m.`,{visual:ombreSvg(h,s,S)})}}
 ];
 SK.transfo=[
  {id:'reco',t:'Reconnaître une transformation',g(r,L){const [q,a,e]=pick(r,L===1?TRQ.slice(0,3):L===2?TRQ.slice(3):TRQ);return CH(q,TR,a,e)}},
@@ -1521,9 +1521,9 @@ function clozeCote(r){CUR=[];
    explain:rows([`${H}²`,'=',`${R}${P}² + ${X}²`],[`${c}²`,'=',`${a}² + ${X}²`],[`${X}²`,'=',`${c*c} − ${a*a}`],['','=',`${b*b}`])+rows([X,'=',`√${b*b}`],['','=',`${b}`])+`<p>Donc : le segment [${X}] mesure ${b} cm.</p>`};
 }
 function clozeRecip(r){CUR=[];
-  const ok=r()<.5;let [a,b,c]=pick(r,TRI1);if(!ok)c+=pick(r,[1,2]);
+  const ok=r()<.5;let [a,b,c]=pick(r,TRI1);if(!ok)c+=a+b>c+2?pick(r,[1,2]):1;
   const [Z,X,Y]=shuf(r,pick(r,LETT)),T=X+Y+Z,big=X+Y,s1=Y+Z,s2=X+Z,sum=a*a+b*b;
-  return{type:'cloze',blanks:CUR,text:`${T} est un triangle tel que ${big} = ${c} cm, ${s1} = ${a} cm et ${s2} = ${b} cm. Est-il rectangle ? Complète la rédaction.`,
+  return{type:'cloze',blanks:CUR,visual:triG(a,b,c,0,0,v=>v+' cm'),text:`${T} est un triangle tel que ${big} = ${c} cm, ${s1} = ${a} cm et ${s2} = ${b} cm. Est-il rectangle ? Complète la rédaction.`,
    lines:[[`On sait que : dans le triangle ${T}, ${big} = `,NB(c),` cm, ${s1} = `,NB(a),` cm et ${s2} = `,NB(b),' cm. Son plus grand côté est ',SL([`[${big}]`,`[${s1}]`,`[${s2}]`],`[${big}]`,r),'.'],
     [`${big}² = `,NB(c*c)],[`${s1}² + ${s2}² = `,NB(a*a),' + ',NB(b*b),' = ',NB(sum)],
     [`On remarque que ${big}² `,SL(['=','≠'],ok?'=':'≠',r),` ${s1}² + ${s2}².`],
@@ -1533,7 +1533,7 @@ function clozeRecip(r){CUR=[];
 }
 function clozeThales(r){CUR=[];
   const k=ri(r,2,4),AD=ri(r,2,6),AC=AD*k,AE=ri(r,2,7),AB=AE*k;
-  return{type:'cloze',blanks:CUR,text:`Les points A, E, B sont alignés dans cet ordre et les points A, D, C sont alignés dans le même ordre. Les droites (ED) et (BC) sont parallèles. AE = ${AE} cm, AD = ${AD} cm et AC = ${AC} cm. Complète la rédaction pour calculer AB.`,visual:thSvg(),
+  return{type:'cloze',blanks:CUR,text:`Les points A, E, B sont alignés dans cet ordre et les points A, D, C sont alignés dans le même ordre. Les droites (ED) et (BC) sont parallèles. AE = ${AE} cm, AD = ${AD} cm et AC = ${AC} cm. Complète la rédaction pour calculer AB.`,visual:thSvgL({AE:AE+' cm',AD:AD+' cm',AC:AC+' cm',AB:'?'}),
    lines:[['<b>On sait que :</b>'],
     ['Les points A, E, B sont alignés dans ',SL(['cet ordre','le désordre','un autre ordre'],'cet ordre',r),' et les points A, D, C sont alignés dans ',SL(['le même ordre','un autre ordre','le désordre'],'le même ordre',r),'.'],
     ['Les droites (ED) et (BC) sont ',SL(['parallèles','perpendiculaires','sécantes'],'parallèles',r),'.'],
@@ -1551,7 +1551,7 @@ function clozeThales(r){CUR=[];
 function clozeThRecip(r){CUR=[];
   const k=ri(r,2,4),AD=ri(r,2,5),AC=AD*k,AE=ri(r,2,6),ok=r()<.5,AB=AE*k+(ok?0:pick(r,[-1,1]));
   const P=ok?'sont parallèles':'ne sont pas parallèles';
-  return{type:'cloze',blanks:CUR,text:`Les points A, E, B sont alignés dans cet ordre et les points A, D, C sont alignés dans le même ordre. AE = ${AE} cm, AB = ${AB} cm, AD = ${AD} cm et AC = ${AC} cm. Les droites (ED) et (BC) sont-elles parallèles ? Complète la rédaction.`,visual:thSvg(),
+  return{type:'cloze',blanks:CUR,text:`Les points A, E, B sont alignés dans cet ordre et les points A, D, C sont alignés dans le même ordre. AE = ${AE} cm, AB = ${AB} cm, AD = ${AD} cm et AC = ${AC} cm. Les droites (ED) et (BC) sont-elles parallèles ? Complète la rédaction.`,visual:thSvgL({AE:AE+' cm',AB:AB+' cm',AD:AD+' cm',AC:AC+' cm'}),
    lines:[['<b>On sait que :</b>'],
     ['Les points A, E, B sont alignés dans ',SL(['cet ordre','le désordre','un autre ordre'],'cet ordre',r),' et les points A, D, C sont alignés dans ',SL(['le même ordre','un autre ordre','le désordre'],'le même ordre',r),'.'],
     ['AE = ',NB(AE),' cm, AB = ',NB(AB),' cm, AD = ',NB(AD),' cm et AC = ',NB(AC),' cm.'],
@@ -1663,7 +1663,7 @@ const D4={
 'pythagore/recip'(r){const ok=r()<.5;let [a,b,c]=pick(r,[[12,35,37],[9,40,41],[11,60,61],[28,45,53],[33,56,65],[13,84,85],[36,77,85],[20,99,101]]);if(!ok)c+=pick(r,[1,2]);const s=shuf(r,[a,b,c].map(x=>x/10)),so=[a,b,c].map(x=>x/10).sort((x,y)=>x-y),sq=x=>+(x*x).toFixed(2),eq=sq(so[2])===+(sq(so[0])+sq(so[1])).toFixed(2);
   return YN(`Un triangle a des côtés de ${s.map(dec).join(' cm, ')} cm. Est-il rectangle ?`,eq,`Plus grand côté : ${dec(so[2])}. ${dec(so[2])}² = ${dec(sq(so[2]))} et ${dec(so[0])}² + ${dec(so[1])}² = ${dec(+(sq(so[0])+sq(so[1])).toFixed(2))}. ${eq?'Égal : il est rectangle.':'Pas égal : il n\'est pas rectangle.'}`)},
 'thales/calc'(r){let p,q;do{p=ri(r,2,5);q=ri(r,p+1,9)}while(gcd(p,q)!==1);const u=ri(r,1,3),v=ri(r,1,4),AE=p*v,AB=q*v,AD=p*u,AC=q*u;
-  return Q(`(ED) // (BC), avec E sur [AB] et D sur [AC]. AE = ${AE} cm, AD = ${AD} cm, AC = ${AC} cm. Calcule EB (en cm).`,AB-AE,`Thalès : ${fr(AE,'AB')} = ${fr(AD,AC)}, donc AB = ${AE} × ${AC} ÷ ${AD} = ${AB}. Puis EB = AB − AE = ${AB} − ${AE} = ${AB-AE}.`,{visual:thSvg()})},
+  return Q(`(ED) // (BC), avec E sur [AB] et D sur [AC]. AE = ${AE} cm, AD = ${AD} cm, AC = ${AC} cm. Calcule EB (en cm).`,AB-AE,`Thalès : ${fr(AE,'AB')} = ${fr(AD,AC)}, donc AB = ${AE} × ${AC} ÷ ${AD} = ${AB}. Puis EB = AB − AE = ${AB} − ${AE} = ${AB-AE}.`,{visual:thSvgL({AE:AE+' cm',AD:AD+' cm',AC:AC+' cm'})})},
 'thales/recip'(r){let p,q;do{p=ri(r,2,5);q=ri(r,p+1,9)}while(gcd(p,q)!==1);const u=ri(r,2,4),v=ri(r,2,5),ok=r()<.5,AE=p*v,AB=q*v+(ok?0:1),AD=p*u,AC=q*u;
   return YN(`Les droites (BE) et (CD) se coupent en A (configuration « papillon »), points alignés dans le même ordre. AE = ${dec(AE/10)} m, AB = ${dec(AB/10)} m, AD = ${dec(AD/10)} m, AC = ${dec(AC/10)} m. (BC) et (DE) sont-elles parallèles ?`,ok,`On compare avec le produit en croix (en dixièmes) : ${AE} × ${AC} = ${AE*AC} et ${AB} × ${AD} = ${AB*AD}. ${ok?'Égal : les droites sont parallèles.':'Différent : elles ne sont pas parallèles.'}`)},
 'thales/pb'(r){const h=pick(r,[1.5,2,1.2]),a=pick(r,[2,3,4]),k=ri(r,2,6),D=a*k,H=+(h*k).toFixed(2);
@@ -4850,13 +4850,37 @@ SK3.vol=[
 ];
 
 function papSvg(){return`<svg viewBox="0 0 300 180" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round"><polygon points="150,95 50,165 250,165" fill="var(--hl)"/><polygon points="150,95 200,60 100,60" fill="var(--hl)"/><line x1="50" y1="165" x2="250" y2="165" stroke="var(--pen)"/><line x1="100" y1="60" x2="200" y2="60" stroke="var(--pen)"/></g><g font-family="Inter,sans-serif" font-weight="800" font-size="16" fill="var(--ink)"><text x="158" y="100">A</text><text x="34" y="175">B</text><text x="256" y="175">C</text><text x="204" y="56">E</text><text x="84" y="56">D</text></g></svg>`}
+/* ---- schémas cotés pour Pythagore et Thalès ---- */
+const GT=(x,y,t,a='middle',c='var(--pen)',s=15)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" font-family="Inter,sans-serif" font-weight="800" font-size="${s}" fill="${c}">${t}</text>`;
+const GDIM=(P,Q,k,t)=>{const dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy),n=[-dy/l*k,dx/l*k],a=[P[0]+n[0],P[1]+n[1]],b=[Q[0]+n[0],Q[1]+n[1]],m=1.9;
+ return`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="var(--pen)" stroke-width="1.4"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="2.2" fill="var(--pen)"/><circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="2.2" fill="var(--pen)"/>`+GT((P[0]+Q[0])/2+n[0]*m,(P[1]+Q[1])/2+n[1]*m+5,t)};
+function thSvgL(lab){lab=lab||{};const A=[160,24],B=[40,174],C=[290,174],E=[94,106.5],D=[231.5,106.5],P=p=>p.join(',');
+ let s=`<svg viewBox="0 0 330 205" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round"><polygon points="${P(A)} ${P(B)} ${P(C)}" fill="var(--hl)"/><line x1="${E[0]}" y1="${E[1]}" x2="${D[0]}" y2="${D[1]}" stroke="var(--pen)" stroke-width="3"/></g>`;
+ s+=`<g font-family="Inter,sans-serif" font-weight="800" font-size="16" fill="var(--ink)"><text x="154" y="18">A</text><text x="22" y="186">B</text><text x="296" y="186">C</text><text x="78" y="106">E</text><text x="238" y="106">D</text></g>`;
+ if(lab.AE)s+=GT(116,90,lab.AE,'start');if(lab.AD)s+=GT(208,90,lab.AD,'end');if(lab.ED)s+=GT(163,126,lab.ED);if(lab.BC)s+=GT(165,198,lab.BC);
+ if(lab.AB)s+=GDIM(A,B,18,lab.AB);if(lab.AC)s+=GDIM(A,C,-18,lab.AC);return s+'</svg>'}
+function papSvgL(lab){lab=lab||{};const A=[150,95],B=[50,165],C=[250,165],E=[200,60],D=[100,60];
+ let s=`<svg viewBox="0 0 300 200" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round"><polygon points="150,95 50,165 250,165" fill="var(--hl)"/><polygon points="150,95 200,60 100,60" fill="var(--hl)"/><line x1="50" y1="165" x2="250" y2="165" stroke="var(--pen)" stroke-width="3"/><line x1="100" y1="60" x2="200" y2="60" stroke="var(--pen)" stroke-width="3"/></g><g font-family="Inter,sans-serif" font-weight="800" font-size="16" fill="var(--ink)"><text x="158" y="100">A</text><text x="34" y="175">B</text><text x="256" y="175">C</text><text x="204" y="56">E</text><text x="84" y="56">D</text></g>`;
+ if(lab.AE)s+=GT(184,92,lab.AE,'start');if(lab.AD)s+=GT(116,92,lab.AD,'end');if(lab.AB)s+=GT(92,124,lab.AB,'end');if(lab.AC)s+=GT(208,124,lab.AC,'start');if(lab.ED)s+=GT(150,50,lab.ED);if(lab.BC)s+=GT(150,188,lab.BC);return s+'</svg>'}
+function ladderSvg(Lg,f){const s=Math.min(130/Lg,150/f),h=Math.sqrt(Lg*Lg-f*f),W=220,G=170,x0=W-f*s,y1=G-h*s;
+ return`<svg viewBox="0 0 300 195" aria-hidden="true"><rect x="${W}" y="14" width="26" height="${G-14}" fill="var(--hl)" stroke="var(--ink)" stroke-width="2"/><line x1="20" y1="${G}" x2="280" y2="${G}" stroke="var(--ink)" stroke-width="2.5"/>
+ <line x1="${x0.toFixed(1)}" y1="${G}" x2="${W}" y2="${y1.toFixed(1)}" stroke="var(--pen)" stroke-width="5" stroke-linecap="round"/><path d="M${W-14} ${G}v-14h14" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`
+ +GT((x0+W)/2-14,(G+y1)/2-6,`${dec(Lg)} m`,'end')+GT((x0+W)/2,G+20,`${dec(f)} m`)+GT(W+34,(G+y1)/2+5,'?','start')+'</svg>'}
+function ombreSvg(h,s,S){const ht=h*S/s,sc=Math.min(125/ht,200/(S+s)),g=170,x1=70,x2=x1+s*sc+50;
+ const stick=`<line x1="${x1}" y1="${g}" x2="${x1}" y2="${(g-h*sc).toFixed(1)}" stroke="var(--ink)" stroke-width="4"/>`,tree=`<line x1="${x2}" y1="${g}" x2="${x2}" y2="${(g-ht*sc).toFixed(1)}" stroke="#8B5A2B" stroke-width="6"/><circle cx="${x2}" cy="${(g-ht*sc).toFixed(1)}" r="16" fill="#2E9E5B" opacity=".85"/>`;
+ const ray=(x,hh,ss)=>`<line x1="${x}" y1="${(g-hh*sc).toFixed(1)}" x2="${(x+ss*sc).toFixed(1)}" y2="${g}" stroke="#E0A800" stroke-width="2" stroke-dasharray="5 4"/><line x1="${x}" y1="${g}" x2="${(x+ss*sc).toFixed(1)}" y2="${g}" stroke="var(--pen)" stroke-width="5"/>`;
+ return`<svg viewBox="0 0 ${Math.max(300,x2+S*sc+30).toFixed(0)} 205" aria-hidden="true"><line x1="10" y1="${g}" x2="${(x2+S*sc+20).toFixed(1)}" y2="${g}" stroke="var(--ink)" stroke-width="2"/>${ray(x1,h,s)}${ray(x2,ht,S)}${stick}${tree}`
+ +GT(x1-6,g-h*sc/2,`${dec(h)} m`,'end')+GT(x1+s*sc/2,g+22,`${dec(s)} m`)+GT(x2+S*sc/2,g+22,`${dec(S)} m`)+GT(x2-10,g-ht*sc/2,'?','end')+GT(x2+S*sc-6,30,'☀','end','#E0A800',26)+'</svg>'}
+function triG(a,b,c,la,lb,lc){const s=[a,b,c].sort((x,y)=>x-y),[p,q,R]=s,sc=230/R,cx=(R*R+p*p-q*q)/(2*R),cy=Math.sqrt(Math.max(p*p-cx*cx,1)),X0=35,Y0=165,A=[X0,Y0],B=[X0+R*sc,Y0],C=[X0+cx*sc,Y0-cy*sc];
+ return`<svg viewBox="0 0 300 190" aria-hidden="true"><polygon points="${A.join(',')} ${B.join(',')} ${C.map(v=>v.toFixed(1)).join(',')}" fill="var(--hl)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`
+ +GT((A[0]+B[0])/2,Y0+22,`${lc(R)}`)+GT((A[0]+C[0])/2-10,(A[1]+C[1])/2,`${lc(p)}`,'end')+GT((B[0]+C[0])/2+10,(B[1]+C[1])/2,`${lc(q)}`,'start')+'</svg>'}
 SK3.pap=[{id:'papillon',t:'Configuration papillon',g(r,L){const k=pick(r,[2,3,4]),AE=ri(r,2,6),AB=AE*k,AD=ri(r,2,6),AC=AD*k,ED=ri(r,2,7),BC=ED*k;
  const head=`Les points E, A, B sont alignés dans cet ordre et les points D, A, C dans le même ordre. Les droites (ED) et (BC) sont parallèles.`;
- if(L===1)return Q(`${head} AE = ${AE} cm, AB = ${AB} cm et BC = ${BC} cm. Calcule ED (en cm).`,ED,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr(AE,AB)} = ${fr('ED',BC)}. Donc ED = ${AE} × ${BC} ÷ ${AB} = ${ED}. La longueur du segment [ED] est de ${ED} cm.`,{visual:papSvg()})
- if(L===2)return Q(`${head} AD = ${AD} cm, AE = ${AE} cm et AB = ${AB} cm. Calcule AC (en cm).`,AC,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr(AE,AB)} = ${fr(AD,'AC')}. Donc AC = ${AB} × ${AD} ÷ ${AE} = ${AC}. La longueur du segment [AC] est de ${AC} cm.`,{visual:papSvg()})
- if(L===3)return Q(`${head} AD = ${AD} cm, AC = ${AC} cm et ED = ${ED} cm. Calcule BC (en cm).`,BC,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr(AD,AC)} = ${fr(ED,'BC')}. Donc BC = ${AC} × ${ED} ÷ ${AD} = ${BC}. La longueur du segment [BC] est de ${BC} cm.`,{visual:papSvg()})
+ if(L===1)return Q(`${head} AE = ${AE} cm, AB = ${AB} cm et BC = ${BC} cm. Calcule ED (en cm).`,ED,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr(AE,AB)} = ${fr('ED',BC)}. Donc ED = ${AE} × ${BC} ÷ ${AB} = ${ED}. La longueur du segment [ED] est de ${ED} cm.`,{visual:papSvgL({AE:AE+' cm',AB:AB+' cm',BC:BC+' cm',ED:'?'})})
+ if(L===2)return Q(`${head} AD = ${AD} cm, AE = ${AE} cm et AB = ${AB} cm. Calcule AC (en cm).`,AC,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr(AE,AB)} = ${fr(AD,'AC')}. Donc AC = ${AB} × ${AD} ÷ ${AE} = ${AC}. La longueur du segment [AC] est de ${AC} cm.`,{visual:papSvgL({AD:AD+' cm',AE:AE+' cm',AB:AB+' cm',AC:'?'})})
+ if(L===3)return Q(`${head} AD = ${AD} cm, AC = ${AC} cm et ED = ${ED} cm. Calcule BC (en cm).`,BC,`D'après le théorème de Thalès : ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}. On remplace : ${fr(AD,AC)} = ${fr(ED,'BC')}. Donc BC = ${AC} × ${ED} ÷ ${AD} = ${BC}. La longueur du segment [BC] est de ${BC} cm.`,{visual:papSvgL({AD:AD+' cm',AC:AC+' cm',ED:ED+' cm',BC:'?'})})
  const ok=r()<.5,AB2=ok?AB:AB+pick(r,[-1,1]);
- return YN(`Les points E, A, B sont alignés dans cet ordre et les points D, A, C dans le même ordre. AE = ${AE} cm, AB = ${AB2} cm, AD = ${AD} cm et AC = ${AC} cm. Les droites (ED) et (BC) sont-elles parallèles ?`,ok,`On calcule d'une part ${fr('AE','AB')} = ${fr(AE,AB2)}, et d'autre part ${fr('AD','AC')} = ${fr(AD,AC)}. Produits en croix : ${AE} × ${AC} = ${AE*AC} et ${AB2} × ${AD} = ${AB2*AD}. ${ok?'Ils sont égaux : d\'après la réciproque du théorème de Thalès, (ED) et (BC) sont parallèles.':'Ils sont différents : d\'après la contraposée du théorème de Thalès, (ED) et (BC) ne sont pas parallèles.'}`,{visual:papSvg()})}}];
+ return YN(`Les points E, A, B sont alignés dans cet ordre et les points D, A, C dans le même ordre. AE = ${AE} cm, AB = ${AB2} cm, AD = ${AD} cm et AC = ${AC} cm. Les droites (ED) et (BC) sont-elles parallèles ?`,ok,`On calcule d'une part ${fr('AE','AB')} = ${fr(AE,AB2)}, et d'autre part ${fr('AD','AC')} = ${fr(AD,AC)}. Produits en croix : ${AE} × ${AC} = ${AE*AC} et ${AB2} × ${AD} = ${AB2*AD}. ${ok?'Ils sont égaux : d\'après la réciproque du théorème de Thalès, (ED) et (BC) sont parallèles.':'Ils sont différents : d\'après la contraposée du théorème de Thalès, (ED) et (BC) ne sont pas parallèles.'}`,{visual:papSvgL({AE:AE+' cm',AB:AB2+' cm',AD:AD+' cm',AC:AC+' cm'})})}}];
 
 SK3.carre=[{id:'carre',t:'Équations x² = a',g(r,L){const S=v=>`S = {${v.join(' ; ')}}`;
  let a,txt,sol;
@@ -5143,7 +5167,7 @@ const LEVELS=[
   {id:'equations',n:10,title:'Équations',skills:SK.equations},
   {id:'angles',n:11,title:'Angles et parallèles',skills:SK.angles},
   {id:'pythagore',n:4,title:'Théorème de Pythagore',skills:SK.pythagore},
-  {id:'thales',n:12,title:'Théorème de Thalès',skills:SK.thales},
+  {id:'thales',n:12,title:'Théorème de Thalès',skills:[...SK.thales,...SK3.pap]},
   {id:'transfo',n:13,title:'Translations et rotations',skills:SK.transfo},
   {id:'volumes',n:14,title:'Pyramides et cônes',skills:SK.volumes},
   {id:'proportionnalite',n:15,title:'Proportionnalité',skills:SK.proportionnalite},
