@@ -146,6 +146,14 @@ function repLink(q){try{const src=(q.src||'').split('/'),L=LEVELS.find(l=>l.chap
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.report a');if(!a)return;const alt=a.parentNode.querySelector('.rep-alt');if(alt){alt.hidden=false;const t=alt.querySelector('textarea');setTimeout(()=>{t.focus();t.select()},50)}});
 
 /* chemins : points précalculés une fois (getPointAtLength est très lent sur téléphone) */
-function PTAB(P,st=2){const len=P.getTotalLength(),n=Math.max(1,Math.ceil(len/st)),xs=new Float32Array(n+1),ys=new Float32Array(n+1);for(let i=0;i<=n;i++){const p=P.getPointAtLength(Math.min(len,i*st));xs[i]=p.x;ys[i]=p.y}return{len,st,n,xs,ys}}
+function PTAB(P,st=2){const d=P.getAttribute('d')||'',tk=d.match(/[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?/g)||[];
+ if(tk.some(t=>/[A-Za-z]/.test(t)&&!/[MLC]/.test(t))){const len=P.getTotalLength(),n=Math.max(1,Math.ceil(len/st)),xs=new Float32Array(n+1),ys=new Float32Array(n+1);for(let i=0;i<=n;i++){const p=P.getPointAtLength(Math.min(len,i*st));xs[i]=p.x;ys[i]=p.y}return{len,st,n,xs,ys}}
+ /* chemin simple (M, L, C absolus) : échantillonnage maison, bien plus rapide que getPointAtLength */
+ const px=[],py=[];let k=0,c='',x=0,y=0;const num=()=>+tk[k++];
+ while(k<tk.length){if(/[MLC]/.test(tk[k]))c=tk[k++];if(c==='M'){x=num();y=num();px.push(x);py.push(y);c='L'}else if(c==='L'){x=num();y=num();px.push(x);py.push(y)}else if(c==='C'){const a=num(),b=num(),e=num(),f=num(),g=num(),h=num(),m=Math.max(8,Math.ceil((Math.hypot(a-x,b-y)+Math.hypot(e-a,f-b)+Math.hypot(g-e,h-f))/1.5));
+   for(let i=1;i<=m;i++){const t=i/m,u=1-t;px.push(u*u*u*x+3*u*u*t*a+3*u*t*t*e+t*t*t*g);py.push(u*u*u*y+3*u*u*t*b+3*u*t*t*f+t*t*t*h)}x=g;y=h}else k++}
+ const cum=[0];for(let i=1;i<px.length;i++)cum.push(cum[i-1]+Math.hypot(px[i]-px[i-1],py[i]-py[i-1]));const len=cum[cum.length-1],n=Math.max(1,Math.ceil(len/st)),xs=new Float32Array(n+1),ys=new Float32Array(n+1);
+ let q=0;for(let i=0;i<=n;i++){const l=Math.min(len,i*st);while(q<cum.length-2&&cum[q+1]<l)q++;const s0=cum[q+1]-cum[q]||1,u=(l-cum[q])/s0;xs[i]=px[q]+(px[q+1]-px[q])*u;ys[i]=py[q]+(py[q+1]-py[q])*u}
+ return{len,st,n,xs,ys}}
 function PAT(T,l){const f=Math.max(0,Math.min(T.n,l/T.st)),i=Math.floor(f),j=Math.min(T.n,i+1),u=f-i;return{x:T.xs[i]+(T.xs[j]-T.xs[i])*u,y:T.ys[i]+(T.ys[j]-T.ys[i])*u}}
 function PTRAIL(T,a,b,step){let s='';for(let l=Math.max(0,a);l<b;l+=step){const p=PAT(T,l);s+=(s?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}return s}
