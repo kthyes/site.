@@ -1881,6 +1881,10 @@ function repLink(q){try{const src=(q.src||'').split('/'),L=LEVELS.find(l=>l.chap
  return`<div class="report"><a href="mailto:${REPORT_MAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body.slice(0,1800))}" target="_blank" rel="noopener">Signaler une erreur dans cette question</a><div class="rep-alt" hidden><p>Si ta messagerie ne s'ouvre pas, envoie ce message à <b>${REPORT_MAIL}</b> :</p><textarea readonly rows="6">${esc(body)}</textarea></div></div>`}catch(e){return''}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.report a');if(!a)return;const alt=a.parentNode.querySelector('.rep-alt');if(alt){alt.hidden=false;const t=alt.querySelector('textarea');setTimeout(()=>{t.focus();t.select()},50)}});
 
+/* chemins : points précalculés une fois (getPointAtLength est très lent sur téléphone) */
+function PTAB(P,st=2){const len=P.getTotalLength(),n=Math.max(1,Math.ceil(len/st)),xs=new Float32Array(n+1),ys=new Float32Array(n+1);for(let i=0;i<=n;i++){const p=P.getPointAtLength(Math.min(len,i*st));xs[i]=p.x;ys[i]=p.y}return{len,st,n,xs,ys}}
+function PAT(T,l){const f=Math.max(0,Math.min(T.n,l/T.st)),i=Math.floor(f),j=Math.min(T.n,i+1),u=f-i;return{x:T.xs[i]+(T.xs[j]-T.xs[i])*u,y:T.ys[i]+(T.ys[j]-T.ys[i])*u}}
+function PTRAIL(T,a,b,step){let s='';for(let l=Math.max(0,a);l<b;l+=step){const p=PAT(T,l);s+=(s?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}return s}
 /* ---------- hangar : garage d'avions personnalisables ---------- */
 const PLP='M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20';
 const FILL='var(--plf, var(--pl2))';
@@ -2139,9 +2143,9 @@ function hgRender(keep){const h=HG(),cr=Math.max(0,credits()),y=scrollY,t=HGT,tl
  app.querySelectorAll('.hg-wing').forEach(b=>b.onclick=()=>{h.wing=b.dataset.id;save();applySkin();hgRender(true)});
  if($('#hgBuy'))$('#hgBuy').onclick=()=>hgConfirm(t);if($('#hgCancel'))$('#hgCancel').onclick=()=>{HGT=null;hgRender(true)};if($('#hgFx'))$('#hgFx').onclick=()=>{fxFly('swoosh');setTimeout(()=>fxBurst(),500)};
  if(keep)scrollTo(0,y);
- const R=$('#hgRoute'),G=box.querySelector('.hg-plane'),len=R.getTotalLength(),t0=performance.now();cancelAnimationFrame(window._hgA);
- const step=ts=>{if(!document.body.contains(R))return;const u=((ts-t0)/6000)%1,l=len*u,p=R.getPointAtLength(l),q=R.getPointAtLength(Math.min(len,l+2)),a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
-  G.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(.8) translate(-40 -20)`);let s='';const st=len/160;for(let i=Math.max(0,l-len*.45);i<l-12;i+=st){const w=R.getPointAtLength(i);s+=(s?'L':'M')+w.x.toFixed(1)+' '+w.y.toFixed(1)}T.setAttribute('d',s);window._hgA=requestAnimationFrame(step)};
+ const R=$('#hgRoute'),G=box.querySelector('.hg-plane'),TB=PTAB(R,2),len=TB.len,t0=performance.now();cancelAnimationFrame(window._hgA);
+ const step=ts=>{if(!document.body.contains(R))return;const u=((ts-t0)/6000)%1,l=len*u,p=PAT(TB,l),q=PAT(TB,Math.min(len,l+2)),a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+  G.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(.8) translate(-40 -20)`);T.setAttribute('d',PTRAIL(TB,l-len*.45,l-12,len/160));window._hgA=requestAnimationFrame(step)};
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)window._hgA=requestAnimationFrame(step);else G.setAttribute('transform','translate(300 110) scale(1.2) translate(-40 -20)')}
 
 /* ---------- espace prof : évaluations courtes ---------- */
@@ -6658,10 +6662,10 @@ function fxFly(kind){if(matchMedia('(prefers-reduced-motion:reduce)').matches)re
  if(kind==='star'){const cx=W/2,cy=H*.42,r=Math.min(W,H)*.24,P=[0,2,4,1,3,0].map(k=>{const a=-Math.PI/2+k*2*Math.PI/5;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
   d=`M${-60} ${cy+r} C${W*.15} ${cy+r} ${P[0][0]-r} ${P[0][1]+r*.4} ${P[0][0]} ${P[0][1]}`+P.slice(1).map(q=>` L${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('')+` C${cx+r*.6} ${cy-r*1.6} ${W*.85} ${cy-r*1.2} ${W+80} ${cy-r*1.4}`;D=3000;sc=W<600?.5:.62}
  else{const y=H*(W<600?.22:.3),cx=W*.5,L=W<600?34:46;d=`M-60 ${y+30} C${W*.2} ${y+30} ${W*.3} ${y} ${cx} ${y} C${cx+L*1.4} ${y} ${cx+L*1.4} ${y-2*L} ${cx} ${y-2*L} C${cx-L*1.4} ${y-2*L} ${cx-L*1.4} ${y} ${cx} ${y} C${W*.7} ${y} ${W*.8} ${y-40} ${W+60} ${y-70}`;D=1700;sc=W<600?.42:.5}
- R.setAttribute('d',d);const len=R.getTotalLength(),t0=performance.now();fx.style.opacity=1;fx.classList.add('on');cancelAnimationFrame(fx._a);
- const step=ts=>{const u=Math.min(1,(ts-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,l=len*e,p=R.getPointAtLength(l),q=R.getPointAtLength(Math.min(len,l+2)),a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+ R.setAttribute('d',d);const TB=PTAB(R,2),len=TB.len,t0=performance.now();fx.style.opacity=1;fx.classList.add('on');cancelAnimationFrame(fx._a);
+ const step=ts=>{const u=Math.min(1,(ts-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,l=len*e,p=PAT(TB,l),q=PAT(TB,Math.min(len,l+2)),a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
   G.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(${sc}) translate(-40 -20)`);
-  let s='';const st=Math.max(4,len/220);for(let k=0;k<l-10;k+=st){const w=R.getPointAtLength(k);s+=(s?'L':'M')+w.x.toFixed(1)+' '+w.y.toFixed(1)}T.setAttribute('d',s);
+  T.setAttribute('d',PTRAIL(TB,0,l-10,Math.max(4,len/220)));
   if(u<1)fx._a=requestAnimationFrame(step);else{fx.style.opacity=0;setTimeout(()=>{if(fx.style.opacity==='0')fx.classList.remove('on')},900)}};fx._a=requestAnimationFrame(step)}
 /* ---------- carte de voyage d'un cahier ---------- */
 
@@ -6885,17 +6889,17 @@ const scrollPlane=(()=>{let P,T,G,tab=[],len=0,ro,raf=0,top0=0,sc=2.6,lastHi=-1;
 /* avion en papier qui traverse la barre du haut */
 (function(){const svg=document.getElementById('skysvg');if(!svg)return;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){svg.style.display='none';return}
-  const P=document.getElementById('skyPath'),T=document.getElementById('skyTrail'),G=document.getElementById('skyPlane');let W=0,len=0,t0=0;
+  const P=document.getElementById('skyPath'),T=document.getElementById('skyTrail'),G=document.getElementById('skyPlane');let W=0,len=0,t0=0,TB=null;
   const build=()=>{W=svg.clientWidth||window.innerWidth;const lx=W*.55;
-    P.setAttribute('d',`M-40 46 C${W*.15} 54 ${W*.3} 22 ${lx-40} 36 C${lx-10} 44 ${lx+30} 40 ${lx+26} 18 C${lx+22} 8 ${lx-10} 12 ${lx-4} 26 C${lx+4} 44 ${W*.8} 40 ${W+40} 20`);len=P.getTotalLength()};
+    P.setAttribute('d',`M-40 46 C${W*.15} 54 ${W*.3} 22 ${lx-40} 36 C${lx-10} 44 ${lx+30} 40 ${lx+26} 18 C${lx+22} 8 ${lx-10} 12 ${lx-4} 26 C${lx+4} 44 ${W*.8} 40 ${W+40} 20`);TB=PTAB(P,2);len=TB.len};
   build();addEventListener('resize',build);
-  const DUR=9000,FADE=1500,PAUSE=7000;
+  const DUR=9000,FADE=1500,PAUSE=7000;let idle=0;
   function frame(ts){if(!t0)t0=ts;const e=ts-t0,cyc=DUR+FADE+PAUSE,k=e%cyc;
-    if(k<DUR){const u=k/DUR,l=len*(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2),p=P.getPointAtLength(l),q=P.getPointAtLength(Math.min(len,l+2)),a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
-      G.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${a})`);G.style.opacity=1;
-      let d='';for(let s=0;s<l-14;s+=5){const pt=P.getPointAtLength(s);d+=(d?'L':'M')+pt.x.toFixed(1)+' '+pt.y.toFixed(1)}T.setAttribute('d',d);T.style.opacity=.45}
+    if(k<DUR){const u=k/DUR,l=len*(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2),p=PAT(TB,l),q=PAT(TB,Math.min(len,l+2)),a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+      G.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${a.toFixed(1)})`);G.style.opacity=1;
+      T.setAttribute('d',PTRAIL(TB,0,l-14,5));T.style.opacity=.45;idle=0}
     else if(k<DUR+FADE){T.style.opacity=.45*(1-(k-DUR)/FADE);G.style.opacity=0}
-    else{T.setAttribute('d','');G.style.opacity=0}
+    else if(!idle){T.setAttribute('d','');G.style.opacity=0;idle=1}
     requestAnimationFrame(frame)}
   requestAnimationFrame(frame)})();
 try{applySkin();document.querySelectorAll(`path[d="${PLP}"]`).forEach(skinPlane)}catch(e){}
@@ -6940,7 +6944,7 @@ body.noel .brand svg{overflow:visible}
 .xsleigh{position:fixed;top:90px;left:0;z-index:2;pointer-events:none;width:260px;animation:xsl 16s linear forwards}
 @keyframes xsl{0%{transform:translate(-280px,40px)}25%{transform:translate(25vw,0)}50%{transform:translate(50vw,30px)}75%{transform:translate(75vw,-5px)}100%{transform:translate(calc(100vw + 20px),25px)}}
 @media (prefers-reduced-motion:reduce){.xsleigh{display:none}.xlights i{animation:none;opacity:.8}}
-@media (max-width:700px),(pointer:coarse){.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(11,11,11,.97)!important}.xsnow i:nth-child(n+21){display:none}}
+@media (max-width:700px),(pointer:coarse){.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(11,11,11,.97)!important}.xsnow i:nth-child(n+15){display:none}.xlights i{animation:none;opacity:.75}.fv-pulse{animation:none}}
 .xsnow i{will-change:transform}
 
 .vue-sw{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:3px;margin:8px 0 14px;gap:2px}
