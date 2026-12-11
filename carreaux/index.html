@@ -3664,6 +3664,59 @@ const PVX=(()=>{const T=PV.T,num=x=>typeof x==='object'&&x!==null?(x.n!==undefin
 [['PB6',['courses','bouquets','cantine','recette','cloture']],['PB5',['temperature','compte','gateau','remise','trajet']],['PB4',['pizza','moyenne','prix','forfait','lumiere']],['PB3',['bouquets']]].forEach(([bk,ks])=>{const B={PB6,PB5,PB4,PB3}[bk];ks.forEach(k=>{const o=B[k],vk=bk==='PB3'&&k==='bouquets'?'bouquets3':k;B[k]=(r,m)=>{const sp=o(r,m);try{if(!sp.vis)sp.vis=PVX[vk](sp,m)}catch(e){}return sp}})});
 Object.assign(PBT,{aquarium:'L\'aquarium de Bulle et Nemo',enclos:'L\'enclos de Gustave le lama',sousmarin:'Le sous-marin et le trésor',tyro:'La tyrolienne du village',skate:'La rampe du skatepark'});
 const mkPB=(bank,keys)=>keys.map(k=>({id:'p_'+k,t:PBT[k]||'Lots identiques (PGCD)',g:(r,L)=>pbQ(r,L,bank[k])}));
+/* ---- problèmes de fractions (6e, 5e, 4e), ballotins (PGCD), littéral 4e, images avec racines ---- */
+const PVF={bar(N,b,segs,ic,lab){const W=320,w=W/b;let s='';for(let i=0;i<b;i++){const c=segs[i]||'rgba(255,255,255,.06)';s+=`<rect x="${20+i*w}" y="40" width="${w}" height="40" fill="${c}" stroke="var(--ink)" stroke-width="2"/>`}
+  s+=`<path d="M20 30 v-8 H${20+W} v8" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+PV.T(20+W/2,16,lab,'middle','var(--ink)',13)+(ic?`<text x="${20+W+10}" y="70" font-size="26">${ic}</text>`:'');return`<svg viewBox="0 0 380 ${segs.leg?120:95}" aria-hidden="true">${s}${segs.leg||''}</svg>`},
+ leg(items){return items.map(([c,t],i)=>`<rect x="${20+i*170}" y="94" width="14" height="14" fill="${c}"/>`+PV.T(40+i*170,106,t,'start','var(--ink)',12)).join('')}};
+const PBF={
+ bonbons(r,m){const b=pick(r,[3,4,5,6,8]),a=pick(r,[1,2,3,4,5,6,7].filter(x=>x<b&&gcd(x,b)===1)),N=b*ri(r,3,9),E=N/b*a,segs=[];for(let i=0;i<b;i++)segs.push(i<a?'#FFB347':null);segs.leg=PVF.leg([['#FFB347','mangés par Léo'],['rgba(255,255,255,.15)','restants']]);const vis=PVF.bar(N,b,segs,'🍬',`${N} bonbons`);
+  if(!m)return{vis,en:`Un paquet contient ${N} bonbons. Léo en mange les ${fr(a,b)}.`,q:'Combien de bonbons Léo a-t-il mangés ?',ch:['le nombre de bonbons mangés par Léo','le nombre de bonbons restants','le nombre de bonbons du paquet'],notes:[{L:'M',se:['le nombre de bonbons mangés','le nombre de bonbons restants','le nombre de parts']}],calc:[{lhs:'M',parts:[String(N),OPS('÷'),String(b),OPS('×'),String(a),'=',NN(E)]}],ans:{pre:'Léo a mangé',tok:NN(E),unit:'bonbons',units:['bonbons','paquets','€','g']}};
+  return{vis,en:`Un paquet contient ${N} bonbons. Léo en mange les ${fr(a,b)}.`,q:'Combien de bonbons reste-t-il dans le paquet ?',ch:['le nombre de bonbons qui restent','le nombre de bonbons mangés','le nombre de bonbons du paquet'],notes:[{L:'M',se:['le nombre de bonbons mangés','le nombre de bonbons restants','le paquet']},{L:'R',se:['le nombre de bonbons restants','le nombre de bonbons mangés','le paquet']}],calc:[{lhs:'M',parts:[String(N),OPS('÷'),String(b),OPS('×'),String(a),'=',NN(E)]},{lhs:'R',parts:[String(N),OPS('−'),'M','=',NN(N-E)]}],ans:{pre:'Il reste',tok:NN(N-E),unit:'bonbons',units:['bonbons','paquets','€','g'],post:' dans le paquet'}}},
+ rando(r,m){const b=pick(r,[4,5,6,8,9]),a=ri(r,2,b-1);if(gcd(a,b)>1)return PBF.rando(r,m);const D=b*ri(r,2,7),F=a*D/b,segs=[];for(let i=0;i<b;i++)segs.push(i<a?'#7FB2FF':null);segs.leg=PVF.leg([['#7FB2FF','déjà parcouru'],['rgba(255,255,255,.15)','reste']]);const vis=PVF.bar(D,b,segs,'🥾',`${D} km`);
+  const c0={lhs:'F',parts:[fr(a,b),OPS('×'),String(D),'=',fr(`${a} × ${D}`,b),'=',NN(F)]};
+  if(!m)return{vis,en:`Pour son défi, Inès doit parcourir ${D} km à pied. Elle a déjà fait les ${fr(a,b)} du parcours.`,q:'Quelle distance a-t-elle parcourue ? (Calcule les '+a+'/'+b+' de '+D+' avec une multiplication.)',ch:['la distance déjà parcourue','la distance qui reste','la longueur du parcours'],notes:[{L:'F',se:['la distance déjà parcourue, en km','la distance restante','la durée']}],calc:[c0],ans:{pre:'Inès a déjà parcouru',tok:NN(F),unit:'km',units:['km','h','m²','€']}};
+  return{vis,en:`Pour son défi, Inès doit parcourir ${D} km à pied. Elle a déjà fait les ${fr(a,b)} du parcours.`,q:'Quelle distance lui reste-t-il à parcourir ?',ch:['la distance qui reste à parcourir','la distance déjà parcourue','la longueur du parcours'],notes:[{L:'F',se:['la distance déjà parcourue, en km','la distance restante','la durée']},{L:'R',se:['la distance qui reste, en km','la distance parcourue','la durée']}],calc:[c0,{lhs:'R',parts:[String(D),OPS('−'),'F','=',NN(D-F)]}],ans:{pre:'Il reste à Inès',tok:NN(D-F),unit:'km',units:['km','h','m²','€']}}},
+ argent(r,m){const b=pick(r,[3,4,5]),a=1,d=pick(r,[3,4,5]),c=pick(r,[1,2,3,4].filter(x=>x<d&&gcd(x,d)===1)),N=b*d*ri(r,2,6),D1=N/b*a,R1=N-D1,D2=R1/d*c,R2=R1-D2,segs=[],n=b*d;for(let i=0;i<n;i++)segs.push(i<n*a/b?'#FF7A6E':i<n*a/b+(n-n*a/b)*c/d?'#FFB347':null);segs.leg=PVF.leg([['#FF7A6E','jeu vidéo'],['#FFB347','sortie cinéma']]);
+  const vis=PVF.bar(N,n,segs,'💶',`${N} € d'économies`),base=[{lhs:'J',parts:[fr(a,b),OPS('×'),String(N),'=',NN(D1)]},{lhs:'R',parts:[String(N),OPS('−'),'J','=',NN(R1)]},{lhs:'C',parts:[fr(c,d),OPS('×'),'R','=',NN(D2)]}];
+  if(!m)return{vis,en:`Noé a ${N} € d'économies. Il dépense ${fr(a,b)} de ses économies pour un jeu vidéo, puis les ${fr(c,d)} de ce qui lui reste pour une sortie au cinéma.`,q:'Combien a coûté la sortie au cinéma ?',ch:['le prix de la sortie au cinéma','le prix du jeu vidéo','l\'argent qui reste à la fin'],notes:[{L:'J',se:['le prix du jeu vidéo, en €','le prix du cinéma','l\'argent restant']},{L:'R',se:['l\'argent qui reste après le jeu, en €','le prix du jeu','le prix du cinéma']},{L:'C',se:['le prix de la sortie au cinéma, en €','le prix du jeu','l\'argent restant']}],calc:base,ans:{pre:'La sortie au cinéma a coûté',tok:NN(D2),unit:'€',units:['€','%','h','km']}};
+  return{vis,en:`Noé a ${N} € d'économies. Il dépense ${fr(a,b)} de ses économies pour un jeu vidéo, puis les ${fr(c,d)} de ce qui lui reste pour une sortie au cinéma.`,q:'Combien lui reste-t-il à la fin ?',ch:['l\'argent qui reste à Noé à la fin','le prix du cinéma','le prix du jeu vidéo'],notes:[{L:'J',se:['le prix du jeu vidéo, en €','le prix du cinéma','l\'argent final']},{L:'R',se:['l\'argent qui reste après le jeu, en €','le prix du jeu','l\'argent final']},{L:'C',se:['le prix de la sortie au cinéma, en €','le prix du jeu','l\'argent final']},{L:'F',se:['l\'argent qui reste à la fin, en €','le prix du cinéma','le prix du jeu']}],calc:[...base,{lhs:'F',parts:['R',OPS('−'),'C','=',NN(R2)]}],ans:{pre:'Il reste à Noé',tok:NN(R2),unit:'€',units:['€','%','h','km']}}},
+ jardin(r,m){const b=pick(r,[3,4,5,6]),a=1,d=pick(r,[3,4,5]),c=pick(r,[1,2,3,4].filter(x=>x<d&&gcd(x,d)===1)),n=b*d,rest=(b-a)*(d-c),segs=[];for(let i=0;i<n;i++)segs.push(i<d*a?'#6FBF73':i<d*a+c*(b-a)?'#FFB347':null);segs.leg=PVF.leg([['#6FBF73','légumes'],['#FFB347','fleurs']]);
+  const vis=PVF.bar(1,n,segs,'🌱','le jardin'),g=gcd(rest,n);
+  return{vis,en:`Dans un jardin, on plante des légumes sur ${fr(a,b)} de la surface, puis des fleurs sur les ${fr(c,d)} de la surface restante. Le reste est du gazon.`,q:'Quelle fraction du jardin est couverte de gazon ?',ch:['la fraction de gazon','la fraction de fleurs','la fraction de légumes'],notes:[{L:'R',se:['la fraction qui reste après les légumes','la fraction de fleurs','le gazon']},{L:'G',se:['la fraction du jardin couverte de gazon','la fraction de fleurs','la fraction de légumes']}],
+   calc:[{lhs:'R',parts:['1',OPS('−'),fr(a,b),'=',FR(NN(b-a),b)]},{lhs:'G',parts:[`(1 − ${fr(c,d)})`,OPS('×'),'R','=',fr(d-c,d),'×',fr(b-a,b),'=',FR(NN(rest),n)]}],ans:{pre:'Le gazon couvre',tok:FR(NN(rest),n),post:' du jardin'}}},
+ ballotins(r,m){const g=ri(r,4,15);let a,b;do{a=ri(r,2,9);b=ri(r,2,9)}while(a===b||gcd(a,b)!==1);const N1=g*a,N2=g*b;
+  const vis=`<svg viewBox="0 0 380 130" aria-hidden="true"><text x="40" y="60" font-size="36" text-anchor="middle">🍫</text>${PV.T(40,92,N1+' noirs','middle','var(--ink)',12)}<text x="120" y="60" font-size="36" text-anchor="middle">🥛</text>${PV.T(120,92,N2+' au lait','middle','var(--ink)',12)}<line x1="160" y1="50" x2="200" y2="50" stroke="var(--pen)" stroke-width="3"/><circle cx="200" cy="50" r="4.5" fill="var(--pen)"/><rect x="225" y="22" width="120" height="66" rx="10" fill="#7a4b2a" stroke="var(--ink)" stroke-width="2"/><path d="M225 40 h120" stroke="#E0A800" stroke-width="5"/><text x="285" y="75" font-size="22" text-anchor="middle">🍫🍫🍫</text>${PV.T(285,112,'ballotins identiques : ?','middle','var(--pen)',12)}</svg>`;
+  return{vis,en:`Un chocolatier a ${N1} chocolats noirs et ${N2} chocolats au lait. Il veut faire le plus grand nombre possible de ballotins identiques (même nombre de chocolats noirs et même nombre de chocolats au lait dans chaque ballotin), en utilisant tous ses chocolats.`,q:m?'Quelle est la composition de chaque ballotin ?':'Quel est le nombre maximum de ballotins qu\'il peut faire ?',
+   ch:m?['la composition d\'un ballotin','le nombre de ballotins','le nombre total de chocolats']:['le nombre maximum de ballotins','le nombre de chocolats par ballotin','le nombre total de chocolats'],
+   notes:[{L:'B',se:['le nombre maximum de ballotins','le nombre de chocolats noirs','le nombre total de chocolats']}].concat(m?[{L:'N',se:['le nombre de chocolats noirs par ballotin','le nombre de ballotins','le nombre de chocolats au lait']}]:[]),
+   calc:[{lhs:'',parts:[`${N1} = ${g} × ${a} et ${N2} = ${g} × ${b}`]},{lhs:'B',parts:[`PGCD(${N1} ; ${N2})`,'=',NN(g)]}].concat(m?[{lhs:'N',parts:[String(N1),OPS('÷'),'B','=',NN(a)]},{lhs:'',parts:[`et ${N2} ÷ ${g} = ${b} chocolats au lait`]}]:[]),
+   ans:m?{pre:'Chaque ballotin contient',tok:NN(a),unit:'chocolats noirs',units:['chocolats noirs','ballotins','€','g'],post:` et ${b} chocolats au lait`}:{pre:'Il peut faire au maximum',tok:NN(g),unit:'ballotins',units:['ballotins','chocolats','€','g']}}}};
+Object.assign(PBT,{bonbons:'Le paquet de bonbons (fractions)',rando:'Le défi d\'Inès (fraction d\'une quantité)',argent:'Les économies de Noé (fraction du reste)',jardin:'Le jardin (fraction du reste)',ballotins:'Les ballotins du chocolatier (PGCD)'});
+const SKPF={f6:mkPB(PBF,['bonbons']),f5:mkPB(PBF,['bonbons','rando']),f4:mkPB(PBF,['rando','argent','jardin']),bal:mkPB(PBF,['ballotins'])};
+/* littéral 4e : programmes de calcul et figures */
+const SKLIT4=[{id:'prog4',t:'Programmes de calcul : du nombre à l\'expression',g(r,L){const t=ri(r,0,2),a=ri(r,2,9),b=ri(r,2,6),c=ri(r,1,9);let steps,F,expr,dev,devH;
+  if(t===0){steps=[`Lui ajouter ${a}`,`Multiplier le résultat par ${b}`,`Soustraire ${c}`];F=x=>b*(x+a)-c;expr=`${b}(x + ${a}) − ${c}`;devH=PL([b,a*b-c]);dev=[`${b} × x + ${b} × ${a} − ${c}`,PL([b,a*b-c])]}
+  else if(t===1){steps=[`Le multiplier par ${b}`,`Ajouter ${a}`,`Multiplier le résultat par le nombre de départ`];F=x=>(b*x+a)*x;expr=`x(${b}x + ${a})`;devH=PL([b,a,0]);dev=[PL([b,a,0])]}
+  else{steps=[`Lui ajouter ${a}`,`Élever le résultat au carré`,`Soustraire le carré du nombre de départ`];F=x=>(x+a)**2-x*x;expr=`(x + ${a})² − x²`;devH=PL([2*a,a*a]);dev=[`x² + ${2*a}x + ${a*a} − x²`,PL([2*a,a*a])]}
+  const box=`<div class="card" style="padding:8px 12px;margin:6px 0"><b>Programme</b><br>• Choisir un nombre<br>${steps.map(x=>'• '+x).join('<br>')}</div>`;
+  if(L<=2){const x0=L===1?5:pick(r,[-3,-2,-4,7]),v=F(x0);return Q(`${box}On choisit ${n2s(x0)} comme nombre de départ. Quel résultat obtient-on ?`,v,`On applique chaque étape à ${n2s(x0)} : le résultat est ${n2s(v)}. Avec x au départ, le programme donne ${expr}.`)}
+  if(L===3){const ok=expr,bad=t===0?[`${b}x + ${a} − ${c}`,`${b}(x + ${a} − ${c})`,`x + ${a} × ${b} − ${c}`]:t===1?[`${b}x + ${a}x`,`${b}x + ${a} × x`,`x × ${b} + ${a}`]:[`(x + ${a} − x)²`,`x + ${a}² − x²`,`(x + ${a})² − x`];
+   return CH(`${box}On choisit x comme nombre de départ. Quelle expression donne le résultat ?`,mcq(r,ok,bad),ok,`On traduit chaque étape : ${steps.join(', ')} → ${expr}.`)}
+  const ok=devH,bad=t===0?[PL([b,a-c]),PL([b,a+b-c]),PL([1,a*b-c])]:t===1?[PL([b,a]),PL([b+a,0,0]),PL([b,a,a])]:[PL([0,a*a]).replace(/^0$/,`${a*a}`)+'',PL([2*a,0]),PL([1,2*a,a*a])];
+  return CH(`${box}Avec x comme nombre de départ, le programme donne ${expr}. Développe et réduis cette expression.`,mcq(r,ok,bad),ok,`On développe :`+rows(...[[expr,'=',dev[0]]].concat(dev.length>1?[['','=',dev[1]]]:[]))+`<p>Le programme revient à calculer ${devH}.</p>`)}},
+ {id:'fig4',t:'Exprimer un périmètre ou une aire avec x',g(r,L){const a=ri(r,2,4),b=ri(r,1,9),c=ri(r,1,3),d=ri(r,1,9),Lx=PL([a,b]),lx=PL([c,d]);
+  const vis=`<svg viewBox="0 0 350 170" aria-hidden="true"><rect x="40" y="30" width="220" height="100" fill="var(--hl)" stroke="var(--ink)" stroke-width="3"/>${PV.T(150,152,Lx)}${PV.T(272,85,lx,'start')}${PV.T(150,85,'?','middle','var(--ink)',22)}</svg>`;
+  if(L===1){const P=PL([2*(a+c),2*(b+d)]);return CH(`Le rectangle ci-dessous a pour longueur ${Lx} et pour largeur ${lx} (en cm). Quelle expression donne son périmètre ?`,mcq(r,P,[PL([a+c,b+d]),PL([2*a+c,2*b+d]),PL([2*(a+c),b+d]),PL([a+c,2*(b+d)])]),P,`P = 2 × (${Lx} + ${lx}) = 2 × (${PL([a+c,b+d])}) = ${P}.`,{visual:vis})}
+  if(L===2){const A=PL([a*c,a*d+b*c,b*d]);return CH(`Le rectangle ci-dessous a pour longueur ${Lx} et pour largeur ${lx} (en cm). Quelle est l'expression développée de son aire ?`,mcq(r,A,[PL([a*c,b*d]),PL([a+c,b+d]),PL([a*c,a*d+b*c,b+d]),PL([a*c,a*d+b*c+1,b*d]),PL([a+c,a*d+b*c,b*d])]),A,`On utilise la double distributivité :`+rows(['A','=',`(${Lx})(${lx})`],['A','=',`${PL([a,0])} × ${PL([c,0])} + ${PL([a,0])} × ${d} + ${b} × ${PL([c,0])} + ${b} × ${d}`.replace(/1x/g,'x')],['A','=',A]),{visual:vis})}
+  if(L===3){const x=ri(r,2,6),A=(a*x+b)*(c*x+d);return Q(`Le rectangle ci-dessous a pour longueur ${Lx} et pour largeur ${lx} (en cm). Calcule son aire pour x = ${x} (en cm²).`,A,`Pour x = ${x} : la longueur vaut ${a*x+b} cm et la largeur ${c*x+d} cm, donc l'aire vaut ${a*x+b} × ${c*x+d} = ${A} cm².`,{visual:vis})}
+  const x=ri(r,2,9),P=2*((a+c)*x+b+d);return Q(`Le rectangle ci-dessous a pour longueur ${Lx} et pour largeur ${lx} (en cm). Son périmètre vaut ${P} cm. Combien vaut x ?`,x,`P = ${PL([2*(a+c),2*(b+d)])}. On résout ${PL([2*(a+c),2*(b+d)])} = ${P} : ${2*(a+c)}x = ${P-2*(b+d)}, donc x = ${x}.`,{visual:vis})}}];
+/* images avec des racines carrées */
+const SKRAC={id:'imgrac',t:'Images avec des racines carrées',g(r,L){const n=pick(r,[2,3,5,6,7]);
+  if(L<=2){if(r()<.5){const a=ri(r,2,5),b=ri(r,-9,9);return Q(`f(x) = ${a}x² ${b<0?'−':'+'} ${Math.abs(b)}. Calcule l'image de √${n}.`,a*n+b,`f(√${n}) = ${a} × (√${n})² ${b<0?'−':'+'} ${Math.abs(b)} = ${a} × ${n} ${b<0?'−':'+'} ${Math.abs(b)} = ${n2s(a*n+b)}, car (√${n})² = ${n}.`)}
+   const m=ri(r,1,6);return Q(`f(x) = (x + ${m})². Calcule l'image de √${n} − ${m}.`,n,`f(√${n} − ${m}) = (√${n} − ${m} + ${m})² = (√${n})² = ${n}.`)}
+  if(L===3||r()<.5){const b=ri(r,-6,6)||2,c=ri(r,-9,9),ans=`${n2s(n+c)} ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}√${n}`.replace(/^0 \+ /,'').replace(/^0 − /,'−');
+   return CH(`f(x) = x² ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}x ${c<0?'−':'+'} ${Math.abs(c)}. Calcule f(√${n}).`,shuf(r,[...new Set([ans,`${n2s(n*n+c)} ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}√${n}`,`${n2s(n+c+b)}√${n}`,`${n2s(n+c)} ${b<0?'+':'−'} ${Math.abs(b)===1?'':Math.abs(b)}√${n}`])]),ans,`f(√${n}) = (√${n})² ${b<0?'−':'+'} ${Math.abs(b)}√${n} ${c<0?'−':'+'} ${Math.abs(c)} = ${n} ${c<0?'−':'+'} ${Math.abs(c)} ${b<0?'−':'+'} ${Math.abs(b)}√${n} = ${ans}.`)}
+  const k=ri(r,1,4);return Q(`f(x) = x² − ${2*k}x. Calcule l'image de ${k} + √${n}.`,n-k*k,`f(${k} + √${n}) = (${k} + √${n})² − ${2*k}(${k} + √${n}) = ${k*k} + ${2*k}√${n} + ${n} − ${2*k*k} − ${2*k}√${n} = ${n2s(n-k*k)}.`)}};
 SK6.problemes6=mkPB(PB6,['courses','bouquets','cantine','recette','cloture','aquarium','enclos']);
 SK5.problemes5=mkPB(PB5,['temperature','compte','gateau','remise','trajet','sousmarin']);
 const SK4P=mkPB(PB4,['pizza','moyenne','prix','forfait','lumiere','tyro']);
@@ -5260,7 +5313,7 @@ const LEVELS=[
   {id:'decimaux6',n:19,title:'Nombres décimaux',skills:[...SK6.decimaux6,GRAD.dec]},
   {id:'operations6',n:20,title:'Opérations',skills:SK6.operations6},
   {id:'division6',n:21,title:'Division',skills:SK6.division6},
-  {id:'fractions',n:1,title:'Fractions',skills:[...SK6.fractions,GRAD.frac]},
+  {id:'fractions',n:1,title:'Fractions',skills:[...SK6.fractions,GRAD.frac,...SKPF.f6]},
   {id:'droites6',n:22,title:'Droites, segments, cercles',skills:SK6.droites6},
   {id:'perp6',n:23,title:'Perpendiculaires et parallèles',skills:SK6.perp6},
   {id:'angles6',n:24,title:'Angles',skills:SK6.angles6},
@@ -5273,7 +5326,7 @@ const LEVELS=[
  {id:'5e',label:'5e',hex:'var(--c5)',note:'Les chapitres suivent ton livret de 5e, dans le même ordre.',chapters:[
   {id:'calcul5',n:31,title:'Calculs et divisibilité',skills:SK5.calcul5},
   {id:'relatifs',n:2,title:'Nombres relatifs',skills:[...SK5.relatifs,GRAD.rel]},
-  {id:'fractions5',n:32,title:'Fractions',skills:[...SK5.fractions5,GRAD.frac]},
+  {id:'fractions5',n:32,title:'Fractions',skills:[...SK5.fractions5,GRAD.frac,...SKPF.f5]},
   {id:'carres5',n:33,title:'Carrés et cubes',skills:SK5.carres5},
   {id:'litteral5',n:34,title:'Calcul littéral',skills:SK5.litteral5},
   {id:'angles5',n:35,title:'Angles et parallèles',skills:SK5.angles5},
@@ -5288,10 +5341,10 @@ const LEVELS=[
   {id:'algo5',n:44,title:'Algorithmique',skills:SK5.algo5}]},
  {id:'4e',label:'4e',hex:'var(--c4)',note:'Les chapitres suivent ton livret de 4e, dans le même ordre.',chapters:[
   {id:'relatifs4',n:6,title:'Nombres relatifs',skills:SK.relatifs4},
-  {id:'fractions4',n:7,title:'Fractions',skills:[...SK.fractions4,FR4]},
+  {id:'fractions4',n:7,title:'Fractions',skills:[...SK.fractions4,FR4,...SKPF.f4]},
   {id:'puissances',n:3,title:'Puissances',skills:SK.puissances},
-  {id:'arith4',n:8,title:'Arithmétique',skills:SK.arith4},
-  {id:'litteral',n:9,title:'Expressions littérales',skills:SK.litteral},
+  {id:'arith4',n:8,title:'Arithmétique',skills:[...SK.arith4,...SKPF.bal]},
+  {id:'litteral',n:9,title:'Expressions littérales',skills:[...SK.litteral,...SKLIT4]},
   {id:'equations',n:10,title:'Équations',skills:SK.equations},
   {id:'angles',n:11,title:'Angles et parallèles',skills:SK.angles},
   {id:'pythagore',n:4,title:'Théorème de Pythagore',skills:SK.pythagore},
@@ -5302,11 +5355,11 @@ const LEVELS=[
   {id:'stats',n:16,title:'Statistiques',skills:SK.stats},
   {id:'probas',n:17,title:'Probabilités',skills:SK.probas}]},
  {id:'3e',label:'3e',hex:'var(--c3)',note:'Le cahier de 3e suit le programme officiel et prépare au brevet.',chapters:[
-  {id:'arithmetique',n:5,title:'Arithmétique',skills:[...C3('arith4',SK.arith4),...SK3.pgcd]},
+  {id:'arithmetique',n:5,title:'Arithmétique',skills:[...C3('arith4',SK.arith4),...SK3.pgcd,...SKPF.bal]},
   {id:'puissances3',n:76,title:'Puissances et racines carrées',skills:[...C3('puissances',SK.puissances),SK3X.sci,...C3('racines2',SKL.racines2,['rac'])]},
   {id:'litteral3',n:77,title:'Calcul littéral',skills:[...C3('litteral',SK.litteral,['calc','reduire']),...C3('litteral2',SKL.litteral2,['dev','fact','exo'])]},
   {id:'equations3',n:78,title:'Équations',skills:[...C3('equations',SK.equations),...C3('equations2',SKL.equations2,['prod']),SK3X.facto,...SK3.carre]},
-  {id:'fonctions3',n:79,title:'Notion de fonction',skills:[...C3('fonctions2',SKL.fonctions2,['image','antec']),SK3X.zero,...C3('fonctions2',SKL.fonctions2,['exo'])]},
+  {id:'fonctions3',n:79,title:'Notion de fonction',skills:[...C3('fonctions2',SKL.fonctions2,['image','antec']),SK3X.zero,SKRAC,...C3('fonctions2',SKL.fonctions2,['exo'])]},
   {id:'affines3',n:80,title:'Fonctions affines et linéaires',skills:SK3.affines3},
   {id:'prop3',n:81,title:'Proportionnalité et pourcentages',skills:[...C3('proportionnalite',SK.proportionnalite,['tableau','pct']),...C3('evol2',SKL.evol2,['cm','succ'])]},
   {id:'thales3',n:82,title:'Théorème de Thalès',skills:[...C3('thales',SK.thales),...SK3.pap]},
@@ -5411,7 +5464,7 @@ LEVELS.push(
   {id:'racines2',n:50,title:'Puissances et racines carrées',skills:SKL.racines2},
   {id:'litteral2',n:51,title:'Calcul littéral',skills:SKL.litteral2},
   {id:'equations2',n:52,title:'Équations et inéquations',skills:SKL.equations2},
-  {id:'fonctions2',n:53,title:'Généralités sur les fonctions',skills:FGEN},
+  {id:'fonctions2',n:53,title:'Généralités sur les fonctions',skills:[...FGEN,SKRAC]},
   {id:'var2',n:72,title:'Variations et extremums',skills:FVAR},
   {id:'reference2',n:54,title:'Fonctions de référence',skills:SKL.reference2},
   {id:'evol2',n:57,title:'Proportions et évolutions',skills:SKL.evol2},
