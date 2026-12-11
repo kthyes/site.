@@ -730,7 +730,7 @@ select option{color:#111;background:#fff}
 .fp-h h1{font-family:Kalam,cursive;font-weight:700;font-size:34px;margin:12px 0 0;line-height:1.1}.fp-h h1 span{background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--c) 38%,transparent),transparent 70%);padding:0 10px}
 .fp-sub{font-size:12px;color:#666;margin:2px 0 10px}
 .fp-ex{padding:8px 0 4px;border-top:1px dashed #ccc}.fp-ex.fp-c{border-top:0;padding-top:2px}.fp-page .q-text{font-size:13.5px!important;font-weight:600!important;line-height:1.4}.fp-page .sub-q{padding:4px 0}.fp-eh{font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:8px}.fp-eh b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:13px}
-.fp-ex svg{max-width:330px;max-height:190px;height:auto;width:auto}.fp-page .sub-q svg[viewBox]{display:block}.fp-lines{height:66px;margin-bottom:6px;background:repeating-linear-gradient(transparent 0 21px,#d6d6d0 21px 22px)}
+.fp-ex .fc svg{max-width:330px;max-height:160px;height:auto;width:auto}.fp-page .sub-q svg[viewBox]{display:block}.fp-lines{height:66px;margin-bottom:6px;background:repeating-linear-gradient(transparent 0 21px,#d6d6d0 21px 22px)}
 .fp-page .fe-corr,.fp-page .fe-self{display:none}
 
 .rotor{transform-box:fill-box;transform-origin:center;animation:rotor .22s linear infinite alternate}@keyframes rotor{to{transform:scaleX(.12)}}
@@ -755,6 +755,19 @@ select option{color:#111;background:#fff}
 :is(body.tr-onde :is(#skyTrail,.hs-trail,.fx-trail,.ss-trail,.rt-trail),.tr-demo.tr-onde .trl){stroke-dasharray:1 5!important;stroke-width:1.2px!important;opacity:.35!important;animation:none!important;filter:none!important}
 :is(body.tr-fibo :is(#skyTrail,.hs-trail,.fx-trail,.ss-trail,.rt-trail),.tr-demo.tr-fibo .trl){stroke-dasharray:1 5!important;stroke-width:1.2px!important;opacity:.35!important;animation:none!important;filter:none!important}
 .trtx.wv{font:400 18px Inter,Arial,sans-serif;letter-spacing:-2.5px}.hg-ico .trtx.wv{font-size:11px;letter-spacing:-1.5px}
+.ev-page.fp-page{font-size:12.5px;line-height:1.38}
+.fp-in{top:45px;bottom:45px}
+.fp-h h1{font-size:30px;margin:8px 0 8px}
+.fp-ex{padding:6px 0 4px;border-top:1px dashed #ccc;break-inside:avoid}.fp-ex.fp-cont{border-top:0}
+.fp-eh{font-weight:700;margin:0 0 3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.fp-eh b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font-size:12px}
+.fp-m{flex-basis:100%;font-weight:400;font-size:11px;color:#555;background:color-mix(in srgb,var(--c) 12%,#fff);border-left:3px solid var(--c);padding:2px 7px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}.fg.one{grid-template-columns:1fr}
+.fq{display:flex;gap:5px;align-items:flex-start;min-width:0}.fl{color:var(--c);filter:brightness(.8)}.fb{min-width:0;flex:1}
+.fp-page .fv svg{display:block;margin:3px 0}
+.fo{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px}
+.fc .explain{font-size:11px;line-height:1.35;color:#222;margin:0}.fc .explain p{margin:2px 0}.fc .redac-p{font-size:11px;line-height:1.35}.fc svg{max-height:110px;width:auto}
+.fa{margin:2px 0 0;font-size:11.5px}.fa b{color:var(--c);filter:brightness(.75)}
+.fp-page .calc-red{display:none}
 </style>
 </head>
 <body>
@@ -2504,23 +2517,33 @@ async function fpTrail(k,col,first){const key=k+col+first;if(FPTR[key])return FP
  x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);if(first)x.clearRect(0,0,c.width,112);
  return FPTR[key]=c.toDataURL('image/png')}
 const FPPLANE=c=>`<g transform="translate(199.6,13.5) rotate(-4)" fill="none" stroke="${c}" stroke-width=".55" stroke-linejoin="round"><path d="M0 -7.5 L-5.2 5.5 L0 2.2 Z" fill="#fff"/><path d="M0 -7.5 L5.2 5.5 L0 2.2 Z" fill="#fff"/><path d="M0 -7.5 L1.4 6.8 L0 2.2"/></g>`;
-async function fichePDF(L,ch,exs,lvl){toast('Fabrication du PDF…');
+const LVN=l=>/^\d+e$/.test(l)?l.replace('e','ème'):l==='2de'?'2nde':l;
+function fpAsk(go){document.body.insertAdjacentHTML('beforeend',`<div class="hg-modal" role="dialog" aria-modal="true" aria-labelledby="fpT"><div class="hg-mbox"><h2 id="fpT">Télécharger la fiche</h2><p>Tu veux la correction à la fin du PDF ?</p><div class="row"><button type="button" class="btn" id="fpY">Avec la correction</button><button type="button" class="btn ghost" id="fpN">Sans la correction</button></div></div></div>`);
+ const M=document.querySelector('.hg-modal'),close=()=>M.remove();M.onclick=e=>{if(e.target===M)close()};$('#fpY').onclick=()=>{close();go(true)};$('#fpN').onclick=()=>{close();go(false)};setTimeout(()=>$('#fpY').focus(),30)}
+const fpTxt=t=>t.replace(/Complète la rédaction( pour)?/g,(m,p)=>p?'Rédige la solution pour':'Rédige la solution').replace(/\s*Rédige les \d étapes sur ton[^.]*\.?/,'').replace(/\s*Complète la rédaction en \d étapes\.?/,' Rédige-le en 4 étapes.');
+const fpSz=(v,mw=230,mh=125)=>v.replace(/<svg([^>]*?)viewBox="([-\d.]+)[ ,]+([-\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)"/g,(m,pre,x,y,w,h)=>{let W=mw,H=W*h/w;if(H>mh){H=mh;W=H*w/h}return`<svg${pre}style="width:${W.toFixed(0)}px;height:${H.toFixed(0)}px" viewBox="${x} ${y} ${w} ${h}"`});
+const fpQ=(q,j,n)=>`<div class="fq">${n>1?`<b class="fl">${LET[j]})</b>`:''}<div class="fb"><div class="ft">${fpTxt(q.text)}</div>${q.visual?`<div class="fv">${fpSz(q.visual)}</div>`:''}${q.type==='choice'?`<div class="fo">${q.choices.map(c=>`<span>☐ ${c}</span>`).join('')}</div>`:''}</div></div>`;
+const fpC=(q,j,n)=>`<div class="fq fc">${n>1?`<b class="fl">${LET[j]})</b>`:''}<div class="fb">${q.type==='cloze'?filledQ(q):`<div class="explain">${fmtExplain(q.explain)}</div><p class="fa">Réponse : <b>${q.display}</b></p>`}</div></div>`;
+async function fichePDF(L,ch,exs,lvl,corr){toast('Fabrication du PDF…');
  try{const col=chCol(L,ch),n=CN[L.id]&&CN[L.id][ch.id],font=await fpFonts();
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-3000px;top:0;width:794px;pointer-events:none';document.body.appendChild(box);
   const pages=[];const newPage=()=>{const p=document.createElement('div');p.className='ev-page fp-page';p.style.setProperty('--c',col);p.innerHTML='<div class="fp-in"></div>';box.appendChild(p);pages.push(p);return p.firstChild};
-  let cur=newPage();const LIM=1123-2*49;
-  const add=html=>{const d=document.createElement('div');d.innerHTML=html;const el=d.firstElementChild;cur.appendChild(el);el.querySelectorAll('.sub-q').forEach(e=>{if(e.querySelector('.dv'))dvArrows(e)});
-   if(cur.scrollHeight>LIM&&cur.children.length>1){cur.removeChild(el);cur=newPage();cur.appendChild(el)}};
-  const head=t=>`<div class="fp-h"><div class="fp-top"><span>${t} ${L.label}${n?' · Chapitre '+n:''}</span><span>Nom : ……………………… Classe : ………</span></div><h1><span>${esc(ch.title)}</span></h1><p class="fp-sub">Feuille d'entraînement · palier ${PALN[lvl]}</p></div>`;
-  add(head("Fiche d'exercices"));
-  const eh=(e,i)=>`<p class="fp-eh"><b>${i+1}</b>${e.s.t}</p>`;
-  exs.forEach((e,i)=>{e.subs.forEach((q,j)=>add(`<div class="fp-ex${j?' fp-c':''}">${j?'':eh(e,i)}${subQ(q,j,e.subs.length)}</div>`));add('<div class="fp-lines"></div>')});
-  cur=newPage();add(head('Corrigé'));
-  exs.forEach((e,i)=>e.subs.forEach((q,j)=>add(`<div class="fp-ex${j?' fp-c':''}">${j?'':eh(e,i)+(METH[ch.id+'/'+e.s.id]?`<p class="cr-m"><b>Méthode :</b> ${METH[ch.id+'/'+e.s.id]}</p>`:'')}${subC(q,j,e.subs.length)}</div>`)));
-  for(let k=0;k<pages.length;k++){const tr=await fpTrail(k%3+1,col,k===0);pages[k].insertAdjacentHTML('beforeend',`<img class="fp-tr" src="${tr}" alt=""><svg class="fp-pl" viewBox="0 0 210 297">${k===0?FPPLANE(col):''}</svg><p class="fp-pn">${k+1}/${pages.length}</p>`)}
+  let cur=newPage();const LIM=1123-2*45,over=()=>cur.scrollHeight>LIM;
+  const el=h=>{const d=document.createElement('div');d.innerHTML=h;const e=d.firstElementChild;return e};
+  const put=e=>{cur.appendChild(e);e.querySelectorAll('.fq').forEach(q=>{if(q.querySelector('.dv'))dvArrows(q)});if(over()&&cur.children.length>1){cur.removeChild(e);cur=newPage();cur.appendChild(e)}return!over()};
+  const head=t=>`<div class="fp-h"><div class="fp-top"><span>${t} ${LVN(L.label)}${n?' · Chapitre '+n:''}</span><span>Nom : ………………………… Classe : ………</span></div><h1><span>${esc(ch.title)}</span></h1></div>`;
+  const block=(e,i,f,c)=>{const hd=`<p class="fp-eh"><b>${i+1}</b>${e.s.t}${c&&METH[ch.id+'/'+e.s.id]?`<span class="fp-m">${METH[ch.id+'/'+e.s.id]}</span>`:''}</p>`,cls=c&&e.subs.some(q=>q.type==='cloze')?'fg one':'fg';
+   let g=el(`<div class="fp-ex">${hd}<div class="${cls}"></div></div>`);cur.appendChild(g);
+   const items=e.subs.map((q,j)=>f(q,j,e.subs.length));
+   for(let k=0;k<items.length;k+=cls==='fg'?2:1){const row=items.slice(k,k+(cls==='fg'?2:1)).map(el);row.forEach(x=>g.lastChild.appendChild(x));g.querySelectorAll('.fq').forEach(q=>{if(q.querySelector('.dv')&&!q.dataset.dv){q.dataset.dv=1;dvArrows(q)}});
+    if(over()){row.forEach(x=>g.lastChild.removeChild(x));if(!g.lastChild.children.length)cur.removeChild(g);cur=newPage();g=el(`<div class="fp-ex${k&&g.isConnected?' fp-cont':''}">${k&&g.isConnected?'':hd}<div class="${cls}"></div></div>`);cur.appendChild(g);row.forEach(x=>g.lastChild.appendChild(x))}}};
+  put(el(head("Fiche d'exercices")));
+  exs.forEach((e,i)=>block(e,i,fpQ,false));
+  if(corr){cur=newPage();put(el(head('Corrigé')));exs.forEach((e,i)=>block(e,i,fpC,true))}
+  for(let k=0;k<pages.length;k++){const tr=await fpTrail(k%3+1,col,k===0);pages[k].insertAdjacentHTML('beforeend',`<img class="fp-tr" src="${tr}" alt=""><svg class="fp-pl" viewBox="0 0 210 297">${k===0?FPPLANE(col):''}</svg>${pages.length>1?`<p class="fp-pn">${k+1}/${pages.length}</p>`:''}`)}
   PDFCSS=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n')+font;
-  const imgs=[];for(const p of pages)imgs.push(await domShot(p,794,1123,2));box.remove();PDFCSS=null;
-  await savePDF(makePDF(imgs,0),`Fiche ${L.label} - ${ch.title}.pdf`)}
+  const imgs=[];for(const p of pages)imgs.push(await domShot(p,794,1123,2.2));box.remove();PDFCSS=null;
+  await savePDF(makePDF(imgs,0),`Fiche ${L.label} - ${ch.title}${corr?' (avec correction)':''}.pdf`)}
  catch(e){console.log(e);toast('Le PDF n\'a pas pu être fabriqué ici.')}}
 function renderFeuille(L,ch,lvl,n,skid){
   const key=L.id+'/'+ch.id,b=S.best[key]||0,maxL=ch.skills?4:1;lvl=Math.min(lvl||(ch.skills?Math.min(4,b+1):1),maxL);n=n||3;skid=skid||'';
@@ -2530,7 +2553,7 @@ function renderFeuille(L,ch,lvl,n,skid){
   <div class="row fe-opts">${ch.skills?`<label>Palier <select id="fe-l">${[1,2,3,4].filter(p=>p<=maxL).map(p=>`<option value="${p}" ${p===lvl?'selected':''}>${PALN[p]}</option>`).join('')}</select></label>`:''}
   ${ch.skills&&ch.skills.length>1?`<label>Notion <select id="fe-s"><option value="">Toutes les notions</option>${ch.skills.map(s=>`<option value="${s.id}" ${s.id===skid?'selected':''}>${s.t}</option>`).join('')}</select></label>`:''}
   <label>Exercices <select id="fe-n">${[2,3,4,5].map(x=>`<option ${x===n?'selected':''}>${x}</option>`).join('')}</select></label>
-  <button class="btn ghost" id="fe-new" type="button">Nouvelle feuille</button><button class="btn" id="fe-pdf" type="button">Télécharger en PDF</button></div><p class="hint" style="margin-top:6px">Le PDF contient la feuille à imprimer, puis son corrigé sur une page à part.</p></section>
+  <button class="btn ghost" id="fe-new" type="button">Nouvelle feuille</button><button class="btn" id="fe-pdf" type="button">Télécharger en PDF</button></div><p class="hint" style="margin-top:6px">Le PDF se fait sur le cahier : les énoncés, puis la correction si tu la veux.</p></section>
   <div class="fe-list">${exs.map((e,i)=>`<article class="card fe-item" data-i="${i}"><p class="ex-h"><b>Exercice ${i+1}</b> <span class="lv-t">${e.s.t}</span></p>${e.subs.map((q,j)=>subQ(q,j,e.subs.length)).join('')}
    <details class="fe-corr"><summary>Voir la correction de l'exercice ${i+1}</summary>${METH[ch.id+'/'+e.s.id]?`<p class="cr-m"><b>Méthode :</b> ${METH[ch.id+'/'+e.s.id]}</p>`:''}${e.subs.map((q,j)=>subC(q,j,e.subs.length)).join('')}
    <div class="fe-self"><span>Combien de questions as-tu réussies ?</span><div class="fe-btns">${Array.from({length:e.subs.length+1},(_,k)=>`<button class="btn ${k===e.subs.length?'':'ghost'}" type="button" data-k="${k}">${k}/${e.subs.length}</button>`).join('')}</div></div>${repLink(e.subs[0])}</details></article>`).join('')}</div>
@@ -2544,7 +2567,7 @@ function renderFeuille(L,ch,lvl,n,skid){
     box.innerHTML=k===n2?`<span class="stamp ok" style="font-size:1.6rem">Bravo !</span><span class="gain">+${g} XP</span>`:`<span class="fe-ko">${k}/${n2} : relis la correction des questions ratées. Cette compétence reviendra dans tes révisions demain.${g?` +${g} XP`:''}</span>`;
     if(done===exs.length){$('#fe-sum').textContent=`Feuille terminée : ${good} questions réussies sur ${tot}.`;S.feN=(S.feN||0)+1;save();checkBadges()}}));
   const re=()=>renderFeuille(L,ch,+(($('#fe-l')||{}).value||1),+$('#fe-n').value,($('#fe-s')||{}).value||'');
-  $('#fe-new').onclick=re;$('#fe-pdf').onclick=()=>fichePDF(L,ch,exs,lvl);$('#fe-n').onchange=re;if($('#fe-l'))$('#fe-l').onchange=re;if($('#fe-s'))$('#fe-s').onchange=re;window.scrollTo(0,0);
+  $('#fe-new').onclick=re;$('#fe-pdf').onclick=()=>fpAsk(c=>fichePDF(L,ch,exs,lvl,c));$('#fe-n').onchange=re;if($('#fe-l'))$('#fe-l').onchange=re;if($('#fe-s'))$('#fe-s').onchange=re;window.scrollTo(0,0);
 }
 
 /* ---------- paliers et compétences : vues ---------- */
