@@ -228,7 +228,7 @@ footer .ico{font-size:30px;stroke-width:3;color:#cfcfcb;vertical-align:-4px;marg
     </div>
   </div>
   <div class="wrap figures">
-    <div><b>1</b><span>élève, chez vous</span></div>
+    <div><b>1</b><span>cours individuel, chez vous</span></div>
     <div><b>1h</b><span>ou 1h30 par séance</span></div>
     <div><b>20 €</b><span>de l'heure après crédit d'impôt*</span></div>
     <div><b>1</b><span>séance d'essai offerte</span></div>
@@ -320,7 +320,7 @@ footer .ico{font-size:30px;stroke-width:3;color:#cfcfcb;vertical-align:-4px;marg
       <figure><button class="shot" data-i="0"><img src="img/fiche-1.jpg" alt="Fiche de cours Expression littérale" loading="lazy" width="900" height="1163"></button><figcaption><b>Fiche de cours</b>Expression littérale</figcaption></figure>
       <figure><button class="shot" data-i="1"><img src="img/fiche-2.jpg" alt="Cas pratique corrigé sur les expressions littérales" loading="lazy" width="900" height="1163"></button><figcaption><b>Cas pratique corrigé</b>Simplifier une expression</figcaption></figure>
       <figure><button class="shot" data-i="2"><img src="img/livret-01.jpg" alt="Couverture du livret de cours de 4ème" loading="lazy" width="900" height="1273"></button><figcaption><b>Livret de cours</b>Cours, exemples, exercices, défis</figcaption></figure>
-      <figure><button class="shot" data-i="3"><img src="img/livret-02.jpg" alt="Sommaire du livret de cours de 4ème" loading="lazy" width="900" height="1273"></button><figcaption><b>Sommaire du livret</b>Tout le programme de l'année</figcaption></figure>
+      <figure><button class="shot" data-i="3"><img src="img/cours-1re.jpg" alt="Cours de première spécialité : le second degré" loading="lazy" width="900" height="1273"></button><figcaption><b>Cours de lycée</b>1re spé : le second degré</figcaption></figure>
     </div>
     <div class="online">
       <div>
@@ -383,8 +383,8 @@ footer .ico{font-size:30px;stroke-width:3;color:#cfcfcb;vertical-align:-4px;marg
       <p class="soft" style="margin-top:16px">Indiquez le niveau de votre enfant, votre commune et vos disponibilités : je vous propose un créneau.</p>
     </div>
     <div>
-      <div class="row"><div><small>Téléphone</small><strong id="tel">06 42 80 65 50</strong></div><button class="copy" data-copy="tel">Copier</button></div>
-      <div class="row"><div><small>Email</small><strong id="mail">kilian.thyes.maths@gmail.com</strong></div><button class="copy" data-copy="mail">Copier</button></div>
+      <div class="row"><div><small>Téléphone</small><strong><a id="tel" href="tel:+33642806550" style="color:inherit;text-decoration:none">06 42 80 65 50</a></strong></div><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="copy" href="tel:+33642806550" style="text-decoration:none;display:inline-flex;align-items:center">Appeler</a><a class="copy" href="sms:+33642806550" style="text-decoration:none;display:inline-flex;align-items:center">SMS</a><button class="copy" data-copy="tel">Copier</button></span></div>
+      <div class="row"><div><small>Email</small><strong><a id="mail" href="mailto:kilian.thyes.maths@gmail.com?subject=Cours%20de%20maths" style="color:inherit;text-decoration:none">kilian.thyes.maths@gmail.com</a></strong></div><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="copy" href="mailto:kilian.thyes.maths@gmail.com?subject=Cours%20de%20maths" style="text-decoration:none;display:inline-flex;align-items:center">Écrire</a><button class="copy" data-copy="mail">Copier</button></span></div>
       <div class="row"><div><small>Avis des familles</small><strong>Sur ma fiche Google</strong></div><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="copy" href="https://g.page/r/CRJ_mJqDJ0tTEBI" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Lire les avis</a><a class="copy" href="https://g.page/r/CRJ_mJqDJ0tTEBI/review" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Laisser un avis</a></span></div>
     </div>
   </div>
@@ -610,7 +610,7 @@ footer .ico{font-size:30px;stroke-width:3;color:#cfcfcb;vertical-align:-4px;marg
   document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
   window.addEventListener('resize', () => { if (window.innerWidth > 760) toggle(false); });
 
-  document.querySelectorAll('.copy').forEach(b => {
+  document.querySelectorAll('button.copy[data-copy]').forEach(b => {
     b.addEventListener('click', async () => {
       const txt = document.getElementById(b.dataset.copy).textContent;
       try { await navigator.clipboard.writeText(txt); b.textContent = 'Copié'; }
