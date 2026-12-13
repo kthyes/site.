@@ -264,7 +264,7 @@ function avKey(){return'av'+new Date().getFullYear()}
 /* ---- problèmes de Noël (calendrier) : [tierMin,tierMax,gen] ---- */
 const XQ=[
 [0,1,r=>{const n=ri(r,6,12),p=ri(r,12,25);return Q(`Un lutin prépare ${n} plateaux de ${p} biscuits de Noël. Combien de biscuits en tout ?`,n*p,rows([`${n} × ${p}`,'=',n*p]))}],
-[0,1,r=>{const a=ri(r,15,45)/10,b=ri(r,105,295)/100;return Q(`On accroche bout à bout deux guirlandes de ${dec(a)} m et ${dec(b)} m. Quelle longueur totale, en m ?`,+(a+b).toFixed(2),rows([`${dec(a)} + ${dec(b)}`,'=',dec(a+b)]))}],
+[0,1,r=>{const a=ri(r,15,45)/10,b=ri(r,105,295)/100;return Q(`On accroche bout à bout une guirlande de ${dec(a)} m et une guirlande de ${dec(b)} m. Quelle est la longueur totale, en m ?`,+(a+b).toFixed(2),rows([`${dec(a)} + ${dec(b)}`,'=',dec(a+b)]))}],
 [0,1,r=>{const k=ri(r,5,9),q=ri(r,8,15);return Q(`${k*q} chocolats sont partagés équitablement entre ${k} lutins. Combien chacun en reçoit-il ?`,q,rows([`${k*q} ÷ ${k}`,'=',q]))}],
 [0,1,r=>{const d=pick(r,[3,4,5]),nn=ri(r,1,d-1),t=d*ri(r,8,20);return Q(`Le Père Noël a déjà livré ${fr(nn,d)} de ses ${t} cadeaux de la rue. Combien de cadeaux a-t-il livrés ?`,t/d*nn,rows([`${t} ÷ ${d}`,'=',t/d],[`${t/d} × ${nn}`,'=',t/d*nn]))}],
 [0,0,r=>{const L=ri(r,3,6),l=ri(r,2,L-1);return Q(`Le tapis rouge au pied du sapin est un rectangle de ${L} m sur ${l} m. Quelle est son aire, en m² ?`,L*l,rows([`${L} × ${l}`,'=',L*l]))}],
