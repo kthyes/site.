@@ -138,10 +138,10 @@ pythagore:`<p class="sub">Calculer un côté d'un triangle rectangle.</p>${triSv
 <p class="ex"><span class="note">Exemple</span>EF = 7, FG = 5, EG = 4 : 7² = 49 et 5² + 4² = 41. Pas égal : EFG n'est pas rectangle.</p>
 <p class="tip">Coup de pouce : commence par repérer l'hypoténuse, en face de l'angle droit.</p>`,
 thales:`<p class="sub">Des longueurs proportionnelles dans un triangle.</p>${thSvg()}
-<div class="rule">Si A, E, B sont alignés, A, D, C sont alignés et (ED) // (BC), alors ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}.</div>
+<div class="rule">Si les points A, E, B sont alignés dans cet ordre, les points A, D, C sont alignés dans le même ordre et (ED) // (BC), alors ${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')}.</div>
 <p class="ex"><span class="note">Exemple</span>AD = 4, AC = 16, BC = 20, AE = 3. ${fr(3,'AB')} = ${fr(4,16)} = ${fr('ED',20)}, donc AB = 3 × 16 ÷ 4 = 12 cm et ED = 20 × 4 ÷ 16 = 5 cm.</p>
 <h3>La réciproque</h3>
-<div class="rule">Si les points sont alignés dans le même ordre et que ${fr('AE','AB')} = ${fr('AD','AC')}, alors (ED) et (BC) sont parallèles.</div>
+<div class="rule">Si les points A, E, B sont alignés dans cet ordre, les points A, D, C dans le même ordre et que ${fr('AE','AB')} = ${fr('AD','AC')}, alors (ED) et (BC) sont parallèles.</div>
 <p class="tip">Coup de pouce : écris d'abord l'égalité des trois quotients, puis utilise le produit en croix.</p>`,
 transfo:`<p class="sub">Glisser, tourner ou retourner ?</p>
 <div class="rule">Translation : la figure glisse, sans tourner, selon une direction, un sens et une longueur (de A vers B).</div>

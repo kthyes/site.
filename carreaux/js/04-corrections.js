@@ -2,7 +2,7 @@
 const RSV=t=>`<i class="calc-red"></i><p class="m"><b>On sait que :</b> ${t}</p>`,ROR=t=>`<p class="m"><b>Or :</b> ${t}</p>`,RDC=t=>`<p class="m"><b>Donc :</b> ${t}</p>`;
 const THEQ=(o)=>`${fr('AE','AB')} = ${fr('AD','AC')} = ${fr('ED','BC')} &nbsp;&nbsp; ${fr(o.AE??'AE',o.AB??'AB')} = ${fr(o.AD??'AD',o.AC??'AC')} = ${fr(o.ED??'ED',o.BC??'BC')}`;
 const THRED=(cfg,known,o,calcHTML,concl)=>RSV(`${cfg} Les droites (ED) et (BC) sont parallèles ; ${known}.`)+ROR(`D'après le Théorème de Thalès on a l'égalité suivante :</p><p style="text-align:center">${THEQ(o)}</p><p>On peut maintenant appliquer la 4<sup>e</sup> de proportionnalité :`)+calcHTML+RDC(concl);
-const THEMB='Les points A, E, B sont alignés et les points A, D, C sont alignés.',THPAP='Les points E, A, B sont alignés et les points D, A, C sont alignés.';
+const THEMB='Les points A, E, B sont alignés dans cet ordre et les points A, D, C sont alignés dans le même ordre.',THPAP='Les points E, A, B sont alignés dans cet ordre et les points D, A, C sont alignés dans le même ordre.';
 const THREC=(cfg,known,r1,r2,ok)=>RSV(`${cfg.replace(' sont alignés et',' sont alignés dans le même ordre et').replace(/ sont alignés\.$/,' sont alignés dans le même ordre.')} ${known}.`)+`<p>On calcule d'une part : ${r1} et d'autre part : ${r2}.</p><p>On remarque que ${ok?'les deux rapports sont égaux':'les deux rapports ne sont pas égaux'}.</p>`+ROR(`d'après ${ok?'la réciproque':'la contraposée'} du Théorème de Thalès,`)+RDC(ok?'les droites (ED) et (BC) sont parallèles.':'les droites (ED) et (BC) ne sont pas parallèles.');
 SK.pythagore=[
  {id:'hyp',t:'Calculer l\'hypoténuse',g(r,L){

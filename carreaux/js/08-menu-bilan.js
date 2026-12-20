@@ -59,7 +59,7 @@ const METH={
 'pythagore/hyp':'Je repère l\'hypoténuse (en face de l\'angle droit). Pythagore : hyp² = côté² + côté². Puis racine carrée.',
 'pythagore/cote':'Pythagore : hyp² = côté² + côté², donc côté² = hyp² − autre côté². Puis racine carrée.',
 'pythagore/recip':'Je calcule séparément le carré du plus grand côté et la somme des carrés des deux autres. Égalité : rectangle (réciproque). Sinon : pas rectangle (contraposée).',
-'thales/calc':'On sait que (points alignés + droites parallèles). Or Thalès : AE/AB = AD/AC = ED/BC. Donc produit en croix.',
+'thales/calc':'On sait que (points alignés dans cet ordre, puis dans le même ordre + droites parallèles). Or Thalès : AE/AB = AD/AC = ED/BC. Donc produit en croix.',
 'thales/recip':'Je calcule séparément les deux quotients (ou les produits en croix). Égaux : parallèles (réciproque). Sinon : non parallèles.',
 'thales/pb':'Je repère la configuration de Thalès (droites parallèles), j\'écris l\'égalité des quotients et j\'utilise le produit en croix.',
 'transfo/reco':'Glisser = translation ; tourner autour d\'un point = rotation ; retourner (plier) = symétrie axiale ; demi-tour = symétrie centrale.',

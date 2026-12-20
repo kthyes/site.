@@ -200,13 +200,13 @@ function genPyth4(r){
 }
 function thSvg(){return`<svg viewBox="0 0 300 180" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linejoin="round"><polygon points="150,14 40,164 270,164" fill="var(--hl)"/><line x1="113" y1="64" x2="190" y2="64" stroke="var(--pen)"/></g><g font-family="Inter,sans-serif" font-weight="800" font-size="16" fill="var(--ink)"><text x="144" y="12">A</text><text x="22" y="174">B</text><text x="274" y="174">C</text><text x="96" y="66">E</text><text x="196" y="66">D</text></g></svg>`}
 function genThales(r){
-  const t=ri(r,0,3),k=ri(r,2,5),AD=ri(r,2,8),AC=AD*k,AE=ri(r,2,9),AB=AE*k,ED=ri(r,2,9),BC=ED*k,head=`(ED) // (BC). A, E, B sont alignés, ainsi que A, D, C.`;
+  const t=ri(r,0,3),k=ri(r,2,5),AD=ri(r,2,8),AC=AD*k,AE=ri(r,2,9),AB=AE*k,ED=ri(r,2,9),BC=ED*k,head=`Les points A, E, B sont alignés dans cet ordre et les points A, D, C sont alignés dans le même ordre. (ED) // (BC).`;
   if(t===0)return{text:`${head} AD = ${AD} cm, AC = ${AC} cm, AE = ${AE} cm. Calcule AB (en cm).`,visual:thSvgL({AD:AD+' cm',AC:AC+' cm',AE:AE+' cm',AB:'?'}),type:'num',answer:AB,display:String(AB),
     explain:`Thalès : ${fr('AE','AB')} = ${fr('AD','AC')}, soit ${fr(AE,'AB')} = ${fr(AD,AC)}. Donc AB = ${AE} × ${AC} ÷ ${AD} = ${AB}.`};
   if(t===1)return{text:`${head} AD = ${AD} cm, AC = ${AC} cm, BC = ${BC} cm. Calcule ED (en cm).`,visual:thSvgL({AD:AD+' cm',AC:AC+' cm',BC:BC+' cm',ED:'?'}),type:'num',answer:ED,display:String(ED),
     explain:`Thalès : ${fr('ED','BC')} = ${fr('AD','AC')}, soit ${fr('ED',BC)} = ${fr(AD,AC)}. Donc ED = ${BC} × ${AD} ÷ ${AC} = ${ED}.`};
   if(t===2){const ok=r()<.5,AB2=ok?AB:AB+1;
-    return{text:`A, E, B et A, D, C sont alignés dans le même ordre. AE = ${AE}, AB = ${AB2}, AD = ${AD}, AC = ${AC}. Les droites (ED) et (BC) sont-elles parallèles ?`,visual:thSvgL({AE:AE,AB:AB2,AD:AD,AC:AC}),type:'choice',choices:['Oui','Non'],answer:ok?'Oui':'Non',display:ok?'Oui':'Non',
+    return{text:`Les points A, E, B sont alignés dans cet ordre et les points A, D, C sont alignés dans le même ordre. AE = ${AE}, AB = ${AB2}, AD = ${AD}, AC = ${AC}. Les droites (ED) et (BC) sont-elles parallèles ?`,visual:thSvgL({AE:AE,AB:AB2,AD:AD,AC:AC}),type:'choice',choices:['Oui','Non'],answer:ok?'Oui':'Non',display:ok?'Oui':'Non',
       explain:`On compare ${fr(AE,AB2)} et ${fr(AD,AC)} : ${AE} × ${AC} = ${AE*AC} et ${AB2} × ${AD} = ${AB2*AD}. ${ok?'C\'est égal : les droites sont parallèles.':'Ce n\'est pas égal : elles ne sont pas parallèles.'}`}}
   const h=pick(r,[1,1.5,2]),s=pick(r,[1,2,4]),m=ri(r,3,8),S=s*m,H=h*m;
   return{text:`Un bâton vertical de ${dec(h)} m a une ombre de ${s} m. Au même moment, l'ombre d'un arbre mesure ${S} m. Quelle est la hauteur de l'arbre (en m) ?`,type:'num',answer:H,display:dec(H),
