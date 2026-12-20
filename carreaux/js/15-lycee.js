@@ -165,7 +165,7 @@ SKL.litteral2=[
   if(L===1){const a=nz(r,-5,5),b=nz(r,-9,9),c=nz(r,-9,9),x=nz(r,-5,-1),v=a*x*x+b*x+c;return Q(`Calcule A = ${PL([a,b,c])} pour x = ${n2s(x)}`,v,`On remplace x par (${n2s(x)}) : A = ${n2s(a)} × (${n2s(x)})² ${b<0?'−':'+'} ${Math.abs(b)} × (${n2s(x)}) ${c<0?'−':'+'} ${Math.abs(c)} = ${n2s(a*x*x)} ${b*x<0?'−':'+'} ${Math.abs(b*x)} ${c<0?'−':'+'} ${Math.abs(c)} = ${n2s(v)}.`)}
   if(L===2){const a=ri(r,2,5),b=nz(r,-9,9),c=ri(r,1,20),x=nz(r,-4,4),v=(a*x+b)**2-c;return Q(`Calcule B = (${PL([a,b])})² − ${c} pour x = ${n2s(x)}`,v,`Les parenthèses d'abord : ${a} × ${PR(x)} ${b<0?'−':'+'} ${Math.abs(b)} = ${n2s(a*x+b)}. Puis ${PR(a*x+b)}² − ${c} = ${(a*x+b)**2} − ${c} = ${n2s(v)}.`)}
   if(L===3){const p=nz(r,-3,3),q=pick(r,[2,3,4]),a=nz(r,-4,4),b=nz(r,-5,5),n=a*p*p+b*q*q,D=q*q;return FQ(`Calcule C = ${PL([a,0,b])} pour x = ${fxs(p,q)}`,[n,D],`x² = (${fxs(p,q)})² = ${fr(p*p,q*q)}. Puis C = ${n2s(a)} × ${fr(p*p,q*q)} ${b<0?'−':'+'} ${Math.abs(b)} = ${fxs(a*p*p,D)} ${b<0?'−':'+'} ${fr(Math.abs(b)*D,D)} = ${fxs(n,D)}${SMP(n,D)}.`)}
-  const m=pick(r,[2,3,5,6,7]);return Q(`Calcule D = x² − 2x pour x = 1 + √${m}`,m-1,`x² = (1 + √${m})² = 1 + 2√${m} + ${m} = ${m+1} + 2√${m}. Et 2x = 2 + 2√${m}. Donc D = ${m+1} + 2√${m} − 2 − 2√${m} = ${m-1}.`)}}
+  const k=pick(r,[1,2,3]),m=pick(r,[2,3,5,6,7,10,11,13]),sg=r()<.5?1:-1,X=`${k} ${sg>0?'+':'−'} √${m}`;return Q(`Calcule D = x² − ${2*k}x pour x = ${X}`,m-k*k,`x² = (${X})² = ${k*k} ${sg>0?'+':'−'} ${2*k}√${m} + ${m} = ${k*k+m} ${sg>0?'+':'−'} ${2*k}√${m}. Et ${2*k}x = ${2*k*k} ${sg>0?'+':'−'} ${2*k}√${m}. Donc D = ${k*k+m} ${sg>0?'+':'−'} ${2*k}√${m} − ${2*k*k} ${sg>0?'−':'+'} ${2*k}√${m} = ${n2s(m-k*k)}.`)}}
 ];
 SKL.equations2=[
  {id:'eq1',t:'Équations du premier degré',g(r,L){
@@ -298,7 +298,9 @@ SKL.evol2=[
  {id:'succ',t:'Évolutions successives et réciproques',g(r,L){
   if(L<=2){const t1=pick(r,[10,20,25,30,50]),t2=pick(r,[10,20,25,40,50]),s2=L===1?1:-1,c1=1+t1/100,c2=1+s2*t2/100,T=rd((c1*c2-1)*100);
    return Q(`Un prix augmente de ${t1} %, puis ${L===1?'augmente':'baisse'} de ${t2} %. Quel est le taux d'évolution global (en %) ?`,T,`On multiplie les coefficients : ${NT(c1)} × ${NT(c2)} = ${NT(c1*c2)}. Taux global : (${NT(c1*c2)} − 1) × 100 = ${NT(T)} %. Attention, les pourcentages ne s'additionnent pas`)}
-  if(L===3){const [a,b]=pick(r,[[25,-20],[-20,25],[100,-50],[-50,100],[150,-60],[-60,150],[60,-37.5],[400,-80]]),c=1+a/100;
+  if(L===3&&r()<.5){const a=pick(r,[10,15,30,40,35,45,-10,-15,-30,-35,-40,8,12]),c=1+a/100,b=Math.round((1/c-1)*1000)/10;
+   return Q(`Un prix ${a>0?'augmente':'baisse'} de ${Math.abs(a)} %. De quel pourcentage doit-il ${a>0?'baisser':'augmenter'} pour revenir à sa valeur de départ ? (arrondi au dixième)`,Math.abs(b),`Le coefficient de départ est ${NT(c)}. Le coefficient réciproque est 1 ÷ ${NT(c)} ≈ ${NT(Math.round(1/c*10000)/10000)}. Son taux : (${NT(Math.round(1/c*10000)/10000)} − 1) × 100 ≈ ${NT(b)} %, soit une ${b<0?'baisse':'hausse'} d'environ ${NT(Math.abs(b))} %.`)}
+  if(L===3){const [a,b]=pick(r,[[25,-20],[-20,25],[100,-50],[-50,100],[150,-60],[-60,150],[60,-37.5],[400,-80],[300,-75],[-75,300],[-80,400],[900,-90],[-90,900],[60,-37.5],[-37.5,60]]),c=1+a/100;
    return Q(`Un prix ${a>0?'augmente':'baisse'} de ${Math.abs(a)} %. De quel pourcentage doit-il ${a>0?'baisser':'augmenter'} pour revenir à sa valeur de départ ?`,Math.abs(b),`Le coefficient de départ est ${NT(c)}. Le coefficient réciproque est 1 ÷ ${NT(c)} = ${NT(1/c)}. Son taux : (${NT(1/c)} − 1) × 100 = ${NT(b)} %, soit une ${b<0?'baisse':'hausse'} de ${NT(Math.abs(b))} %.`)}
   const t=pick(r,[10,20,-10,-20,5,50]),n=pick(r,[2,3]),c=1+t/100,T=rd((c**n-1)*100);
   return Q(`Une population ${t>0?'augmente':'diminue'} de ${Math.abs(t)} % par an pendant ${n} ans. Quel est le taux d'évolution global (en %) ?`,T,`Coefficient sur ${n} ans : ${NT(c)}<sup>${n}</sup> = ${NT(c**n)}. Taux global : (${NT(c**n)} − 1) × 100 = ${NT(T)} %.`)}},
@@ -346,14 +348,18 @@ SKL.probas2=[
   return FQ(`${pre}Calcule P(F ∪ ${OV('D')}).`,[a+b+d,N],`F ∪ ${OV('D')} : les filles, plus les garçons externes. Effectif : ${a+b} + ${d} = ${a+b+d}. P = ${fr(a+b+d,N)}${SMP(a+b+d,N)}.`)}},
  {id:'des',t:'Lancers de dés',g(r,L){
   const ways=s=>{let k=0;for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)if(i+j===s)k++;return k};
-  if(L===1){const t=ri(r,0,2);if(t===0)return FQ(`On lance un dé équilibré à 6 faces. Quelle est la probabilité d'obtenir un nombre pair ?`,[3,6],`Issues favorables : 2, 4 et 6. P = ${fr(3,6)} = ${fr(1,2)}.`);
-   if(t===1)return FQ(`On lance un dé équilibré à 6 faces. Quelle est la probabilité d'obtenir un multiple de 3 ?`,[2,6],`Issues favorables : 3 et 6. P = ${fr(2,6)} = ${fr(1,3)}.`);
-   const k=ri(r,2,6);return FQ(`On lance un dé équilibré à 6 faces. Quelle est la probabilité d'obtenir au moins ${k} ?`,[7-k,6],`Issues favorables : ${Array.from({length:7-k},(_,i)=>k+i).join(', ')}. P = ${fr(7-k,6)}${SMP(7-k,6)}.`)}
+  const one=(txt,pr)=>{const f=[1,2,3,4,5,6].filter(pr);return FQ(`On lance un dé équilibré à 6 faces. Quelle est la probabilité d'obtenir ${txt} ?`,[f.length,6],`Issues favorables : ${f.join(', ')}. Il y en a ${f.length} sur 6. P = ${fr(f.length,6)}${SMP(f.length,6)}.`)};
+  const two=(txt,pr,op='')=>{const o=[];for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)if(pr(i,j))o.push(`(${i} ; ${j})`);const n=o.length;return FQ(`On lance deux dés équilibrés${op}. Quelle est la probabilité ${txt} ?`,[n,36],`Il y a 6 × 6 = 36 issues équiprobables (dé 1 ; dé 2). ${n<=12?`Issues favorables : ${o.join(', ')}.`:`On compte les issues favorables : il y en a ${n}.`} P = ${fr(n,36)}${SMP(n,36)}.`)};
+  if(L===1){const k=ri(r,2,5),t=ri(r,0,8);
+   return [()=>one('un nombre pair',x=>x%2===0),()=>one('un nombre impair',x=>x%2===1),()=>one('un multiple de 3',x=>x%3===0),()=>one('un nombre premier',x=>[2,3,5].includes(x)),()=>one('un diviseur de 6',x=>6%x===0),
+    ()=>one(`au moins ${k}`,x=>x>=k),()=>one(`au plus ${k}`,x=>x<=k),()=>one(`un nombre différent de ${k}`,x=>x!==k),()=>one(`un nombre strictement supérieur à ${k}`,x=>x>k)][t]()}
   if(L===2){const s=ri(r,2,12),w=ways(s);return FQ(`On lance deux dés équilibrés et on additionne. Quelle est la probabilité d'obtenir ${s} ?`,[w,36],`Il y a 6 × 6 = 36 issues. Couples qui donnent ${s} : ${(()=>{const o=[];for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)if(i+j===s)o.push(`(${i} ; ${j})`);return o.join(', ')})()}. P = ${fr(w,36)}${SMP(w,36)}.`)}
-  if(L===3){const s=ri(r,8,11);let w=0;for(let t=s;t<=12;t++)w+=ways(t);return FQ(`On lance deux dés équilibrés et on additionne. Quelle est la probabilité d'obtenir au moins ${s} ?`,[w,36],`On compte les couples pour chaque somme de ${s} à 12 : ${Array.from({length:13-s},(_,i)=>ways(s+i)).join(' + ')} = ${w}. P = ${fr(w,36)}${SMP(w,36)}.`)}
-  const t=ri(r,0,2);if(t===0)return FQ(`On lance deux dés équilibrés. Quelle est la probabilité d'obtenir au moins un 6 ?`,[11,36],`Le contraire : « aucun 6 », soit 5 × 5 = 25 issues sur 36. P = 1 − ${fr(25,36)} = ${fr(11,36)}.`);
-  if(t===1)return FQ(`On lance deux dés équilibrés et on multiplie. Quelle est la probabilité que le produit soit pair ?`,[27,36],`Le produit est impair seulement si les deux dés sont impairs : 3 × 3 = 9 issues. P = 1 − ${fr(9,36)} = ${fr(27,36)} = ${fr(3,4)}.`);
-  return FQ(`On lance deux dés équilibrés. Quelle est la probabilité d'obtenir deux nombres différents ?`,[30,36],`Il y a 6 doubles sur 36 issues. P = 1 − ${fr(6,36)} = ${fr(30,36)} = ${fr(5,6)}.`)}}
+  if(L===3){const t=ri(r,0,5),s=ri(r,8,11),u=ri(r,3,6),a=ri(r,4,7),b=a+ri(r,1,3);
+   return [()=>two(`que la somme soit au moins ${s}`,(i,j)=>i+j>=s,' et on additionne'),()=>two(`que la somme soit au plus ${u}`,(i,j)=>i+j<=u,' et on additionne'),()=>two('que la somme soit paire',(i,j)=>(i+j)%2===0,' et on additionne'),
+    ()=>two('que la somme soit un multiple de 3',(i,j)=>(i+j)%3===0,' et on additionne'),()=>two(`que la somme soit comprise entre ${a} et ${b} (inclus)`,(i,j)=>i+j>=a&&i+j<=b,' et on additionne'),()=>two('que la somme soit un nombre premier',(i,j)=>[2,3,5,7,11].includes(i+j),' et on additionne')][t]()}
+  const t=ri(r,0,6),k=ri(r,1,6),d=ri(r,2,4),m=pick(r,[10,12,15,18,20,24]);
+  return [()=>two(`d'obtenir au moins un ${k}`,(i,j)=>i===k||j===k),()=>two('que le produit soit pair',(i,j)=>(i*j)%2===0,' et on multiplie'),()=>two('d\'obtenir deux nombres différents',(i,j)=>i!==j),()=>two('d\'obtenir un double',(i,j)=>i===j),
+   ()=>two(`que l'écart entre les deux nombres soit au moins ${d}`,(i,j)=>Math.abs(i-j)>=d),()=>two(`que le produit soit au moins ${m}`,(i,j)=>i*j>=m,' et on multiplie'),()=>two(`que le plus grand des deux nombres soit ${k}`,(i,j)=>Math.max(i,j)===k)][t]()}}
 ];
 /* ---------------- 1re spé ---------------- */
 SKL.degre1=[
@@ -437,7 +443,7 @@ SKL.deriv1=[
   const mm=nz(r,-8,8);return FQ(`f(x) = ${quadG(a,b,c)}. En quel point la tangente est-elle parallèle à la droite y = ${PL([mm,0])} ? Donne son abscisse.`,[mm-b,2*a],`Deux droites parallèles ont le même coefficient directeur. On résout f′(x) = ${n2s(mm)} : ${PL([2*a,b])} = ${n2s(mm)}. Donc ${n2s(2*a)}x = ${n2s(mm-b)}, puis x = ${fxs(mm-b,2*a)}${SMP(mm-b,2*a)}.`)}},
  {id:'limdef',t:'Nombre dérivé avec la limite',g(r,L){CUR=[];
   const HX=a=>a===1?' + h':a===-1?' − h':`${PM(a)}h`,LI=(t='0',v='h')=>`<span class="lim"><span>lim</span><span>${v}→${t}</span></span>`,T=(k)=>fr(`f(${n2s(k)} + h) − f(${n2s(k)})`,'h');
-  if(L<=2){const a=L===1?1:nz(r,-3,3),b=L===1?0:nz(r,-6,6),c=L===1?0:nz(r,-9,9),k=nz(r,-4,4),m=2*a*k+b,f=x=>a*x*x+b*x+c;
+  if(L<=2){const a=L===1?1:nz(r,-3,3),b=L===1?ri(r,-4,4):nz(r,-6,6),c=L===1?ri(r,-5,5):nz(r,-9,9),k=nz(r,-4,4),m=2*a*k+b,f=x=>a*x*x+b*x+c;
    const lines=[[`f(${n2s(k)} + h) − f(${n2s(k)}) = `,NBt(m),' h ',a<0?'− ':'+ ',NBt(Math.abs(a)),' h²'],[`Pour h ≠ 0 : `,T(k),' = ',NBt(m),HX(a)],
     [`f′(${n2s(k)}) = `,LI(),' ',T(k),' = ',LI(),` (${n2s(m)}${HX(a)}) = `,NBt(m)]];
    return CL(`f(x) = ${quadG(a,b,c)}. Calcule f′(${n2s(k)}) avec la définition du nombre dérivé.`,lines,
@@ -489,7 +495,7 @@ SKL.variations1=[
    if(L===1)return FQ(`f(x) = ${quadG(a,b,c)}. En quelle valeur x f atteint-elle son ${a>0?'minimum':'maximum'} ?`,[-b,2*a],`f′(x) = ${PL([2*a,b])} s'annule pour x = ${fxs(-b,2*a)}${SMP(-b,2*a)}, et change de signe.`);
    return FQ(`f(x) = ${quadG(a,b,c)}. Quelle est la valeur de son ${a>0?'minimum':'maximum'} ?`,[4*a*c-b*b,4*a],`L'extremum est atteint en x = ${fxs(-b,2*a)}${SMP(-b,2*a)}. On calcule f en ce point : on trouve ${fxs(4*a*c-b*b,4*a)}${SMP(4*a*c-b*b,4*a)}.`)}
   if(L===3){const m=ri(r,1,3),c=nz(r,-9,9),v=2*m**3+c;return Q(`f(x) = ${PL([1,0,-3*m*m,c])}. Quelle est la valeur du maximum local de f ?`,v,`f′(x) = 3x² − ${3*m*m} = 3(x − ${m})(x + ${m}). f′ est positive avant ${M}${m}, négative entre ${M}${m} et ${m} : le maximum local est en x = ${M}${m}. f(${M}${m}) = ${PR(-m)}³ − ${3*m*m} × ${PR(-m)}${PM(c)} = ${n2s(-(m**3))} + ${3*m**3}${PM(c)} = ${n2s(v)}.`)}
-  const k=ri(r,1,7);return Q(`f(x) = x + ${fr(k*k,'x')} sur ]0 ; +∞[. Quel est le minimum de f ?`,2*k,`f′(x) = 1 − ${fr(k*k,'x²')} s'annule en x = ${k} (x > 0), négative avant, positive après. Le minimum vaut f(${k}) = ${k} + ${fr(k*k,k)} = ${k} + ${k} = ${2*k}.`)}},
+  const a=ri(r,1,4),k=ri(r,1,6),A=a===1?'':a,B=a*k*k;return Q(`f(x) = ${A}x + ${fr(B,'x')} sur ]0 ; +∞[. Quel est le minimum de f ?`,2*a*k,`f′(x) = ${a} − ${fr(B,'x²')} = ${fr(`${a}x² − ${B}`,'x²')}, qui s'annule en x = ${k} (x > 0) : négative avant, positive après. Le minimum vaut f(${k}) = ${a} × ${k} + ${fr(B,k)} = ${a*k} + ${a*k} = ${2*a*k}.`)}},
  {id:'opti',t:'Problèmes d\'optimisation',g(r,L){
   if(L===1){const P=4*ri(r,3,25);return Q(`Un rectangle a un périmètre de ${P} cm. On note x sa largeur : son aire est A(x) = x(${P/2} − x). Quelle est l'aire maximale (en cm²) ?`,(P/4)**2,`A(x) = ${PL([-1,P/2,0])}. A′(x) = ${PL([-2,P/2])} s'annule en x = ${P/4}, positive avant, négative après. L'aire maximale est A(${P/4}) = ${P/4} × ${P/4} = ${(P/4)**2} cm². Le rectangle optimal est un carré.`)}
   if(L===2){const S=2*ri(r,4,30);return Q(`On cherche deux nombres positifs de somme ${S} dont le produit est le plus grand possible. Quel est ce produit maximal ?`,S*S/4,`Si x est le premier nombre, le second est ${S} − x et le produit vaut P(x) = x(${S} − x) = ${PL([-1,S,0])}. P′(x) = ${PL([-2,S])} s'annule en x = ${S/2}. Le produit maximal est ${S/2} × ${S/2} = ${S*S/4}.`)}
@@ -522,9 +528,9 @@ const TRALL=['0','1/2','√2/2','√3/2','1','−1/2','−√2/2','−√3/2','�
 const neg=s=>s==='0'?'0':s[0]==='−'?s.slice(1):'−'+s;
 SKL.trigo1=[
  {id:'rad',t:'Degrés et radians',g(r,L){
-  const D=pick(r,L===1?[30,45,60,90,120,180]:[135,150,210,240,270,300,315,330,360]);
+  const D=pick(r,L===1?[15,18,20,30,36,45,60,72,90,120,180]:[135,150,210,225,240,270,300,315,330,360,540,105,165]);
   if(L<=2)return FQ(`Écris ${D}° en radians sous la forme kπ. Que vaut k ?`,[D,180],`180° correspondent à π rad. Donc ${D}° = ${fr(D,180)}π = ${piT(D,180)}.`);
-  const [n,d]=pick(r,L===3?[[2,3],[3,4],[5,6],[5,4],[7,6],[3,2]]:[[11,6],[7,4],[5,3],[9,4],[13,6],[8,3]]);return Q(`Convertis ${n}π/${d} rad en degrés.`,180*n/d,`π rad = 180°, donc ${n}π/${d} rad = ${n} × 180 ÷ ${d} = ${180*n/d}°.`)}},
+  const [n,d]=pick(r,L===3?[[2,3],[3,4],[5,6],[5,4],[7,6],[3,2],[1,5],[2,5],[1,9],[4,3],[1,12],[5,12]]:[[11,6],[7,4],[5,3],[9,4],[13,6],[8,3],[7,12],[11,12],[7,5],[17,6],[9,5],[19,12]]);return Q(`Convertis ${n}π/${d} rad en degrés.`,180*n/d,`π rad = 180°, donc ${n}π/${d} rad = ${n} × 180 ÷ ${d} = ${180*n/d}°.`)}},
  {id:'princ',t:'Mesure principale',g(r,L){
   const d=pick(r,[2,3,4,6]),ns=[];for(let n=-d+1;n<=d;n++)if(gcd(n,d)===1||n===0)ns.push(n);let n0=pick(r,ns.filter(n=>n!==0));const k=L===1?1:L===2?pick(r,[1,2]):L===3?pick(r,[-1,-2,2]):pick(r,[3,-3,4,-4]),N=n0+2*k*d,ans=piT(n0,d);
   return CH(`Quelle est la mesure principale de ${piT(N,d)} ?`,mcq(r,ans,[piT(-n0,d),piT(n0+d,d),piT(n0-d,d),piT(n0+2*d,d)].filter(s=>s!==ans)),ans,`On enlève ou on ajoute des tours complets (2π, soit ${2*d}π/${d}) pour arriver dans ]−π ; π]. ${piT(N,d)} ${k>0?'−':'+'} ${Math.abs(k)} × 2π = ${fr(`${n2s(N)}π ${k>0?'−':'+'} ${Math.abs(2*k*d)}π`,d)} = ${ans}.`)}},

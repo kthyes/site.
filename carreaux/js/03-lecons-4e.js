@@ -313,4 +313,5 @@ SK.angles=[
   const C=[];for(let p=2;p<=5;p++)for(let q=2;q<=6;q++)if(p!==q&&180%(1+p+q)===0)C.push([p,q]);const [p,q]=pick(r,C),B=180/(1+p+q),W=['','','le double','le triple','le quadruple','le quintuple','le sextuple'];
   return Q(`Dans un triangle ABC, Â mesure ${W[p]} de B̂ et Ĉ mesure ${W[q]} de B̂. Combien mesure B̂ (en °) ?`,B,`B̂ + ${p}B̂ + ${q}B̂ = ${1+p+q}B̂ = 180°, donc B̂ = ${B}°.`)}}
 ];
-const TRI1=[[3,4,5],[6,8,10],[5,12,13],[8,15,17]],TRI2=[[9,12,15],[12,16,20],[10,24,26],[7,24,25],[20,21,29],[15,20,25],[16,30,34]];
+const TRIGEN=(prims,maxc)=>{const o=[];prims.forEach(([a,b,c])=>{for(let k=1;k*c<=maxc;k++){o.push([a*k,b*k,c*k]);o.push([b*k,a*k,c*k])}});return o};
+const TRI1=TRIGEN([[3,4,5],[5,12,13],[8,15,17]],30),TRI2=TRIGEN([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[12,35,37],[9,40,41]],60).filter(t=>t[2]>12);

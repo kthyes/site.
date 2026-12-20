@@ -274,7 +274,7 @@ function genStat(r){
   const N=pick(r,[20,25,40,50]);let k;do{k=ri(r,1,N-1)}while((k*100)%N);
   return{text:`Dans un groupe de ${N} élèves, ${k} ont un chat. Quelle est la fréquence en % ?`,type:'num',answer:k*100/N,display:String(k*100/N),explain:`${fr(k,N)} × 100 = ${k*100/N} %.`}
 }
-const DE=[['un nombre pair',3,'2, 4 et 6'],['un multiple de 3',2,'3 et 6'],['un nombre supérieur ou égal à 5',2,'5 et 6'],['un 6',1,'6'],['un nombre premier',3,'2, 3 et 5'],['un nombre inférieur à 3',2,'1 et 2']];
+const DE=[['un nombre impair',3,'1, 3 et 5'],['un diviseur de 6',4,'1, 2, 3 et 6'],['un nombre supérieur ou égal à 3',4,'3, 4, 5 et 6'],['un nombre inférieur ou égal à 4',4,'1, 2, 3 et 4'],['un nombre différent de 6',5,'1, 2, 3, 4 et 5'],['un 1 ou un 6',2,'1 et 6'],['un nombre strictement supérieur à 4',2,'5 et 6'],['un 2',1,'2'],['un nombre pair',3,'2, 4 et 6'],['un multiple de 3',2,'3 et 6'],['un nombre supérieur ou égal à 5',2,'5 et 6'],['un 6',1,'6'],['un nombre premier',3,'2, 3 et 5'],['un nombre inférieur à 3',2,'1 et 2']];
 function genProba(r){
   const t=ri(r,0,3);
   if(t===0){const R=ri(r,1,8),B=ri(r,1,8),J=ri(r,1,6),T=R+B+J,[c,n]=pick(r,[['rouge',R],['bleue',B],['jaune',J]]);
