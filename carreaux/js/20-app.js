@@ -615,4 +615,13 @@ const scrollPlane=(()=>{let P,T,G,tab=[],len=0,ro,raf=0,top0=0,sc=2.6,lastHi=-1;
     requestAnimationFrame(frame)}
   requestAnimationFrame(frame)})();
 try{applySkin();document.querySelectorAll(`path[d="${PLP}"]`).forEach(skinPlane)}catch(e){}
+/* ---------- vraies racines carrées : √ suivi d'une barre au-dessus du radicande ---------- */
+const RAD_RS='<svg class="rs" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.3 12.2 L2.8 10.6 L5.3 19.4 L9.3 0.45 L10.4 0.45" vector-effect="non-scaling-stroke"/></svg>';
+const RAD_P=/√\(((?:[^()]|\([^()]*\))*)\)|√(\d+(?:[,.]\d+)?|[a-zA-Zα-ωΔ](?![a-zA-Zàâéèêëîïôöûüç]))/g;
+function radDOM(root){try{if(!root||!root.querySelectorAll)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.indexOf('√')<0||n.parentNode.closest('svg,script,style,textarea,code,pre,.rad,option,select,math-field,.ML__keyboard')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),ns=[];
+ while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{const t=n.nodeValue;RAD_P.lastIndex=0;if(!RAD_P.test(t))return;RAD_P.lastIndex=0;const esc2=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const h=esc2(t).replace(RAD_P,(m,a,b)=>`<span class="rad">${RAD_RS}<span class="rc">${a!==undefined?a:b}</span></span>`);const sp=document.createElement('span');sp.innerHTML=h;n.replaceWith(...sp.childNodes)})}catch(e){}}
+(()=>{let pend=false;const run=()=>{pend=false;radDOM(document.getElementById('app'))};const mo=new MutationObserver(()=>{if(!pend){pend=true;requestAnimationFrame(run)}});const go=()=>{const a=document.getElementById('app');if(a){mo.observe(a,{childList:true,subtree:true,characterData:true});run()}};if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go()})();
+
 route();
