@@ -9,20 +9,39 @@ function schedRev(k,ok,lvl){
 const dueList=()=>Object.entries(S.rev||{}).filter(([k,v])=>v.due<=today()&&findSk(k)).map(([k])=>k);
 const frDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
 
+/* ---------- série interrompue : gardée sur l'appareil jusqu'au soir ---------- */
+const SRK='carreaux-serie',srSeed=()=>Math.floor(Math.random()*2**31);
+function srGet(){try{const s=JSON.parse(localStorage.getItem(SRK));return s&&s.d===today()?s:null}catch(e){return null}}
+function srPut(s){s.d=today();try{localStorage.setItem(SRK,JSON.stringify(s))}catch(e){}}
+function srDel(){try{localStorage.removeItem(SRK)}catch(e){}}
+/* ce qu'on peut reprendre : {L,ch,t (titre),n (réponses données),N,go} ou null */
+function srInfo(){
+  const s=srGet();if(!s)return null;const L=LEVELS.find(l=>l.id===s.l),ch=L&&L.chapters.find(c=>c.id===s.c);if(!L||(s.k!=='sujet'&&!ch))return null;
+  const n=s.k==='redac'?s.i:s.res.length,N=s.k==='skill'||s.k==='redac'?5:s.items.length;if(!n)return null;
+  const t=s.k==='sujet'?SJN(L):s.k==='exam'?'Contrôle blanc':s.k==='redac'?'Rédiger':s.mode.skill?(ch.skills.find(x=>x.id===s.mode.skill)||{}).t:'Palier '+PAL[s.lvl].nm;
+  return{L,ch,t,n,N,go:()=>s.k==='sujet'?startSujet(L,s):s.k==='exam'?startExam(L,ch,s):s.k==='redac'?startRedac(L,ch,s):startSkillSession(L,ch,s.mode,s)};
+}
+const srWhere=x=>x.n<x.N?`question ${x.n+1} sur ${x.N}`:'résultat à découvrir';
+function srCard(L,ch){const x=srInfo();if(!x||x.L!==L||(x.ch||null)!==(ch||null))return'';
+  return`<section class="card sr-card" style="--c:${L.hex}"><div><b>Tu t'es arrêté en route</b><p>${x.t} : ${srWhere(x)}</p></div><button class="btn" type="button" id="srGo">Reprendre</button></section>`}
+function srBind(){const b=$('#srGo');if(b)b.onclick=()=>{const x=srInfo();x?x.go():route()}}
+
 /* ---------- série de questions générique (révisions, contrôle) ---------- */
 function runSet(o){
-  combo=0;const res=[];let i=0,gained=0;const N=o.items.length;
+  const sr=o.sr,R=o.reprise;combo=0;const res=R?R.res.map((r,k)=>({...r,it:o.items[k]})):[];let i=res.length,gained=R?R.gained:0;const N=o.items.length;
+  if(sr&&!R){sr.sd=o.items.map(srSeed);sr.res=[];sr.gained=0;srPut(sr)}
   app.innerHTML=`<section class="session"><div class="sess-top"><button class="quit" type="button" id="quit">Quitter</button><h1>${o.title}</h1>${o.tag||''}</div>
   <div class="segs" style="grid-template-columns:repeat(${N},1fr)">${'<i></i>'.repeat(N)}</div><div class="combo" id="combo" aria-live="polite">${o.exam?'Contrôle : la correction arrive à la fin.':''}</div><div class="card" id="qh"></div></section>`;
   $('#quit').onclick=o.quit;window.scrollTo(0,0);
   const segs=[...app.querySelectorAll('.segs i')];
+  segs.forEach((s,k)=>{if(res[k])s.classList.add(o.exam?'done':res[k].ok?'ok':'ko')});
   function next(){
-    if(i>=N){keyHandler=null;return o.done(res,gained)}
+    if(i>=N){keyHandler=null;srDel();return o.done(res,gained)}
     segs.forEach((s,k)=>s.classList.toggle('cur',k===i));
     $('#combo').textContent=o.exam?`Question ${i+1} sur ${N}. La correction arrive à la fin.`:(combo>=3?`Série de ${combo} : bonus +5 XP`:'');
-    const it=o.items[i],q=it.gen();
+    const it=o.items[i],q=it.gen(sr?mulberry(sr.sd[i]):Math.random);
     mountQ($('#qh'),q,{exam:o.exam,onAnswer(ok,v){res.push({q,ok,v,it});segs[i].classList.remove('cur');segs[i].classList.add(o.exam?'done':ok?'ok':'ko');
-        const k=skKey(it.L,it.ch,it.sk);updMastery(k,ok,it.lvl);schedRev(k,ok,it.lvl);const g=award(ok,5*(it.lvl-1));gained+=g;i++;return g},
+        const k=skKey(it.L,it.ch,it.sk);updMastery(k,ok,it.lvl);schedRev(k,ok,it.lvl);const g=award(ok,5*(it.lvl-1));gained+=g;i++;if(sr){sr.res.push({q,ok,v});sr.gained=gained;srPut(sr)}return g},
       nextLabel:i<N-1?'Question suivante':(o.exam?'Voir ma note et la correction':'Voir mon résultat'),onNext:next});
   }
   next();
@@ -39,10 +58,10 @@ function startReview(){S.revN=(S.revN||0)+1;save();setTimeout(checkBadges,50);
 }
 
 /* ---------- contrôle blanc ---------- */
-function startExam(L,ch){
-  const sks=shuf(Math.random,ch.skills),lv=[1,1,1,2,2,2,2,3,3,3];
-  const items=lv.map((lvl,i)=>{const sk=sks[i%sks.length];return{L,ch,sk,lvl,gen:()=>(sk.g0||sk.g)(Math.random,lvl)}});
-  runSet({title:`Contrôle : ${ch.title}`,tag:`<span class="ptag" style="--pc:var(--ink)">/20</span>`,items,exam:true,quit:()=>{location.hash='lecon-'+L.id+'-'+ch.id;route()},
+function startExam(L,ch,R){
+  const sks=R?R.items.map(id=>ch.skills.find(s=>s.id===id)):shuf(Math.random,ch.skills),lv=[1,1,1,2,2,2,2,3,3,3];
+  const items=lv.map((lvl,i)=>{const sk=sks[i%sks.length];return{L,ch,sk,lvl,gen:r=>(sk.g0||sk.g)(r,lvl)}});
+  runSet({title:`Contrôle : ${ch.title}`,tag:`<span class="ptag" style="--pc:var(--ink)">/20</span>`,items,exam:true,reprise:R,sr:R||{k:'exam',l:L.id,c:ch.id,items:items.map(x=>x.sk.id)},quit:()=>{location.hash='lecon-'+L.id+'-'+ch.id;route()},
     done(res,gained){
       const good=res.filter(r=>r.ok).length,note=good*2,key=L.id+'/'+ch.id;S.exams=S.exams||{};const prev=S.exams[key];S.exams[key]=Math.max(prev||0,note);
       if(note>=16)unlock('note');if(note===20)unlock('parfait');save();checkBadges();
@@ -58,14 +77,15 @@ function startExam(L,ch){
 const SJN=L=>L.id==='3e'?'Brevet blanc':'Sujet blanc';
 function sujetCard(L){const b=(S.sujets||{})[L.id];
  return`<section class="card exam-card sujet-card" style="--c:${L.hex}"><h2 class="h2s" style="margin-top:0">${SJN(L)}</h2><p>${L.id==='3e'?'Un sujet difficile façon brevet':'Un sujet difficile'} : 5 exercices de 5 chapitres différents, 4 questions chacun, au niveau Or et Diamant, avec les exercices complets en priorité. Correction à la fin, note sur 100.</p>${b!=null?`<p class="best">Ton meilleur score : <b>${b}/100</b></p>`:''}<button class="btn" type="button" id="sujetGo">Lancer le ${SJN(L).toLowerCase()}</button></section>`}
-function startSujet(L){
- const R=Math.random,chs=shuf(R,ready(L).filter(c=>c.skills&&c.skills.length)).slice(0,5),items=[];
+function startSujet(L,rep){
+ const R=Math.random,chs=rep?rep.chs.map(id=>L.chapters.find(c=>c.id===id)):shuf(R,ready(L).filter(c=>c.skills&&c.skills.length)).slice(0,5),items=[];
+ const seens=chs.map((c,e)=>new Set(rep?rep.res.slice(e*4,e*4+4).map(r=>r.q.text):[]));
  chs.forEach((ch,e)=>{const ex=ch.skills.filter(s=>s.id==='exo'),oth=shuf(R,ch.skills.filter(s=>s.id!=='exo')),seq=[...ex.slice(0,1),...oth];
-  const lv=[3,3,4,4],seen=new Set();
-  for(let i=0;i<4;i++){const sk=seq[i%seq.length],lvl=sk.id==='exo'?pick(R,[3,4]):lv[i];
-   items.push({L,ch,sk,lvl,ex:e+1,gen(){let q,t=0;do{CUR=[];q=sk.g(R,lvl);t++}while(seen.has(q.text)&&t<8);seen.add(q.text);return q}})}});
+  const lv=[3,3,4,4],seen=seens[e];
+  for(let i=0;i<4;i++){const sv=rep&&rep.items[e*4+i],sk=sv?ch.skills.find(s=>s.id===sv[0]):seq[i%seq.length],lvl=sv?sv[1]:sk.id==='exo'?pick(R,[3,4]):lv[i];
+   items.push({L,ch,sk,lvl,ex:e+1,gen(r){let q,t=0;do{CUR=[];q=sk.g(r,lvl);t++}while(seen.has(q.text)&&t<8);seen.add(q.text);return q}})}});
  const nm=SJN(L);
- runSet({title:nm,tag:`<span class="ptag" style="--pc:var(--ink)">/100</span>`,items,exam:true,quit:()=>{location.hash='niveau-'+L.id;route()},
+ runSet({title:nm,tag:`<span class="ptag" style="--pc:var(--ink)">/100</span>`,items,exam:true,reprise:rep,sr:rep||{k:'sujet',l:L.id,chs:chs.map(c=>c.id),items:items.map(x=>[x.sk.id,x.lvl])},quit:()=>{location.hash='niveau-'+L.id;route()},
   done(res,gained){
    const good=res.filter(r=>r.ok).length,note=good*5,key=L.id;S.sujets=S.sujets||{};const prev=S.sujets[key];S.sujets[key]=Math.max(prev||0,note);
    if(note>=80)unlock('sujet');save();checkBadges();

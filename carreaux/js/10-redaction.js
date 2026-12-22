@@ -144,9 +144,9 @@ function loadML(){return mlP||(mlP=new Promise((ok,ko)=>{const s=document.create
       ['1','2','3','+','-',{latex:'#@^{2}',label:'a²'}],
       ['0',{latex:'{,}',label:','},'=',{latex:'\\text{ ou }',label:'ou'},{latex:'\\sqrt{#0}',label:'√'},'[left]','[right]','[backspace]']]}];
     }catch(e){}ok()};s.onerror=()=>{mlP=null;ko()};document.head.appendChild(s)}))}
-function startRedac(L,ch){app.innerHTML=`<a class="crumb" href="#lecon-${L.id}-${ch.id}">${ch.title}</a><p class="hint">Chargement du clavier de maths…</p>`;
-  loadML().then(()=>runRedac(L,ch,0,0,[])).catch(()=>{app.innerHTML+=`<p class="hint">Le clavier de maths n'a pas pu se charger. Vérifie ta connexion puis réessaie.</p>`})}
-function runRedac(L,ch,i,score,seen){const N=5;keyHandler=null;
+function startRedac(L,ch,R){app.innerHTML=`<a class="crumb" href="#lecon-${L.id}-${ch.id}">${ch.title}</a><p class="hint">Chargement du clavier de maths…</p>`;
+  loadML().then(()=>R?runRedac(L,ch,R.i,R.score,R.seen):runRedac(L,ch,0,0,[])).catch(()=>{app.innerHTML+=`<p class="hint">Le clavier de maths n'a pas pu se charger. Vérifie ta connexion puis réessaie.</p>`})}
+function runRedac(L,ch,i,score,seen){const N=5;keyHandler=null;if(i>=N||!i)srDel();
   if(i>=N){app.innerHTML=`<a class="crumb" href="#lecon-${L.id}-${ch.id}">${ch.title}</a><section class="card rd-end" style="--c:${L.hex}"><h1>${score} / ${N} rédactions justes</h1><p>${score===N?'Rédaction impeccable, bravo !':score>=3?'Bien rédigé. Relis les corrections pour les autres.':'Reprends les corrections, puis retente : la rédaction s\'apprend en la refaisant.'}</p><div class="cta-row"><button class="btn" type="button" id="rdAgain">Encore 5 calculs</button><a class="btn ghost" href="#lecon-${L.id}-${ch.id}">Retour au chapitre</a></div></section>`;
     $('#rdAgain').onclick=()=>runRedac(L,ch,0,0,[]);return}
   let ex,k=0;do{ex=RDG.make(L,ch,Math.random);k++}while(seen.includes(ex.a)&&k<20);seen.push(ex.a);
@@ -172,7 +172,7 @@ function runRedac(L,ch,i,score,seen){const N=5;keyHandler=null;
     let res;try{res=RDX.check(ex,L2)}catch(e){res={ok:false,res:L2.map(()=>({ok:true})),msg:'Je n\'arrive pas à lire ta rédaction. Vérifie chaque ligne.'}}
     filled.forEach((r,j)=>{const m=r.querySelector('.rd-mark'),rr=res.res[j]||{ok:true};r.classList.toggle('ok',rr.ok&&res.res.slice(0,j+1).every(z=>z.ok));r.classList.toggle('ko',!rr.ok);m.textContent=!rr.ok?'✗':res.res.slice(0,j).every(z=>z.ok)?'✓':''});
     if(!res.ok&&res.res.every(z=>z.ok)&&res.msg.startsWith('Tout est juste')){/* étapes ou forme : on laisse corriger une fois */}
-    done=true;filled.forEach(r=>r.querySelector('math-field').setAttribute('read-only',''));const ok=res.ok;const g=award(ok);
+    done=true;filled.forEach(r=>r.querySelector('math-field').setAttribute('read-only',''));const ok=res.ok;const g=award(ok);srPut({k:'redac',l:L.id,c:ch.id,i:i+1,score:score+(ok?1:0),seen});
     fb.innerHTML=`<p class="rd-msg ${ok?'ok':'ko'}">${ok?`Rédaction juste ! ${g?`+${g} XP`:''}`:SAN(res.msg)}</p>
       <div class="rd-sol"><span class="rd-k">${ok?'Une rédaction possible':'La correction'}</span><div class="rd-col"><div>${isEq?'':'A = '}${ex.html}</div>${ex.sol.map(l=>`<div>${isEq?'':'= '}${l}</div>`).join('')}</div></div>
       <button class="btn" type="button" id="rdNext">${i+1<N?'Calcul suivant':'Voir mon score'}</button>`;
@@ -187,7 +187,7 @@ function renderChapter(L,ch){
   app.innerHTML=`<a class="crumb" href="#niveau-${L.id}">Cahier de ${L.label}</a>
   <section class="ch-head" style="--c:${L.hex}"><span class="ch-num">Chapitre ${idx}</span><h1>${ch.title}</h1></section>
   ${hasRes?`<details class="ch-res"><summary>Le cours et les feuilles du chapitre</summary><div class="ch-res-in">${hasCours(L,ch)?coursCard(L,ch):''}${feuillesCard(L,ch)}${LESSONS[ch.id]?`<details class="card lesson-d"><summary>Lire le cours ici${L.cycle==='lycee'?' (en détail)':''}</summary><div class="lesson lesson-in">${LESSONS[ch.id]}</div></details>`:''}</div></details>`:''}
-  <div class="ch-steps" style="--c:${L.hex}">
+  ${srCard(L,ch)}<div class="ch-steps" style="--c:${L.hex}">
   ${step("S'entraîner",`<p>${b>=4?'Tous les paliers sont validés. Rejoue le Diamant pour garder la main.':`Prochain palier : <b>${PAL[nx].nm}</b>. ${nx===4?'5 bonnes réponses sur 5.':'4 bonnes réponses sur 5 pour le valider.'}`}</p><div class="pils" role="group" aria-label="Les paliers">${pills}</div>`,`<button class="btn big" type="button" data-p="${nx}">${b===0?'Commencer':b>=4?'Rejouer':'Continuer'}</button>`,true)}
   ${rd?step('Rédiger','<p>5 calculs à écrire ligne par ligne, comme sur ta copie. Chaque étape est vérifiée.</p>','<button class="btn ghost" type="button" id="redac">Commencer</button>'):''}
   <details class="ch-step ch-more"><summary><span class="cs-n" aria-hidden="true">${++n}</span><div class="cs-t"><h2>Plus d'exercices</h2><p>Par notion, ou une feuille à faire sur ton cahier.</p></div><span class="btn ghost cs-open" aria-hidden="true">Ouvrir</span></summary><div class="ch-more-in">
@@ -204,31 +204,33 @@ function renderChapter(L,ch){
   app.querySelectorAll('[data-p]').forEach(bt=>bt.onclick=()=>startSkillSession(L,ch,{palier:+bt.dataset.p}));
   app.querySelectorAll('[data-skip]').forEach(bt=>bt.onclick=()=>startSkillSession(L,ch,{palier:+bt.dataset.skip,skip:true}));
   app.querySelectorAll('[data-s]').forEach(bt=>bt.onclick=()=>startSkillSession(L,ch,{skill:bt.dataset.s}));
-  $('#exam').onclick=()=>startExam(L,ch);
+  srBind();$('#exam').onclick=()=>startExam(L,ch);
   $('#feuille').onclick=()=>renderFeuille(L,ch);const rdb=$('#redac');if(rdb)rdb.onclick=()=>startRedac(L,ch);
 }
-function startSkillSession(L,ch,mode){
-  combo=0;const res=[];let i=0,gained=0;const key=L.id+'/'+ch.id,b0=S.best[key]||0,lvl=mode.palier||Math.min(4,b0+1);
-  const pool=mode.skill?[ch.skills.find(s=>s.id===mode.skill)]:shuf(Math.random,ch.skills);
+function startSkillSession(L,ch,mode,R){
+  combo=0;const res=R?R.res.slice():[];let i=res.length,gained=R?R.gained:0;const key=L.id+'/'+ch.id,b0=S.best[key]||0,lvl=R?R.lvl:mode.palier||Math.min(4,b0+1);
+  const pool=R?R.pool.map(id=>ch.skills.find(s=>s.id===id)):mode.skill?[ch.skills.find(s=>s.id===mode.skill)]:shuf(Math.random,ch.skills);
+  const sr=R||{k:'skill',l:L.id,c:ch.id,mode,lvl,pool:pool.map(s=>s.id),sd:[0,0,0,0,0].map(srSeed),res:[],gained:0};if(!R)srPut(sr);
   const title=mode.skill?pool[0].t:ch.title;
   app.innerHTML=`<section class="session"><div class="sess-top"><button class="quit" type="button" id="quit">Quitter</button><h1>${title}</h1><span class="ptag" style="--pc:${PAL[lvl].c}">${PAL[lvl].nm}</span></div>
   <div class="segs">${'<i></i>'.repeat(5)}</div><div class="combo" id="combo" aria-live="polite"></div><div class="card" id="qh"></div></section>`;
   $('#quit').onclick=()=>{location.hash='lecon-'+L.id+'-'+ch.id;route()};window.scrollTo(0,0);
   const segs=[...app.querySelectorAll('.segs i')];
+  segs.forEach((s,k)=>{if(k<i)s.classList.add(res[k]?'ok':'ko')});
   function next(){
     if(i>=5)return finish();
     segs.forEach((s,k)=>s.classList.toggle('cur',k===i));
     $('#combo').textContent=combo>=3?`Série de ${combo} : bonus +5 XP`:'';
-    const sk=pool[i%pool.length],q=sk.g(Math.random,lvl);
-    mountQ($('#qh'),q,{onAnswer(ok){res.push(ok);segs[i].classList.remove('cur');segs[i].classList.add(ok?'ok':'ko');updMastery(skKey(L,ch,sk),ok,lvl);schedRev(skKey(L,ch,sk),ok,lvl);const g=award(ok,5*(lvl-1));gained+=g;i++;return g},
+    const sk=pool[i%pool.length],q=sk.g(mulberry(sr.sd[i]),lvl);
+    mountQ($('#qh'),q,{onAnswer(ok){res.push(ok);segs[i].classList.remove('cur');segs[i].classList.add(ok?'ok':'ko');updMastery(skKey(L,ch,sk),ok,lvl);schedRev(skKey(L,ch,sk),ok,lvl);const g=award(ok,5*(lvl-1));gained+=g;i++;sr.res=res;sr.gained=gained;srPut(sr);return g},
       nextLabel:i<4?'Question suivante':'Voir mon résultat',onNext:next});
   }
   function finish(){
-    keyHandler=null;const good=res.filter(Boolean).length;
+    keyHandler=null;srDel();const good=res.filter(Boolean).length;
     if(!S.played.includes(L.id))S.played.push(L.id);
     let html;
     if(mode.palier){
-      const need=(lvl===4||mode.skip)?5:4,ok=good>=need;if(ok)S.best[key]=Math.max(b0,lvl);save();if(ok){setTimeout(()=>fxFly('star'),300);const gn=PALC[lvl]-PALC[b0];if(lvl>b0&&gn>0)setTimeout(()=>toast(`+${gn} crédits pour ${lvl-b0>1?'tes paliers validés':'ton palier validé'} ✦`),900)}checkBadges();
+      const need=(lvl===4||mode.skip)?5:4,ok=good>=need;if(ok)S.best[key]=Math.max(b0,lvl);else{S.tent=S.tent||{};S.tent[key]=(S.tent[key]||0)+1}save();if(ok){setTimeout(()=>fxFly('star'),300);const gn=PALC[lvl]-PALC[b0];if(lvl>b0&&gn>0)setTimeout(()=>toast(`+${gn} crédits pour ${lvl-b0>1?'tes paliers validés':'ton palier validé'} ✦`),900)}checkBadges();
       if(good===5)unlock('parfait');if(ok&&lvl>=3)unlock('or');if(ok&&lvl===4)unlock('diamant');
       html=`<div class="res-pal">${pal(ch,S.best[key]||0)}</div><h1>${ok?`Palier ${PAL[lvl].nm} validé !`:`${good} sur 5`}</h1>${ok&&mode.skip&&lvl>b0+1?`<p><b>Saut réussi : les paliers précédents sont validés aussi.</b></p>`:''}
       <p>${ok?(lvl<4?`${good} bonnes réponses sur 5 et +${gained} XP. Le palier ${PAL[lvl+1].nm} est débloqué.`:`Sans faute et +${gained} XP. Chapitre terminé au niveau Diamant : chapeau !`):`Il faut ${need===5?'5 bonnes réponses sur 5 (sans faute)':'4 bonnes réponses sur 5'} pour valider le palier ${PAL[lvl].nm}. Relis les corrections, puis réessaie${mode.skip?', ou reprends le parcours depuis le palier débloqué':''}. Tu gagnes quand même +${gained} XP.`}</p>

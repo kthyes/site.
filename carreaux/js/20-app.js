@@ -57,10 +57,10 @@ const BADGES=[
  {id:'lycee',g:'2de',c:'var(--c2)',t:'Le grand saut',d:'S\'entraîner dans un cahier de lycée'},
  {id:'xp1000',g:'XP',c:'var(--c4)',t:'Mille XP',d:'Gagner 1 000 XP'},
  {id:'weekend',g:'WE',c:'var(--c5)',t:'Week-end studieux',d:'S\'entraîner un samedi ou un dimanche'},
- {id:'pilote',g:'✈',c:'var(--ink)',t:'Pilote',d:'Faire faire un looping à l\'avion de l\'accueil'}
+ {id:'pilote',g:'✈\uFE0E',c:'var(--ink)',t:'Pilote',d:'Faire faire un looping à l\'avion de l\'accueil'}
 ,
  {id:'sujet',g:'80',c:'#F2C14E',t:'Sujet maîtrisé',d:'80/100 ou plus à un brevet blanc ou un sujet blanc'}];
-BADGES.push({id:'noel',g:'❄',c:'#D23C3C',t:'Esprit de Noël',d:'Ouvrir les 18 cases du calendrier de l\'Avent'});
+BADGES.push({id:'noel',g:'❄\uFE0E',c:'#D23C3C',t:'Esprit de Noël',d:'Ouvrir les 18 cases du calendrier de l\'Avent'});
 function checkBadges(){const b=S.best||{},v=Object.values(b),U=(c,id)=>{if(c&&!S.badges.includes(id))unlock(id)};
  U(v.some(x=>x>=3),'or');U(v.some(x=>x>=4),'diamant');U(v.filter(x=>x>0).length>=10,'collection');U((S.played||[]).length>=4,'explorateur');U(Object.values(S.exams||{}).some(n=>n>=16),'note');U((S.okN||0)>=1||v.length>0,'premier');
  U(combo>=10,'serie10');U(combo>=20,'serie20');U((S.okN||0)>=100,'q100');U((S.okN||0)>=500,'q500');U((S.okN||0)>=1000,'q1000');
@@ -257,7 +257,7 @@ function mountQ(host,q,o){
 }
 
 /* ---------- vues ---------- */
-const AV0=8,AVN=18,AVE=['🎁','🦌','⛄','🔔','🧦','🍪','⭐','🎄','🕯️','🍬','❄️','🧣','🎅','🛷','🍫','🎀','🌟','🧁','🎶'];
+const AV0=8,AVN=18,AVE=['cadeau','renne','bonhomme','cloche','chaussette','biscuit','etoile','sapin','bougie','bonbon','flocon','echarpe','bonnet','luge','chocolat','noeud','etoile','cupcake','note'];
 function aventOn(){const d=new Date();return d.getMonth()===11&&d.getDate()<=25}
 function avKey(){return'av'+new Date().getFullYear()}
 
@@ -284,7 +284,7 @@ function aventQ(day,t){const r=mulberry(hashStr(avKey()+'-'+day+'-'+t));const pd
 function renderAvent(open){
   const box=$('#defi'),D=new Date().getDate(),k=avKey();S[k]=S[k]||[];S.avT=S.avT||{};const done=S[k];
   let cells='';for(let d=AV0;d<=25;d++){const ok=done.includes(d),fut=d>D,cls=ok?'ok':fut?'lock':d===D?'now':'late';
-    cells+=`<button type="button" class="av-c ${cls}${open===d?' sel':''}" data-d="${d}" ${ok||fut?'disabled':''} aria-label="Case du ${d} décembre${ok?', ouverte':fut?', pas encore disponible':''}"><b>${d}</b>${ok?`<em class="av-e">${AVE[d%AVE.length]}</em>`:d===25?'<i>★</i>':''}</button>`}
+    cells+=`<button type="button" class="av-c ${cls}${open===d?' sel':''}" data-d="${d}" ${ok||fut?'disabled':''} aria-label="Case du ${d} décembre${ok?', ouverte':fut?', pas encore disponible':''}"><b>${d}</b>${ok?`<em class="av-e">${dsn(AVE[d%AVE.length])}</em>`:d===25?'<i>★</i>':''}</button>`}
   const full=done.length>=AVN;
   const msg=D<AV0?`<p class="av-note">Le calendrier ouvre le ${AV0} décembre : une case par jour jusqu'au 25.</p>`:full?`<p class="av-note"><b>Bravo, calendrier complet !</b> La traînée Guirlande t'attend dans le hangar.</p>`:`<p class="av-note">Clique sur la case du jour. Tu as raté un jour ? La case reste ouverte, tu peux la rattraper jusqu'au 25.</p>`;
   box.innerHTML=`<div class="defi-head"><h2>Calendrier de l'Avent</h2><span class="tag" style="--c:#D23C3C">${done.length} / ${AVN} cases</span></div>
@@ -333,19 +333,22 @@ function renderAccueil(){
 }
 
 /* ---------- accueil : à faire + mes chapitres ---------- */
+/* un chapitre a-t-il déjà été travaillé, même sans palier validé ? */
+function essaye(e,k){e=e||{};return((e.best||{})[k]||0)>0||((e.tent||{})[k]||0)>0||Object.entries(e.sk||{}).some(([s,v])=>v>0&&s.startsWith(k+'/'))||Object.keys(e.rev||{}).some(s=>s.startsWith(k+'/'))}
 function todoItems(){
   const it=[],td=today();
   if(cxIn())(CX.devoirs||[]).forEach(d=>{const [l,c]=String(d.chap).split('/'),L=LEVELS.find(x=>x.id===l),ch=L&&L.chapters.find(x=>x.id===c&&x.gen);if(!ch)return;
     const b=S.best[d.chap]||0,ok=b>=d.etoiles,e=d.echeance&&String(d.echeance).slice(0,10),late=!ok&&e&&e<td;
     const when=e?new Date(e+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
     it.push({k:ok?'check':'excl',cls:ok?'t-done':late?'t-late':'t-dv',t:`Devoir : ${esc(ch.title)} ${'★'.repeat(Math.min(d.etoiles,3))}${d.etoiles===4?' ◆':''}`,
-      s:ok?'Fait, bravo !':`${when?(late?'était pour '+when:'pour '+when):''}${when?' · ':''}${b?`il te manque ${d.etoiles-b} étoile${d.etoiles-b>1?'s':''}`:'pas encore commencé'}${d.consigne?' · '+esc(d.consigne):''}`,
+      s:ok?'Fait, bravo !':`${when?(late?'était pour '+when:'pour '+when):''}${when?' · ':''}${b?`il te manque ${d.etoiles-b} étoile${d.etoiles-b>1?'s':''}`:essaye(S,d.chap)?'déjà essayé, retente ta chance':'pas encore commencé'}${d.consigne?' · '+esc(d.consigne):''}`,
       href:`#lecon-${L.id}-${ch.id}`,ok})});
   if(aventOn()){const D=new Date().getDate(),done=(S[avKey()]||[]).includes(D);it.push({k:done?'check':'tree',cls:done?'t-done':'t-av',t:'Calendrier de l\'Avent',s:done?`case du ${D} ouverte, à demain !`:`la case du ${D} t'attend · +5 crédits`,btn:'defi',ok:done})}
   else{const done=S.defiDay===td;it.push({k:done?'check':'spark',cls:done?'t-done':'t-df',t:'Défi du jour',s:done?(S.defiOk?'réussi, à demain !':'raté, un nouveau défi demain'):'une question · +5 crédits',btn:'defi',ok:done})}
   const due=dueList();if(due.length){const n=[...new Set(due.map(k=>findSk(k).sk.t))];it.push({k:'redo',cls:'t-rv',t:`À revoir : ${due.length} compétence${due.length>1?'s':''}`,s:esc(n.slice(0,2).join(', '))+(n.length>2?'…':''),btn:'rv'})}
   const L=LEVELS.find(l=>l.id===S.lastL),ch=L&&L.chapters.find(c=>c.id===S.lastCh&&c.gen);
-  if(ch&&!it.some(x=>x.href===`#lecon-${L.id}-${ch.id}`))it.push({k:'play',cls:'t-rs',t:`Reprendre : ${esc(ch.title)}`,s:`cahier de ${L.label}`,href:`#lecon-${L.id}-${ch.id}`});
+  const sr=srInfo();if(sr)it.unshift({k:'play',cls:'t-rs',t:`Reprendre : ${sr.ch?esc(sr.ch.title):sr.t}`,s:`${sr.ch?sr.t+' · ':''}${srWhere(sr)}`,btn:'sr'});
+  if(ch&&!(sr&&sr.ch===ch)&&!it.some(x=>x.href===`#lecon-${L.id}-${ch.id}`))it.push({k:'play',cls:'t-rs',t:`Reprendre : ${esc(ch.title)}`,s:`cahier de ${L.label}`,href:`#lecon-${L.id}-${ch.id}`});
   return it.sort((a,b)=>(a.ok?1:0)-(b.ok?1:0));
 }
 function todoHTML(){
@@ -353,7 +356,7 @@ function todoHTML(){
     return x.href?`<a class="td ${x.ok?'ok':''}" href="${x.href}">${inner}</a>`:`<button type="button" class="td ${x.ok?'ok':''}" data-act="${x.btn}">${inner}</button>`}).join('');
 }
 function bindTodo(){
-  app.querySelectorAll('.td[data-act]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='rv')return startReview();const w=$('#defiWrap');if(!w)return;w.hidden=!w.hidden;if(!w.hidden){renderDefi();w.scrollIntoView({behavior:'smooth',block:'start'})}});
+  app.querySelectorAll('.td[data-act]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='rv')return startReview();if(b.dataset.act==='sr'){const x=srInfo();return x?x.go():route()}const w=$('#defiWrap');if(!w)return;w.hidden=!w.hidden;if(!w.hidden){renderDefi();w.scrollIntoView({behavior:'smooth',block:'start'})}});
 }
 function chapsHTML(L){
   const chs=L.chapters,go=chs.filter(c=>c.gen),started=go.filter(c=>(S.best[L.id+'/'+c.id]||0)>0).length;
@@ -607,9 +610,9 @@ function renderLevel(L){
   const rc=ready(L),got=rc.reduce((s,c)=>s+(S.best[L.id+'/'+c.id]||0),0),mx=rc.reduce((s,c)=>s+maxP(c),0);
   app.innerHTML=`<a class="crumb" href="#">Tous les cahiers</a>
   <section class="lvl-head" style="--c:${L.hex}"><div class="lvl-big">${L.label}</div><div><h1>${L.full||'Cahier de '+L.label}</h1><p>${L.note||`${rc.length} chapitre${rc.length>1?'s':''} prêt${rc.length>1?'s':''}. Les autres arrivent bientôt.`}</p><div class="lvl-prog"><span class="cbar"><i style="width:${Math.round(100*got/mx)}%"></i></span><span>★ ${got} / ${mx} paliers validés</span></div></div></section>
-  ${nextStop(L)}<ol class="chaps map" style="--c:${L.hex}"><svg class="map-svg" aria-hidden="true"><path class="mp-all" fill="none" stroke="var(--soft)" stroke-width="1.4" stroke-dasharray="2 7" stroke-linecap="round" opacity=".5"/><path class="mp-done" fill="none" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><g class="mp-dots"></g><g class="mp-plane"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.6"/></g></svg>${L.chapters.map((c,i)=>c.gen
+  ${srCard(L)}${nextStop(L)}<ol class="chaps map" style="--c:${L.hex}"><svg class="map-svg" aria-hidden="true"><path class="mp-all" fill="none" stroke="var(--soft)" stroke-width="1.4" stroke-dasharray="2 7" stroke-linecap="round" opacity=".5"/><path class="mp-done" fill="none" stroke="var(--c)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><g class="mp-dots"></g><g class="mp-plane"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.6"/></g></svg>${L.chapters.map((c,i)=>c.gen
     ?`<li data-st="${(S.best[L.id+'/'+c.id]||0)>0?'done':'todo'}"><a class="chap" href="#lecon-${L.id}-${c.id}"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span>${pal(c,S.best[L.id+'/'+c.id]||0)}</a></li>`
-    :hasCours(L,c)?`<li data-st="soon"><a class="chap" href="#cours-${L.id}-${c.id}"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span><span class="soon-tag">cours</span></a></li>`:`<li data-st="soon"><div class="chap soon"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span><span class="soon-tag">bientôt</span></div></li>`).join('')}</ol>${sujetCard(L)}`;const sg=$('#sujetGo');if(sg)sg.onclick=()=>startSujet(L);
+    :hasCours(L,c)?`<li data-st="soon"><a class="chap" href="#cours-${L.id}-${c.id}"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span><span class="soon-tag">cours</span></a></li>`:`<li data-st="soon"><div class="chap soon"><span class="chap-n">${i+1}</span><span class="chap-t">${c.title}</span><span class="soon-tag">bientôt</span></div></li>`).join('')}</ol>${sujetCard(L)}`;srBind();const sg=$('#sujetGo');if(sg)sg.onclick=()=>startSujet(L);
 }
 function renderLesson(L,ch){
   if(ch.skills)return renderChapter(L,ch);

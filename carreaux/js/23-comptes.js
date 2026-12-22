@@ -78,7 +78,7 @@ async function cxQuitter() {
   if (ok === false) return cxLost();
   let cote = null; try { cote = JSON.parse(localStorage.getItem(CXA)); localStorage.removeItem(CXA) } catch (e) {}
   // l'ordre compte : on vide CX avant save(), pour ne pas envoyer une progression vide sur le compte
-  CX = {}; clearTimeout(cxT); S = Object.assign(cxVide(), cote || {}); combo = 0; save(); cxStore(); applySkin();
+  srDel(); CX = {}; clearTimeout(cxT); S = Object.assign(cxVide(), cote || {}); combo = 0; save(); cxStore(); applySkin();
   toast('Tu es déconnecté de cet appareil.');
   if (location.hash.slice(1)) location.hash = ''; else route();
 }
@@ -147,7 +147,7 @@ function cxHome() {
       if (cxEntame() && (cxMeme(r.eleve.prenom) || await cxDemande(f))) cxMerge(S, etat);
       else {
         if (cxEntame()) try { localStorage.setItem(CXA, JSON.stringify(S)) } catch (e3) {}
-        S = Object.assign(cxVide(), etat); combo = 0;
+        srDel(); S = Object.assign(cxVide(), etat); combo = 0;
       }
       if (!S.name) S.name = r.eleve.prenom;
       const cl = (r.eleve.classes || [])[0]; if (!S.niv && cl && LEVELS.find(l => l.id === cl.niveau)) { S.niv = cl.niveau; S.lastL = cl.niveau }
@@ -241,22 +241,25 @@ function cxClasse(C, eleves, devs) {
   const ago = e => cxAgo(e.vu_le), inact = eleves.filter(e => { const a = ago(e); return a == null || a > 10 });
   const actifs = eleves.filter(e => { const a = ago(e); return a != null && a <= 7 }).length;
   const enCours = devs.filter(d => !d.echeance || String(d.echeance).slice(0, 10) >= tdy);
-  const dvInfo = d => { const fait = eleves.filter(e => best(e, d.chap) >= d.etoiles), pas = eleves.filter(e => best(e, d.chap) < d.etoiles); return { fait, pas, pc: eleves.length ? Math.round(100 * fait.length / eleves.length) : 0 } };
+  const dvInfo = d => { const fait = eleves.filter(e => best(e, d.chap) >= d.etoiles), reste = eleves.filter(e => best(e, d.chap) < d.etoiles), essai = reste.filter(e => essaye(e.etat, d.chap)), pas = reste.filter(e => !essaye(e.etat, d.chap)); return { fait, essai, pas, pe: eleves.length ? Math.round(100 * essai.length / eleves.length) : 0, pc: eleves.length ? Math.round(100 * fait.length / eleves.length) : 0 } };
   const dvTitle = d => { const { ch } = cxChap(d.chap); const e = d.echeance && String(d.echeance).slice(0, 10); return `${ch ? esc(ch.title) : esc(d.chap)} <span class="cxp-st">${cxStars(d.etoiles)}</span>${e ? ` · <span class="${e < tdy ? 'koc' : ''}">pour ${cxDate(e)}</span>` : ''}` };
-  const moins = chs.map(c => ({ c, n: eleves.filter(e => best(e, L.id + '/' + c.id) > 0).length })).sort((a, b) => a.n - b.n).slice(0, 3);
+  const barre = i => `<span class="cxp-pr"><i style="width:${i.pc}%"></i><i class="es" style="width:${i.pe}%"></i></span>`;
+  // « Léa (★, 2 essais) » : ce que l'élève a déjà obtenu et le nombre de paliers ratés
+  const essaiTxt = (e, d) => { const b = best(e, d.chap), n = ((e.etat && e.etat.tent) || {})[d.chap] || 0, t = [b ? '★'.repeat(Math.min(b, 3)) : '', n ? `${n} essai${n > 1 ? 's' : ''} raté${n > 1 ? 's' : ''}` : ''].filter(Boolean); return esc(e.prenom) + (t.length ? ` (${t.join(', ')})` : '') };
+  const moins = chs.map(c => ({ c, n: eleves.filter(e => essaye(e.etat, L.id + '/' + c.id)).length })).sort((a, b) => a.n - b.n).slice(0, 3);
   const T = CXV.tab;
   let body = '';
   if (T === 'vue') {
     const items = [];
     if (inact.length) items.push(`<li><span class="dot o"></span><div><b>${inact.length} élève${inact.length > 1 ? 's' : ''} sans activité depuis plus de 10 jours</b><small>${inact.slice(0, 8).map(e => esc(e.prenom)).join(', ')}${inact.length > 8 ? '…' : ''}</small></div><button class="btn ghost" type="button" data-tab="eleves">Voir</button></li>`);
-    enCours.forEach(d => { const i = dvInfo(d); items.push(`<li><span class="dot b"></span><div><b>${dvTitle(d)}</b><span class="cxp-pr"><i style="width:${i.pc}%"></i></span><small>${i.fait.length} / ${eleves.length} ont fini</small></div><button class="btn ghost" type="button" data-tab="devoirs">Détail</button></li>`) });
+    enCours.forEach(d => { const i = dvInfo(d); items.push(`<li><span class="dot b"></span><div><b>${dvTitle(d)}</b>${barre(i)}<small>Réussi : ${i.fait.length} · Essayé : ${i.essai.length} · Pas commencé : ${i.pas.length}</small></div><button class="btn ghost" type="button" data-tab="devoirs">Détail</button></li>`) });
     if (!eleves.length) items.push(`<li><span class="dot b"></span><div><b>Donne le code <span class="cxp-code-in">${esc(C.code)}</span> à tes élèves</b><small>Sur Carreaux, au premier passage : « Je suis dans une classe de M. Thyes ». Ceux qui ont déjà le site : menu ☰ → Moi → Ma classe.</small></div></li>`);
     if (!items.length) items.push('<li><div><b>Rien d\'urgent</b><small>Tous les élèves sont actifs et aucun devoir n\'est en cours.</small></div></li>');
     body = `<div class="cxp-grid"><div class="card"><p class="cxp-k">À faire maintenant</p><ul class="cxp-list">${items.join('')}</ul></div>
       <div class="card"><p class="cxp-k">Les chapitres les moins commencés</p><ul class="cxp-list">${moins.map(m => `<li><div><b>${esc(m.c.title)}</b><small>${m.n} élève${m.n > 1 ? 's' : ''} sur ${eleves.length} ont commencé</small></div><button class="btn ghost" type="button" data-dv="${L.id}/${m.c.id}">Donner en devoir</button></li>`).join('')}</ul></div></div>`;
   } else if (T === 'eleves') {
     body = eleves.length ? `<div id="cxEl"></div><div class="card"><div class="c-tw"><table class="c-tab pc-tab cxp-tab"><tr><td>Élève</td><td>Dernière visite</td><td>XP</td>${chs.map(c => `<td class="cxp-th"><span>${esc(c.title)}</span></td>`).join('')}</tr>
-      ${eleves.map(e => { const a = ago(e); return `<tr class="cx-tr" data-id="${e.id}"><td><b>${esc(e.prenom)}</b>${e.bloque_jusqua && new Date(e.bloque_jusqua) > new Date() ? ' <small>(bloqué 15 min)</small>' : ''}</td><td class="${a == null || a > 10 ? 'koc' : ''}">${cxAgoTxt(a)}</td><td>${e.xp}</td>${chs.map(c => `<td>${cxDots(best(e, L.id + '/' + c.id))}</td>`).join('')}</tr>` }).join('')}</table></div>
+      ${eleves.map(e => { const a = ago(e); return `<tr class="cx-tr" data-id="${e.id}"><td><b>${esc(e.prenom)}</b>${e.bloque_jusqua && new Date(e.bloque_jusqua) > new Date() ? ' <small>(bloqué 15 min)</small>' : ''}</td><td class="${a == null || a > 10 ? 'koc' : ''}">${cxAgoTxt(a)}</td><td>${e.xp}</td>${chs.map(c => `<td>${best(e, L.id + '/' + c.id) || !essaye(e.etat, L.id + '/' + c.id) ? cxDots(best(e, L.id + '/' + c.id)) : '<span class="pc-b pc-es" title="Essayé, aucun palier validé">essayé</span>'}</td>`).join('')}</tr>` }).join('')}</table></div>
       <p class="hint">Clique sur un élève pour lui donner un nouveau code secret, le renommer, fusionner deux comptes ou le retirer. ★ Bronze, ★★ Argent, ★★★ Or, ◆ Diamant.</p></div>`
       : `<div class="card"><p>Aucun élève pour l'instant. Donne le code <b class="cxp-code-in">${esc(C.code)}</b> à ta classe.</p></div>`;
   } else {
@@ -264,8 +267,10 @@ function cxClasse(C, eleves, devs) {
       <label>Objectif<select id="cxDe">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${cxStars(n)}</option>`).join('')}</select></label>
       <label>Pour le<input id="cxDd" type="date"></label><label class="cx-wide">Consigne (facultatif)<input id="cxDt" maxlength="200" placeholder="ex. avant le contrôle de jeudi"></label>
       <button class="btn" type="submit">Donner ce devoir</button></form>
-      <div class="card">${devs.length ? `<ul class="cxp-list">${devs.map(d => { const i = dvInfo(d); return `<li><div><b>${dvTitle(d)}</b>${d.consigne ? `<small>${esc(d.consigne)}</small>` : ''}<span class="cxp-pr"><i style="width:${i.pc}%"></i></span>
-        <small><b>${i.fait.length} / ${eleves.length}</b> ont fini${i.pas.length ? ` · pas encore : ${i.pas.map(e => esc(e.prenom)).join(', ')}` : ''}</small></div><button class="btn ghost cx-dx" data-id="${d.id}" type="button">Supprimer</button></li>` }).join('')}</ul>` : '<p class="hint">Aucun devoir pour cette classe.</p>'}</div>`;
+      <div class="card">${devs.length ? `<ul class="cxp-list">${devs.map(d => { const i = dvInfo(d); return `<li><div><b>${dvTitle(d)}</b>${d.consigne ? `<small>${esc(d.consigne)}</small>` : ''}${barre(i)}
+        <small class="cxp-et"><b class="f">Réussi (${i.fait.length})</b> ${i.fait.map(e => esc(e.prenom)).join(', ') || 'personne'}</small>
+        <small class="cxp-et"><b class="e">Essayé (${i.essai.length})</b> ${i.essai.map(e => essaiTxt(e, d)).join(', ') || 'personne'}</small>
+        <small class="cxp-et"><b class="p">Pas commencé (${i.pas.length})</b> ${i.pas.map(e => esc(e.prenom)).join(', ') || 'personne'}</small></div><button class="btn ghost cx-dx" data-id="${d.id}" type="button">Supprimer</button></li>` }).join('')}</ul>` : '<p class="hint">Aucun devoir pour cette classe.</p>'}</div>`;
   }
   $('#cxMain').innerHTML = `<div class="card cxp-head"><div class="cxp-name"><h2>${esc(C.nom)}</h2><span class="hint">${L.label}</span></div>
     <div class="cxp-code"><span class="hint">Code à donner</span><b>${esc(C.code)}</b><button class="btn ghost" type="button" id="cxCp">Copier</button></div>
