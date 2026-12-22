@@ -579,7 +579,7 @@ function route(){
   if((m=h.match(/^niveau-(\w+)$/))){const L=LEVELS.find(l=>l.id===m[1]);if(L){S.lastL=L.id;save();renderMe();renderLevel(L);if(flightMap(L))return;levelMap(L);return scrollPlane()}}
   if((m=h.match(/^lecon-(\w+)-(\w+)$/))){const L=LEVELS.find(l=>l.id===m[1]);const ch=L&&L.chapters.find(c=>c.id===m[2]&&c.gen);if(ch){S.lastL=L.id;S.lastCh=ch.id;save();renderMe();renderLesson(L,ch);return scrollPlane()}}
   renderMe();renderHome();
-  if(h==='sauvegarde'||h==='cahiers')setTimeout(()=>{const el=$('#'+h);if(el){const d=el.querySelector('details');if(d)d.open=true;el.scrollIntoView()}},30);
+  if(h==='sauvegarde'||h==='cahiers'||h==='classe')setTimeout(()=>{const el=$('#'+h);if(el){const d=el.querySelector('details');if(d)d.open=true;el.scrollIntoView()}},30);
 }
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);route()});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');if(h===location.hash||(h==='#'&&!location.hash.slice(1))){e.preventDefault();window.scrollTo(0,0);route()}});

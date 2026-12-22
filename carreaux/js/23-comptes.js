@@ -257,6 +257,7 @@ function cxEleve(e, C, eleves, L, chs) {
 /* ---------- démarrage ---------- */
 if (cxOn()) {
   const fp = document.getElementById('footPriv'); if (fp) fp.textContent = 'Ta progression reste sur cet appareil. Si tu rejoins ta classe, elle est aussi enregistrée en ligne (prénom, initiale, résultats), visible seulement par M. Thyes et effacée en fin d\'année.';
-  if (location.hash === '#prof-suivi') route(); else if (!location.hash || location.hash === '#') cxHome();
+  if (location.hash === '#prof-suivi') route();
+  else if (!location.hash || location.hash === '#' || location.hash === '#classe') { if (!document.getElementById('cxCard')) route(); else cxHome() }
   if (CX.token) cxRefresh();
 }
