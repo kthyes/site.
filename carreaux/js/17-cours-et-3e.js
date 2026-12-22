@@ -49,7 +49,7 @@ const coursCard=(L,ch)=>`<div class="card cours-card" style="--c:${L.hex}"><div>
    Après tout changement : node .github/outils/diapos-eleves.mjs */
 const DIAPOS_ELEVES={
  '6e-1':{},'6e-2':{},'6e-3':{},'6e-4':{},'6e-6':{},'6e-7':{},'6e-9':{},
- '5e-1':{escales:2},'5e-8':{},
+ '5e-1':{},'5e-8':{},
  '4e-1':{},'4e-2':{},'4e-5':{},'4e-6':{},'4e-8':{},'4e-9':{}
 };
 const diapoCard=(L,ch)=>{const k=L.id+'-'+(CN[L.id]&&CN[L.id][ch.id]),o=DIAPOS_ELEVES[k];if(!o)return'';return`<div class="card cours-card" style="--c:${L.hex}"><div><span class="cc-k">Revoir le cours en images</span><p>Le diaporama projeté en classe${o.escales?', pour les parties déjà vues':''}. Cherche les « À toi ! » avant de toucher l'écran : la réponse apparaît ensuite. Sur téléphone, tourne l'écran.</p></div><div class="cc-btns"><a class="btn" href="cours/diapos/?d=eleve-${k}">Ouvrir le diaporama</a></div></div>`};
