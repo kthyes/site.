@@ -43,21 +43,57 @@ function cxSync(now) {
   clearTimeout(cxT);
   cxT = setTimeout(async () => {
     if (cxBusy) return cxSync();
+    const tk = CX.token; if (!tk) return;
     cxBusy = true;
-    try { const ok = await cxRpc('eleve_sauver', { p_token: CX.token, p_etat: S, p_xp: S.xp || 0 }); if (ok === false) cxLost() }
+    try { const ok = await cxRpc('eleve_sauver', { p_token: tk, p_etat: S, p_xp: S.xp || 0 }); if (ok === false && CX.token === tk) cxLost() }
     catch (e) {} finally { cxBusy = false }
   }, now ? 50 : 4000);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && CX.token) cxSync(true) });
 function cxLost() { CX = {}; cxStore(); toast('Ta session de classe a été fermée : reconnecte-toi avec ton code.'); cxHome() }
 
+/* ---------- appareil partagé : chaque élève garde sa propre progression ---------- */
+const CXA = 'carreaux-cote';   // progression d'une autre personne, mise de côté le temps d'une connexion
+const cxVide = () => ({ name: '', xp: 0, streak: 0, lastDay: '', best: {}, sk: {}, badges: [], defiDay: '', defiOk: false, played: [] });
+const cxCle = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').trim();
+const cxEntame = () => (S.xp || 0) > 0 || Object.keys(S.best || {}).length > 0;
+// « Léa » (sans compte) et « Léa M. » : même élève ; « Léa M. » et « Léa B. » : non
+function cxMeme(prenom) { const a = cxCle(S.name), b = cxCle(prenom); return !!a && (a === b || a === b.split(' ')[0]) }
+function cxDemande(form) {
+  return new Promise(res => {
+    form.style.display = 'none';
+    form.insertAdjacentHTML('afterend', `<div class="cx-form" id="cxQui"><p><b>Il y a déjà une progression sur cet appareil${S.name ? `, au nom de « ${esc(S.name)} »` : ''} (${S.xp || 0} XP). C'est la tienne ?</b></p>
+      <button class="btn" type="button" data-r="1">Oui, c'est la mienne</button><button class="btn ghost" type="button" data-r="">Non, c'est quelqu'un d'autre</button>
+      <p class="hint">Si ce n'est pas la tienne, elle est mise de côté et reviendra quand tu te déconnecteras.</p></div>`);
+    $('#cxQui').querySelectorAll('button').forEach(b => b.onclick = () => { $('#cxQui').remove(); form.style.display = ''; res(!!b.dataset.r) });
+    $('#cxQui').scrollIntoView({ block: 'center' });
+  });
+}
+async function cxQuitter() {
+  const tk = CX.token; clearTimeout(cxT);
+  for (let i = 0; cxBusy && i < 50; i++) await new Promise(r => setTimeout(r, 100));
+  let ok; try { ok = await cxRpc('eleve_sauver', { p_token: tk, p_etat: S, p_xp: S.xp || 0 }) }
+  catch (e) { toast('Pas de connexion internet : réessaie plus tard, sinon tes derniers progrès seraient perdus.'); return }
+  if (CX.token !== tk) return;
+  if (ok === false) return cxLost();
+  let cote = null; try { cote = JSON.parse(localStorage.getItem(CXA)); localStorage.removeItem(CXA) } catch (e) {}
+  // l'ordre compte : on vide CX avant save(), pour ne pas envoyer une progression vide sur le compte
+  CX = {}; clearTimeout(cxT); S = Object.assign(cxVide(), cote || {}); combo = 0; save(); cxStore(); applySkin();
+  toast('Tu es déconnecté de cet appareil.');
+  if (location.hash.slice(1)) location.hash = ''; else route();
+}
+// un autre onglet a changé d'élève : on recharge pour ne pas mélanger
+addEventListener('storage', e => { if (e.key !== CXK) return; let t; try { t = (JSON.parse(e.newValue) || {}).token } catch (_) {} if (t !== CX.token) { clearTimeout(cxT); CX = {}; location.reload() } });
+
 function cxApply(el) {
   CX.prenom = el.prenom; CX.classes = el.classes || []; CX.devoirs = el.devoirs || []; CX.at = Date.now(); cxStore();
 }
 async function cxRefresh() {
   if (!cxOn() || !CX.token) return;
+  const tk = CX.token;
   try {
-    const r = await cxRpc('eleve_etat', { p_token: CX.token });
+    const r = await cxRpc('eleve_etat', { p_token: tk });
+    if (CX.token !== tk) return;
     if (r.erreur === 'session') return cxLost();
     if (r.eleve) { cxMerge(S, r.eleve.etat); save(); cxApply(r.eleve); if (!location.hash || location.hash === '#') { renderMe(); renderHome() } else cxHome() }
   } catch (e) {}
@@ -107,11 +143,15 @@ function cxHome() {
     try {
       const r = await cxRpc('eleve_entrer', { p_code: $('#cxC').value, p_prenom: $('#cxN').value, p_pin: $('#cxP').value });
       if (r.erreur) { err.textContent = CX_ERR[r.erreur] || 'Impossible pour le moment.'; return }
-      CX = { token: r.eleve.token }; cxApply(r.eleve);
-      if (!r.nouveau) cxMerge(S, r.eleve.etat);
+      const etat = r.nouveau ? {} : r.eleve.etat || {};
+      if (cxEntame() && (cxMeme(r.eleve.prenom) || await cxDemande(f))) cxMerge(S, etat);
+      else {
+        if (cxEntame()) try { localStorage.setItem(CXA, JSON.stringify(S)) } catch (e3) {}
+        S = Object.assign(cxVide(), etat); combo = 0;
+      }
       if (!S.name) S.name = r.eleve.prenom;
       const cl = (r.eleve.classes || [])[0]; if (!S.niv && cl && LEVELS.find(l => l.id === cl.niveau)) { S.niv = cl.niveau; S.lastL = cl.niveau }
-      save(); cxSync(true);
+      save(); CX = { token: r.eleve.token }; cxApply(r.eleve); cxSync(true); applySkin();
       toast(r.nouveau ? 'Bienvenue ! Ta progression est maintenant enregistrée en ligne.' : 'Content de te revoir : progression récupérée.');
       renderMe(); if (!location.hash || location.hash === '#') { renderHome(); window.scrollTo(0, 0) } else cxHome();
     } catch (e2) { err.textContent = 'Pas de connexion internet pour le moment. Réessaie plus tard.' }
@@ -125,7 +165,7 @@ function cxHome() {
       cxApply(r.eleve); toast('Groupe rejoint'); cxHome() } catch (e2) { err.textContent = 'Pas de connexion internet pour le moment.' }
   };
   const o = $('#cxOut');
-  if (o) o.onclick = () => { if (!confirm('Se déconnecter de la classe sur cet appareil ? Ta progression reste enregistrée en ligne.')) return; cxSync(true); CX = {}; cxStore(); route() };
+  if (o) o.onclick = () => { if (!confirm('Te déconnecter de cet appareil ? Ta progression reste enregistrée en ligne : tu la retrouveras avec ton code de classe, ton prénom et ton code secret.')) return; o.disabled = true; cxQuitter().finally(() => { o.disabled = false }) };
 }
 
 /* ============================================================

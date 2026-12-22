@@ -280,7 +280,7 @@ const XQ=[
 [3,3,r=>{const k=pick(r,[2,3,4]),a=ri(r,3,8);return Q(`Une boule de Noël a un rayon de ${a} cm. Une grosse boule a un rayon ${k} fois plus grand. Par combien son volume est-il multiplié ?`,k**3,`Quand les longueurs sont multipliées par ${k}, les volumes sont multipliés par ${k}³ :`+rows([`${k}³`,'=',k**3]))}],
 ];
 function xmasQ(r,tier){const ok=XQ.filter(x=>tier>=x[0]&&tier<=x[1]);return pick(r,ok)[2](r)}
-function aventQ(day,t){const r=mulberry(hashStr(avKey()+'-'+day+'-'+t));const pd=S.played||[];const pl=LEVELS.filter(L=>pd.includes(L.id));const lyc=pd.some(x=>/2de|1re|1sp/.test(x));const L=pl.length?pick(r,pl):lyc?LEVELS[3]:LEVELS[ri(r,0,LEVELS.length-1)];const tier=lyc?3:LEVELS.indexOf(L);return{L,ch:{title:'Problème de Noël'},q:xmasQ(r,tier)}}
+function aventQ(day,t){const r=mulberry(hashStr(avKey()+'-'+day+'-'+t));const pd=S.played||[];const pl=LEVELS.filter(L=>pd.includes(L.id));const L=LEVELS.find(l=>l.id===NIV())||(pl.length?pick(r,pl):LEVELS[0]);const tier=Math.min(3,LEVELS.indexOf(L));return{L,ch:{title:'Problème de Noël'},q:xmasQ(r,tier)}}
 function renderAvent(open){
   const box=$('#defi'),D=new Date().getDate(),k=avKey();S[k]=S[k]||[];S.avT=S.avT||{};const done=S[k];
   let cells='';for(let d=AV0;d<=25;d++){const ok=done.includes(d),fut=d>D,cls=ok?'ok':fut?'lock':d===D?'now':'late';
@@ -298,7 +298,7 @@ function renderAvent(open){
     after:`<p style="margin:12px 0 0"><button type="button" class="btn ghost" id="avBack">${'Retour au calendrier'}</button> <span class="hint">Raté ? Rouvre la case pour une autre question.</span></p>`});
 }
 function defiOfDay(){
-  const r=mulberry(hashStr(today()));const L=pick(r,LEVELS);const ch=pick(r,ready(L));return{L,ch,q:ch.gen(r)};
+  const r=mulberry(hashStr(today()));const L=LEVELS.find(l=>l.id===NIV())||LEVELS[0];const ch=pick(r,ready(L));return{L,ch,q:ch.gen(r)};
 }
 /* ---------- icônes au trait (même famille que l'avion) ---------- */
 const ICO={home:'<path d="M4 11l8-6 8 6v8h-5v-5h-6v5H4z"/>',grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
