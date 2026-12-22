@@ -813,3 +813,26 @@ select option{color:#111;background:#fff}
  body.has-bnav .sndbar{bottom:calc(84px + env(safe-area-inset-bottom))}
  body.has-bnav .xbank{display:none}
 }
+/* ===== espace prof : classes en ligne ===== */
+.cxp{max-width:1080px}.cxp h1{margin:0}.cxp-k{font-family:var(--hand);color:var(--soft);font-size:1.05rem;margin:0 0 4px}
+.cxp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.cxp-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.cxp-chip small{color:var(--soft);font-weight:400}.cxp-chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cxp-chip.on small{color:var(--paper);opacity:.7}
+.cxp-chip.add{border-style:dashed;color:var(--soft)}
+.cxp-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}.cxp-name{display:flex;align-items:baseline;gap:10px;flex:1}.cxp-name h2{margin:0}
+.cxp-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cxp-code b,.cxp-code-in{font-family:ui-monospace,monospace;letter-spacing:2px;font-size:1.2rem;padding:4px 12px;border:1px dashed var(--soft);border-radius:4px}
+.cxp-code-in{font-size:1rem;padding:1px 8px}.cxp-code .btn,.cxp-set .btn,.cxp-list .btn{min-height:40px;padding:0 14px;font-size:.92rem}
+.cxp-set summary{cursor:pointer;color:var(--soft);font-weight:600}.cxp-set[open] div{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.cxp-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.cxp-tiles div{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:12px 16px}.cxp-tiles b{display:block;font-size:1.6rem}.cxp-tiles span{color:var(--soft);font-size:.9rem}.cxp-tiles .w b{color:var(--orange)}
+.cxp-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin:16px 0 14px;overflow-x:auto}
+.cxp-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);font:inherit;font-weight:600;padding:10px 16px;cursor:pointer;white-space:nowrap}
+.cxp-tabs button.on{color:var(--ink);border-color:var(--ink)}
+.cxp-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}@media (max-width:820px){.cxp-grid{grid-template-columns:1fr}.cxp-tiles b{font-size:1.25rem}}
+.cxp-list{list-style:none;margin:0;padding:0}.cxp-list li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}.cxp-list li:first-child{border-top:0}
+.cxp-list li>div{flex:1;min-width:0}.cxp-list small{display:block;color:var(--soft);font-size:.9rem}.cxp-list .btn{flex:none}
+.cxp-list .dot{width:9px;height:9px;border-radius:50%;flex:none;align-self:flex-start;margin-top:8px}.dot.o{background:var(--orange)}.dot.b{background:var(--pen)}
+.cxp-pr{display:block;height:7px;background:var(--card2);border-radius:4px;overflow:hidden;margin:6px 0 3px;max-width:320px}.cxp-pr i{display:block;height:100%;background:var(--green)}
+.cxp-st{color:#F2C14E;font-weight:400}
+.cxp-tab td{white-space:nowrap}.cxp-th{vertical-align:bottom!important;font-weight:600;font-size:.8rem;white-space:normal!important;min-width:68px;max-width:90px;line-height:1.15}
+.cxp [hidden]{display:none!important}.cxp .card{padding:16px 20px;margin-bottom:12px}.cxp-grid .card{margin-bottom:0}

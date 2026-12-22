@@ -167,71 +167,84 @@ function cxProfLogin() {
     catch (e2) { $('#cxLe').textContent = 'Connexion impossible : vérifie l\'adresse et le mot de passe.' } };
 }
 
-let CXV = { classe: null };
+let CXV = { classe: null, tab: 'vue', el: null, chapDv: null };
 async function renderProfSuivi() {
   if (!profOk()) return profLock(renderProfSuivi);
-  if (!cxOn()) { app.innerHTML = `<a class="crumb" href="#">Accueil</a>${profTabs('suivi')}<section class="card prof-ui"><h1>Classes en ligne</h1><p class="hint">La base de données n'est pas encore branchée.</p></section>`; return }
+  const shell = inner => `<a class="crumb" href="#">Accueil</a>${profTabs('suivi')}<section class="prof-ui cxp">${inner}</section>`;
+  if (!cxOn()) { app.innerHTML = shell('<h1>Mes classes</h1><p class="hint">La base de données n\'est pas encore branchée.</p>'); return }
   if (!CXP_S) return cxProfLogin();
-  app.innerHTML = `<a class="crumb" href="#">Accueil</a>${profTabs('suivi')}<section class="card prof-ui"><h1>Classes en ligne</h1><p class="hint">Chargement…</p></section>`;
-  let cls, ins, els;
+  app.innerHTML = shell('<h1>Mes classes</h1><p class="hint">Chargement…</p>');
+  let cls, ins, els, devs;
   try {
-    [cls, ins, els] = await Promise.all([cxDb('classes?select=*&order=created_at'), cxDb('inscriptions?select=*'), cxDb('eleves?select=id,prenom,xp,vu_le,etat,bloque_jusqua,created_at')]);
+    [cls, ins, els, devs] = await Promise.all([cxDb('classes?select=*&order=created_at'), cxDb('inscriptions?select=*'), cxDb('eleves?select=id,prenom,xp,vu_le,etat,bloque_jusqua,created_at'), cxDb('devoirs?select=*&order=echeance.asc.nullslast')]);
   } catch (e) { if (e.message === 'login') return cxProfLogin(); app.querySelector('.hint').textContent = 'Erreur : ' + e.message; return }
   const byC = id => ins.filter(i => i.classe_id === id).map(i => els.find(e => e.id === i.eleve_id)).filter(Boolean).sort((a, b) => a.prenom.localeCompare(b.prenom, 'fr'));
   if (!CXV.classe || !cls.find(c => c.id === CXV.classe)) CXV.classe = cls[0] && cls[0].id;
-  const C = cls.find(c => c.id === CXV.classe);
-  const lv = LEVELS.filter(L => ['6e', '5e', '4e', '3e'].includes(L.id));
-  app.innerHTML = `<a class="crumb" href="#">Accueil</a>${profTabs('suivi')}
-  <section class="card prof-ui"><div class="cx-top"><h1>Classes en ligne</h1><button class="btn ghost" id="cxLo" type="button">Se déconnecter</button></div>
-   <div class="cx-cls">${cls.map(c => { const n = byC(c.id), act = n.filter(e => { const a = cxAgo(e.vu_le); return a != null && a <= 7 }).length;
-      return `<button type="button" class="cx-cl ${c.id === CXV.classe ? 'on' : ''}" data-id="${c.id}"><b>${esc(c.nom)}</b><span class="cx-code">${esc(c.code)}</span><small>${n.length} élève${n.length > 1 ? 's' : ''} · ${act} actif${act > 1 ? 's' : ''} cette semaine</small></button>` }).join('')}</div>
-   <details class="cx-new"><summary>Créer une classe ou un groupe</summary><form id="cxNew" class="cx-form cx-row"><label>Nom<input id="cxNn" maxlength="40" placeholder="ex. 4e B, Soutien 5e" required></label>
-     <label>Niveau<select id="cxNl">${lv.map(L => `<option value="${L.id}">${L.label}</option>`).join('')}</select></label><button class="btn" type="submit">Créer</button></form></details></section>
-  <div id="cxMain"></div>`;
+  const C = cls.find(c => c.id === CXV.classe), lv = LEVELS.filter(L => ['6e', '5e', '4e', '3e'].includes(L.id));
+  app.innerHTML = shell(`<div class="cx-top"><div><p class="cxp-k">Espace prof</p><h1>Mes classes</h1></div><button class="btn ghost" id="cxLo" type="button">Se déconnecter</button></div>
+   <div class="cxp-chips">${cls.map(c => `<button type="button" class="cxp-chip ${c.id === CXV.classe ? 'on' : ''}" data-id="${c.id}">${esc(c.nom)}<small>${byC(c.id).length}</small></button>`).join('')}<button type="button" class="cxp-chip add" id="cxAdd">+ Nouvelle classe</button></div>
+   <form id="cxNew" class="card cx-form cx-row" hidden><label>Nom<input id="cxNn" maxlength="40" placeholder="ex. 4e B, Soutien 5e" required></label>
+     <label>Niveau<select id="cxNl">${lv.map(L => `<option value="${L.id}">${L.label}</option>`).join('')}</select></label><button class="btn" type="submit">Créer la classe</button></form>
+   <div id="cxMain"></div>`);
   $('#cxLo').onclick = () => { CXP_S = null; cxpStore(); cxProfLogin() };
-  app.querySelectorAll('.cx-cl').forEach(b => b.onclick = () => { CXV.classe = b.dataset.id; CXV.el = null; renderProfSuivi() });
+  $('#cxAdd').onclick = () => { const f = $('#cxNew'); f.hidden = !f.hidden; if (!f.hidden) $('#cxNn').focus() };
+  app.querySelectorAll('.cxp-chip[data-id]').forEach(b => b.onclick = () => { CXV.classe = b.dataset.id; CXV.el = null; renderProfSuivi() });
   $('#cxNew').onsubmit = async e => { e.preventDefault(); const nom = $('#cxNn').value.trim(); if (!nom) return;
-    for (let k = 0; k < 4; k++) { try { const r = await cxDb('classes', { method: 'POST', body: { nom, niveau: $('#cxNl').value, code: cxCode(nom) } }); CXV.classe = r[0].id; toast('Classe créée'); return renderProfSuivi() } catch (e2) { if (!/duplicate|unique/i.test(e2.message)) { toast('Erreur : ' + e2.message); return } } } };
-  if (!C) { $('#cxMain').innerHTML = `<section class="card prof-ui"><p class="hint">Crée ta première classe : un code sera généré, à donner aux élèves.</p></section>`; return }
-  cxClasse(C, byC(C.id), cls, ins);
+    for (let k = 0; k < 4; k++) { try { const r = await cxDb('classes', { method: 'POST', body: { nom, niveau: $('#cxNl').value, code: cxCode(nom) } }); CXV.classe = r[0].id; CXV.tab = 'vue'; toast('Classe créée'); return renderProfSuivi() } catch (e2) { if (!/duplicate|unique/i.test(e2.message)) { toast('Erreur : ' + e2.message); return } } } };
+  if (!C) { $('#cxMain').innerHTML = `<div class="card"><p>Crée ta première classe avec « + Nouvelle classe » : un code sera généré, à donner aux élèves.</p></div>`; return }
+  cxClasse(C, byC(C.id), devs.filter(d => d.classe_id === C.id));
 }
 
-async function cxClasse(C, eleves, cls, ins) {
-  const L = LEVELS.find(l => l.id === C.niveau) || LEVELS[0], chs = ready(L);
-  let devs = []; try { devs = await cxDb(`devoirs?classe_id=eq.${C.id}&select=*&order=echeance.asc.nullslast`) } catch (e) {}
+function cxClasse(C, eleves, devs) {
+  const L = LEVELS.find(l => l.id === C.niveau) || LEVELS[0], chs = ready(L), tdy = today();
   const best = (e, k) => (e.etat && e.etat.best && e.etat.best[k]) || 0;
-  const inactifs = eleves.filter(e => { const a = cxAgo(e.vu_le); return a == null || a > 10 });
-  const avg = chs.map(c => { const k = L.id + '/' + c.id; return eleves.length ? Math.round(100 * eleves.filter(e => best(e, k) > 0).length / eleves.length) : 0 });
-  const tdy = today();
-  $('#cxMain').innerHTML = `
-  <section class="card prof-ui pc-card"><div class="cx-top"><h2 class="h2s" style="margin:0">${esc(C.nom)} <small>(${L.label})</small></h2>
-    <div class="cx-big">Code à donner : <b>${esc(C.code)}</b></div></div>
-    ${inactifs.length ? `<p class="cx-alert">⚠ Pas d'activité depuis plus de 10 jours : ${inactifs.map(e => `<b>${esc(e.prenom)}</b>`).join(', ')}.</p>` : ''}
-    ${eleves.length ? `<div class="c-tw"><table class="c-tab pc-tab"><tr><td>Élève</td><td>Activité</td><td>XP</td>${chs.map(c => `<td title="${esc(c.title)}">${L.chapters.indexOf(c) + 1}</td>`).join('')}</tr>
-    ${eleves.map(e => { const a = cxAgo(e.vu_le); return `<tr class="cx-tr" data-id="${e.id}"><td><b>${esc(e.prenom)}</b>${e.bloque_jusqua && new Date(e.bloque_jusqua) > new Date() ? ' 🔒' : ''}</td><td class="${a == null || a > 10 ? 'koc' : ''}">${cxAgoTxt(a)}</td><td>${e.xp}</td>${chs.map(c => `<td>${cxDots(best(e, L.id + '/' + c.id))}</td>`).join('')}</tr>` }).join('')}
-    <tr class="pc-avg"><td>Ont commencé</td><td></td><td></td>${avg.map(p => `<td>${p} %</td>`).join('')}</tr></table></div>
-    <p class="hint">Clique sur un élève pour changer son code secret, le renommer ou fusionner deux comptes. ★ Bronze, ★★ Argent, ★★★ Or, ◆ Diamant.</p>`
-    : `<p class="hint">Aucun élève pour l'instant. Donne le code <b>${esc(C.code)}</b> : chaque élève va sur Carreaux, en bas de l'accueil, rubrique « Rejoins ta classe ».</p>`}
-    <div id="cxEl"></div>
-    <details class="cx-new"><summary>Renommer ou supprimer ce groupe</summary><div class="cx-row"><button class="btn ghost" id="cxRen" type="button">Renommer</button><button class="btn ghost" id="cxDel" type="button">Supprimer le groupe</button></div></details>
-  </section>
-  <section class="card prof-ui"><h2 class="h2s" style="margin-top:0">Devoirs</h2>
-    <form id="cxDv" class="cx-form cx-row"><label>Chapitre<select id="cxDc">${chs.map(c => `<option value="${L.id}/${c.id}">${L.chapters.indexOf(c) + 1}. ${esc(c.title)}</option>`).join('')}</select></label>
+  const ago = e => cxAgo(e.vu_le), inact = eleves.filter(e => { const a = ago(e); return a == null || a > 10 });
+  const actifs = eleves.filter(e => { const a = ago(e); return a != null && a <= 7 }).length;
+  const enCours = devs.filter(d => !d.echeance || String(d.echeance).slice(0, 10) >= tdy);
+  const dvInfo = d => { const fait = eleves.filter(e => best(e, d.chap) >= d.etoiles), pas = eleves.filter(e => best(e, d.chap) < d.etoiles); return { fait, pas, pc: eleves.length ? Math.round(100 * fait.length / eleves.length) : 0 } };
+  const dvTitle = d => { const { ch } = cxChap(d.chap); const e = d.echeance && String(d.echeance).slice(0, 10); return `${ch ? esc(ch.title) : esc(d.chap)} <span class="cxp-st">${cxStars(d.etoiles)}</span>${e ? ` · <span class="${e < tdy ? 'koc' : ''}">pour ${cxDate(e)}</span>` : ''}` };
+  const moins = chs.map(c => ({ c, n: eleves.filter(e => best(e, L.id + '/' + c.id) > 0).length })).sort((a, b) => a.n - b.n).slice(0, 3);
+  const T = CXV.tab;
+  let body = '';
+  if (T === 'vue') {
+    const items = [];
+    if (inact.length) items.push(`<li><span class="dot o"></span><div><b>${inact.length} élève${inact.length > 1 ? 's' : ''} sans activité depuis plus de 10 jours</b><small>${inact.slice(0, 8).map(e => esc(e.prenom)).join(', ')}${inact.length > 8 ? '…' : ''}</small></div><button class="btn ghost" type="button" data-tab="eleves">Voir</button></li>`);
+    enCours.forEach(d => { const i = dvInfo(d); items.push(`<li><span class="dot b"></span><div><b>${dvTitle(d)}</b><span class="cxp-pr"><i style="width:${i.pc}%"></i></span><small>${i.fait.length} / ${eleves.length} ont fini</small></div><button class="btn ghost" type="button" data-tab="devoirs">Détail</button></li>`) });
+    if (!eleves.length) items.push(`<li><span class="dot b"></span><div><b>Donne le code <span class="cxp-code-in">${esc(C.code)}</span> à tes élèves</b><small>Sur Carreaux, au premier passage : « Je suis dans une classe de M. Thyes ». Ceux qui ont déjà le site : menu ☰ → Moi → Ma classe.</small></div></li>`);
+    if (!items.length) items.push('<li><div><b>Rien d\'urgent</b><small>Tous les élèves sont actifs et aucun devoir n\'est en cours.</small></div></li>');
+    body = `<div class="cxp-grid"><div class="card"><p class="cxp-k">À faire maintenant</p><ul class="cxp-list">${items.join('')}</ul></div>
+      <div class="card"><p class="cxp-k">Les chapitres les moins commencés</p><ul class="cxp-list">${moins.map(m => `<li><div><b>${esc(m.c.title)}</b><small>${m.n} élève${m.n > 1 ? 's' : ''} sur ${eleves.length} ont commencé</small></div><button class="btn ghost" type="button" data-dv="${L.id}/${m.c.id}">Donner en devoir</button></li>`).join('')}</ul></div></div>`;
+  } else if (T === 'eleves') {
+    body = eleves.length ? `<div id="cxEl"></div><div class="card"><div class="c-tw"><table class="c-tab pc-tab cxp-tab"><tr><td>Élève</td><td>Dernière visite</td><td>XP</td>${chs.map(c => `<td class="cxp-th"><span>${esc(c.title)}</span></td>`).join('')}</tr>
+      ${eleves.map(e => { const a = ago(e); return `<tr class="cx-tr" data-id="${e.id}"><td><b>${esc(e.prenom)}</b>${e.bloque_jusqua && new Date(e.bloque_jusqua) > new Date() ? ' <small>(bloqué 15 min)</small>' : ''}</td><td class="${a == null || a > 10 ? 'koc' : ''}">${cxAgoTxt(a)}</td><td>${e.xp}</td>${chs.map(c => `<td>${cxDots(best(e, L.id + '/' + c.id))}</td>`).join('')}</tr>` }).join('')}</table></div>
+      <p class="hint">Clique sur un élève pour lui donner un nouveau code secret, le renommer, fusionner deux comptes ou le retirer. ★ Bronze, ★★ Argent, ★★★ Or, ◆ Diamant.</p></div>`
+      : `<div class="card"><p>Aucun élève pour l'instant. Donne le code <b class="cxp-code-in">${esc(C.code)}</b> à ta classe.</p></div>`;
+  } else {
+    body = `<form id="cxDv" class="card cx-form cx-row"><label>Chapitre<select id="cxDc">${chs.map(c => `<option value="${L.id}/${c.id}" ${CXV.chapDv === L.id + '/' + c.id ? 'selected' : ''}>${L.chapters.indexOf(c) + 1}. ${esc(c.title)}</option>`).join('')}</select></label>
       <label>Objectif<select id="cxDe">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${cxStars(n)}</option>`).join('')}</select></label>
       <label>Pour le<input id="cxDd" type="date"></label><label class="cx-wide">Consigne (facultatif)<input id="cxDt" maxlength="200" placeholder="ex. avant le contrôle de jeudi"></label>
       <button class="btn" type="submit">Donner ce devoir</button></form>
-    ${devs.length ? `<ul class="cx-dl">${devs.map(d => { const { ch } = cxChap(d.chap), fait = eleves.filter(e => best(e, d.chap) >= d.etoiles), pas = eleves.filter(e => best(e, d.chap) < d.etoiles), late = d.echeance && String(d.echeance).slice(0, 10) < tdy;
-      return `<li><div><b>${ch ? esc(ch.title) : esc(d.chap)}</b> · ${cxStars(d.etoiles)}${d.echeance ? ` · <span class="${late ? 'koc' : ''}">${cxDate(d.echeance)}</span>` : ''}${d.consigne ? `<br><small>${esc(d.consigne)}</small>` : ''}
-        <br><span class="cx-s"><b>${fait.length} / ${eleves.length}</b> ont fini${pas.length && pas.length <= 15 ? ` · pas encore : ${pas.map(e => esc(e.prenom)).join(', ')}` : ''}</span></div>
-        <button class="btn ghost cx-dx" data-id="${d.id}" type="button" title="Supprimer">Supprimer</button></li>` }).join('')}</ul>` : '<p class="hint">Aucun devoir en cours.</p>'}
-  </section>`;
-  $('#cxDv').onsubmit = async e => { e.preventDefault();
-    try { await cxDb('devoirs', { method: 'POST', body: { classe_id: C.id, chap: $('#cxDc').value, etoiles: +$('#cxDe').value, echeance: $('#cxDd').value || null, consigne: $('#cxDt').value.trim() || null } }); toast('Devoir donné'); renderProfSuivi() }
-    catch (e2) { toast('Erreur : ' + e2.message) } };
-  app.querySelectorAll('.cx-dx').forEach(b => b.onclick = async () => { if (!confirm('Supprimer ce devoir ?')) return; await cxDb('devoirs?id=eq.' + b.dataset.id, { method: 'DELETE' }); renderProfSuivi() });
-  $('#cxRen').onclick = async () => { const n = prompt('Nouveau nom du groupe', C.nom); if (!n || !n.trim()) return; await cxDb('classes?id=eq.' + C.id, { method: 'PATCH', body: { nom: n.trim().slice(0, 40) } }); renderProfSuivi() };
+      <div class="card">${devs.length ? `<ul class="cxp-list">${devs.map(d => { const i = dvInfo(d); return `<li><div><b>${dvTitle(d)}</b>${d.consigne ? `<small>${esc(d.consigne)}</small>` : ''}<span class="cxp-pr"><i style="width:${i.pc}%"></i></span>
+        <small><b>${i.fait.length} / ${eleves.length}</b> ont fini${i.pas.length ? ` · pas encore : ${i.pas.map(e => esc(e.prenom)).join(', ')}` : ''}</small></div><button class="btn ghost cx-dx" data-id="${d.id}" type="button">Supprimer</button></li>` }).join('')}</ul>` : '<p class="hint">Aucun devoir pour cette classe.</p>'}</div>`;
+  }
+  $('#cxMain').innerHTML = `<div class="card cxp-head"><div class="cxp-name"><h2>${esc(C.nom)}</h2><span class="hint">${L.label}</span></div>
+    <div class="cxp-code"><span class="hint">Code à donner</span><b>${esc(C.code)}</b><button class="btn ghost" type="button" id="cxCp">Copier</button></div>
+    <details class="cxp-set"><summary>Réglages</summary><div><button class="btn ghost" id="cxRen" type="button">Renommer</button><button class="btn ghost" id="cxDel" type="button">Supprimer la classe</button></div></details></div>
+   <div class="cxp-tiles"><div><b>${actifs} / ${eleves.length}</b><span>actifs cette semaine</span></div><div><b>${enCours.length}</b><span>devoir${enCours.length > 1 ? 's' : ''} en cours</span></div><div class="${inact.length ? 'w' : ''}"><b>${inact.length}</b><span>à relancer</span></div></div>
+   <div class="cxp-tabs" role="tablist">${[['vue', 'Vue d\'ensemble'], ['eleves', `Élèves (${eleves.length})`], ['devoirs', `Devoirs (${devs.length})`]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${T === k}" class="${T === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
+   ${body}`;
+  const M = $('#cxMain');
+  M.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { CXV.tab = b.dataset.tab; cxClasse(C, eleves, devs) });
+  M.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { CXV.tab = 'devoirs'; CXV.chapDv = b.dataset.dv; cxClasse(C, eleves, devs) });
+  $('#cxCp').onclick = () => { try { navigator.clipboard.writeText(C.code).then(() => toast('Code copié')) } catch (e) { toast(C.code) } };
+  $('#cxRen').onclick = async () => { const n = prompt('Nouveau nom de la classe', C.nom); if (!n || !n.trim()) return; await cxDb('classes?id=eq.' + C.id, { method: 'PATCH', body: { nom: n.trim().slice(0, 40) } }); renderProfSuivi() };
   $('#cxDel').onclick = async () => { if (!confirm(`Supprimer « ${C.nom} » et ses devoirs ? Les comptes des élèves restent (ils peuvent être dans d'autres groupes).`)) return; await cxDb('classes?id=eq.' + C.id, { method: 'DELETE' }); CXV.classe = null; renderProfSuivi() };
-  app.querySelectorAll('.cx-tr').forEach(tr => tr.onclick = () => cxEleve(eleves.find(e => e.id === tr.dataset.id), C, eleves, L, chs));
+  const dv = $('#cxDv');
+  if (dv) dv.onsubmit = async e => { e.preventDefault();
+    try { await cxDb('devoirs', { method: 'POST', body: { classe_id: C.id, chap: $('#cxDc').value, etoiles: +$('#cxDe').value, echeance: $('#cxDd').value || null, consigne: $('#cxDt').value.trim() || null } }); CXV.chapDv = null; toast('Devoir donné'); renderProfSuivi() }
+    catch (e2) { toast('Erreur : ' + e2.message) } };
+  M.querySelectorAll('.cx-dx').forEach(b => b.onclick = async () => { if (!confirm('Supprimer ce devoir ?')) return; await cxDb('devoirs?id=eq.' + b.dataset.id, { method: 'DELETE' }); renderProfSuivi() });
+  M.querySelectorAll('.cx-tr').forEach(tr => tr.onclick = () => cxEleve(eleves.find(e => e.id === tr.dataset.id), C, eleves, L, chs));
 }
 
 function cxEleve(e, C, eleves, L, chs) {
