@@ -68,7 +68,7 @@ let veille;async function eveil(){try{if(document.visibilityState==='visible')ve
 async function lance(){
  if(!ok){msg.innerHTML='Ce diaporama est dans l’espace prof.<a href="../../#prof-diapos">Ouvrir l’espace prof</a>';return}
  try{const r=await fetch(id+'.json');if(!r.ok)throw 0;D=await r.json()}catch(e){msg.innerHTML='Impossible de charger ce diaporama. Vérifie la connexion, puis recharge la page.<a href="../../#prof-diapos">Retour aux diaporamas</a>';return}
- document.title=D.titre+', diaporama';$('#v-css').textContent=D.css;
+ document.title=D.titre+', diaporama';[...new Set((D.s.join('').match(/img\/[\w-]+\.webp/g)||[]))].forEach(u=>{const i=new Image();i.src=u});$('#v-css').textContent=D.css;
  let n=0;try{n=+sessionStorage.getItem('diapo-'+id)||0}catch(e){}
  try{await Promise.race([Promise.all([document.fonts.load('700 84px Caveat'),document.fonts.load('400 40px Inter'),document.fonts.load('700 40px Inter')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  msg.hidden=true;scene.hidden=barre.hidden=false;taille();va(Math.min(n,D.s.length-1));bouge();eveil();
