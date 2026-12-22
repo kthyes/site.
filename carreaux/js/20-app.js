@@ -364,14 +364,20 @@ function chapsHTML(L){
 function renderHome(){
   if(!S.name&&!cxIn())return renderAccueil();
   const id=NIV(),L=LEVELS.find(l=>l.id===id),cls=cxIn()&&CX.classes&&CX.classes.length?CX.classes.map(c=>c.nom).join(', '):'';
-  app.innerHTML=`<section class="hero hero-s">${SKY}<div><h1>Salut ${esc(S.name||(cxIn()&&CX.prenom)||'')}${TTL()?`<span class="me-ttl">${esc(TTL())}</span>`:''} !</h1>
+  const top=`<section class="hero hero-s">${SKY}<div><h1>Salut ${esc(S.name||(cxIn()&&CX.prenom)||'')}${TTL()?`<span class="me-ttl">${esc(TTL())}</span>`:''} !</h1>
     <a class="lv-chip" href="#cahiers">${cls?esc(cls)+' · ':''}${L?`cahier de ${L.label} · changer`:'choisis ton niveau'}</a>
     <p class="sky-hint">Psst : l'avion suit ta souris ou ton doigt. Touche le ciel pour un looping.</p></div></section>
-  <section class="sec"><h2>À faire aujourd'hui</h2><div class="todo" id="todo">${todoHTML()}</div><div id="defiWrap" class="defi-wrap" hidden><div class="card defi" id="defi"></div></div></section>
-  ${L?chapsHTML(L):`<section class="sec"><h2>Choisis ton niveau</h2><div class="lv-pick">${LEVELS.filter(l=>ready(l).length).map(l=>`<button type="button" class="lv-o" data-l="${l.id}" style="--c:${l.hex}"><span>${l.label}</span></button>`).join('')}</div></section>`}`;
+  <section class="sec"><h2>À faire aujourd'hui</h2><div class="todo" id="todo">${todoHTML()}</div><div id="defiWrap" class="defi-wrap" hidden><div class="card defi" id="defi"></div></div></section>`;
+  if(L){
+    renderLevel(L);
+    const cr=app.querySelector('.crumb');if(cr)cr.remove();
+    app.insertAdjacentHTML('afterbegin',top+'<div class="home-lvl"></div>');
+  }else app.innerHTML=top+`<section class="sec"><h2>Choisis ton niveau</h2><div class="lv-pick">${LEVELS.filter(l=>ready(l).length).map(l=>`<button type="button" class="lv-o" data-l="${l.id}" style="--c:${l.hex}"><span>${l.label}</span></button>`).join('')}</div></section>`;
   bindTodo();
   app.querySelectorAll('button.lv-o').forEach(b=>b.onclick=()=>{S.niv=b.dataset.l;save();renderHome()});
-  homeSky();setTimeout(()=>{const n=S.badges.length;checkBadges();if(S.badges.length!==n)renderHome()},400);
+  homeSky();
+  if(L){if(!flightMap(L)){levelMap(L);scrollPlane()}}
+  setTimeout(()=>{const n=S.badges.length;checkBadges();if(S.badges.length!==n)renderHome()},400);
 }
 
 /* ---------- choisir son cahier ---------- */
