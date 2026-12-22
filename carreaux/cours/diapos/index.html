@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Diaporama, espace prof de Carreaux</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+@font-face{font-family:'Caveat';font-weight:700;src:url(polices/caveat-latin-700-normal.woff2)}
+@font-face{font-family:'Inter';font-weight:400;src:url(polices/inter-latin-400-normal.woff2)}
+@font-face{font-family:'Inter';font-weight:500;src:url(polices/inter-latin-500-normal.woff2)}
+@font-face{font-family:'Inter';font-weight:600;src:url(polices/inter-latin-600-normal.woff2)}
+@font-face{font-family:'Inter';font-weight:700;src:url(polices/inter-latin-700-normal.woff2)}
+@font-face{font-family:'Inter';font-weight:800;src:url(polices/inter-latin-800-normal.woff2)}
+*{margin:0}
+html,body{height:100%;overflow:hidden;background:#0B0B0B}
+body{font:32px/1.2 Inter,Arial,sans-serif}
+#scene{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#F7F6F0}
+#scene>section{width:1920px;height:1080px;overflow:hidden;box-sizing:border-box;position:absolute;left:0;top:0;isolation:isolate}
+#scene aside{display:none}
+#scene h1{font-size:96px;font-weight:600}#scene h2{font-size:64px;font-weight:600}#scene h3{font-size:44px;font-weight:600}
+#scene>section.av{animation:av .42s ease-out}#scene>section.ar{animation:ar .42s ease-out}
+@keyframes av{from{transform:translateX(100%)}}@keyframes ar{from{transform:translateX(-100%)}}
+#v-noir{position:fixed;inset:0;background:#000}
+#v-barre{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:12px;background:rgba(11,11,11,.86);color:#fff;font:600 15px/1 Inter,Arial,sans-serif;transition:opacity .25s}
+#v-barre.off{opacity:0;pointer-events:none}
+#v-barre button,#v-barre a{all:unset;box-sizing:border-box;cursor:pointer;height:40px;min-width:40px;padding:0 12px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+#v-barre button:hover,#v-barre a:hover{background:rgba(255,255,255,.16)}
+#v-barre button:focus-visible,#v-barre a:focus-visible{outline:2px solid #fff}
+#v-num{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+#v-plan{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:min(440px,92vw);max-height:70vh;overflow:auto;background:#fff;color:#16302A;border-radius:12px;padding:8px;font:500 16px/1.3 Inter,Arial,sans-serif}
+#v-plan button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:11px 12px;border-radius:8px}
+#v-plan button:hover,#v-plan button:focus-visible{background:#E6F2EC}
+#v-msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font:500 19px/1.5 Inter,Arial,sans-serif;text-align:center;padding:24px}
+#v-msg a{color:#fff}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){#scene>section{animation:none!important}}
+</style>
+<style id="v-css"></style>
+</head>
+<body>
+<div id="scene" hidden></div>
+<div id="v-noir" hidden></div>
+<div id="v-plan" hidden></div>
+<div id="v-barre" hidden>
+  <a href="../../#prof-diapos" title="Retour aux diaporamas" aria-label="Retour aux diaporamas">✕</a>
+  <button id="prec" type="button" aria-label="Précédent">‹</button><span id="v-num"></span><button id="suiv" type="button" aria-label="Suivant">›</button>
+  <button id="bplan" type="button">Escales</button>
+  <button id="plein" type="button">Plein écran</button>
+</div>
+<div id="v-msg">Chargement…</div>
+<script>
+const $=s=>document.querySelector(s),scene=$('#scene'),barre=$('#v-barre'),msg=$('#v-msg'),plan=$('#v-plan'),noir=$('#v-noir');
+const id=(location.search.match(/[?&]d=([a-z0-9-]+)/)||[])[1]||'';
+let ok=false;try{ok=localStorage.getItem('carreaux_prof')==='1'}catch(e){}
+let D,i=0,pas=0,F=[],T;
+const taille=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);scene.style.transform=`scale(${k}) translate(-50%,-50%)`};
+const garde=()=>{try{sessionStorage.setItem('diapo-'+id,i)}catch(e){}};
+function va(n,sens,fini){if(n<0||n>=D.s.length)return;i=n;scene.innerHTML=D.s[i];const s=scene.firstElementChild;if(sens)s.classList.add(sens>0?'av':'ar');
+ F=[...s.querySelectorAll('.fragment')];pas=fini?F.length:0;peint();garde()}
+function peint(){F.forEach((f,k)=>{f.classList.toggle('visible',k<pas);f.classList.toggle('current-fragment',k===pas-1)});$('#v-num').textContent=(i+1)+' / '+D.s.length}
+function suiv(){if(!noir.hidden){noir.hidden=true;return}if(pas<F.length){pas++;peint()}else va(i+1,1)}
+function prec(){if(!noir.hidden){noir.hidden=true;return}if(pas>0){pas--;peint()}else va(i-1,-1,true)}
+function plein(){const d=document,e=d.documentElement;(d.fullscreenElement||d.webkitFullscreenElement)?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen||(()=>{})).call(e)}
+function bouge(){barre.classList.remove('off');document.body.style.cursor='';clearTimeout(T);T=setTimeout(()=>{if(!plan.hidden||barre.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))return;barre.classList.add('off');document.body.style.cursor='none'},2200)}
+let veille;async function eveil(){try{if(document.visibilityState==='visible')veille=await navigator.wakeLock.request('screen')}catch(e){}}
+async function lance(){
+ if(!ok){msg.innerHTML='Ce diaporama est dans l’espace prof.<a href="../../#prof-diapos">Ouvrir l’espace prof</a>';return}
+ try{const r=await fetch(id+'.json');if(!r.ok)throw 0;D=await r.json()}catch(e){msg.innerHTML='Impossible de charger ce diaporama. Vérifie la connexion, puis recharge la page.<a href="../../#prof-diapos">Retour aux diaporamas</a>';return}
+ document.title=D.titre+', diaporama';$('#v-css').textContent=D.css;
+ let n=0;try{n=+sessionStorage.getItem('diapo-'+id)||0}catch(e){}
+ try{await Promise.race([Promise.all([document.fonts.load('700 84px Caveat'),document.fonts.load('400 40px Inter'),document.fonts.load('700 40px Inter')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ msg.hidden=true;scene.hidden=barre.hidden=false;taille();va(Math.min(n,D.s.length-1));bouge();eveil();
+ const doc=new DOMParser();D.s.forEach((h,k)=>{const s=doc.parseFromString(h,'text/html').body.firstElementChild,t=s.querySelector('.a2')&&s.querySelector('.a3')?s.querySelector('.a2').textContent+' : '+s.querySelector('.a3').textContent:k===0?'Début':s.id==='je-retiens'?'Atterrissage : je retiens':s.id==='exercices'?'Exercices':'';if(!t)return;const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{plan.hidden=true;b.blur();va(k,k>=i?1:-1);bouge()};plan.append(b)});
+ addEventListener('resize',taille);addEventListener('mousemove',bouge);document.addEventListener('visibilitychange',eveil);
+ scene.onclick=()=>{if(!plan.hidden){plan.hidden=true;return}suiv()};noir.onclick=()=>{noir.hidden=true};document.body.addEventListener('click',e=>{if(e.target===document.body)suiv()});
+ $('#prec').onclick=e=>{prec();e.currentTarget.blur()};$('#suiv').onclick=e=>{suiv();e.currentTarget.blur()};$('#plein').onclick=e=>{plein();e.currentTarget.blur()};$('#bplan').onclick=e=>{plan.hidden=!plan.hidden;e.currentTarget.blur()};
+ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+  if((k===' '||k==='Enter')&&e.target.closest&&e.target.closest('button,a'))return;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();suiv()}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prec()}
+  else if(k==='Home')va(0,-1);else if(k==='End')va(D.s.length-1,1)
+  else if(k==='f'||k==='F')plein();else if(k==='b'||k==='B'||k==='.')noir.hidden=!noir.hidden;else if(k==='Escape')plan.hidden=true});
+ let x0=null;scene.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});scene.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){e.preventDefault();dx<0?suiv():prec()}});
+}
+lance();
+</script>
+</body>
+</html>

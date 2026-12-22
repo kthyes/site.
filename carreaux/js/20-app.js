@@ -564,10 +564,16 @@ document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.c
 
 /* ---------- Espace prof : mot de passe + suivi de classe ---------- */
 const PROF_H=1027348691,profOk=()=>{try{return localStorage.getItem('carreaux_prof')==='1'}catch(e){return!!window._profOk}};
-const profTabs=on=>`<div class="c-seg prof-tabs"><a href="#prof" class="${on==='fiches'?'on':''}">Fiches d'exercices</a>${typeof cxOn==='function'&&cxOn()?`<a href="#prof-suivi" class="${on==='suivi'?'on':''}">Classes en ligne</a>`:''}<a href="#prof-classe" class="${on==='classe'?'on':''}">Suivi par codes</a><a href="#prof-eval" class="${on==='eval'?'on':''}">Évaluations</a><a href="#projo" class="${on==='projo'?'on':''}">Projection</a></div>`;
+const profTabs=on=>`<div class="c-seg prof-tabs"><a href="#prof" class="${on==='fiches'?'on':''}">Fiches d'exercices</a>${typeof cxOn==='function'&&cxOn()?`<a href="#prof-suivi" class="${on==='suivi'?'on':''}">Classes en ligne</a>`:''}<a href="#prof-classe" class="${on==='classe'?'on':''}">Suivi par codes</a><a href="#prof-eval" class="${on==='eval'?'on':''}">Évaluations</a><a href="#prof-diapos" class="${on==='diapos'?'on':''}">Diaporamas</a><a href="#projo" class="${on==='projo'?'on':''}">Projection</a></div>`;
 function profLock(next){app.innerHTML=`<a class="crumb" href="#">Accueil</a><section class="card prof-ui" style="max-width:520px"><h1>Espace prof</h1><p class="hint">Cet espace est réservé à M. Thyes : il contient les corrigés des fiches.</p>
  <form id="pfLock" class="restore"><label for="pfPw">Mot de passe</label><div class="row"><input id="pfPw" type="password" autocomplete="current-password"><button class="btn" type="submit">Entrer</button></div><p class="err" id="pfErr"></p></form></section>`;
  $('#pfLock').onsubmit=e=>{e.preventDefault();if(hashStr('carreaux|'+$('#pfPw').value.trim().toLowerCase())===PROF_H){try{localStorage.setItem('carreaux_prof','1')}catch(e){window._profOk=1}next()}else{$('#pfErr').textContent='Mot de passe incorrect.';$('#pfPw').select()}};$('#pfPw').focus()}
+/* diaporamas de cours : cours/diapos/<niveau>-<n°>.json, lus par cours/diapos/index.html (réservés au mode prof) */
+const DIAPOS={'4e':[['Les Nombres relatifs','Antarctique, Pacifique, Népal, Tokyo'],['Les Fractions','Le Caire, Agra, Sydney, Islande'],['Les Puissances','Agra, Kyoto, Syracuse, New York, l\'espace'],['L\'Arithmétique','Londres, Paris, Göttingen, Amsterdam'],['Les Expressions littérales','New York, Grand Canyon, San Francisco, Hawaï'],['Les Équations','Lyon, Chamonix, Strasbourg, Mont-Saint-Michel, Provence'],['Angles et parallélisme','Saint-Étienne : le stade, le tramway, les crassiers'],['Le Théorème de Pythagore','Samos, Italie du Sud, Rome, Venise, Pise'],['Le Théorème de Thalès','Milet, Gizeh, Marseille, le Pilat'],['Translations et rotations','Grenade, La Mancha, Lisbonne'],['Pyramides et cônes','Paris, Auvergne, Nice'],['La Proportionnalité','Agra, Népal, Hong Kong, Sydney, Tokyo'],['Les Statistiques','Londres, Stonehenge, Édimbourg, Loch Ness'],['Les Probabilités','Saint-Étienne : Jean-Jaurès, la vogue, le Pilat, Châteaucreux']]};
+function renderProfDiapos(){if(!profOk())return profLock(renderProfDiapos);
+ app.innerHTML=`<a class="crumb" href="#">Accueil</a>${profTabs('diapos')}<section class="prof-ui card"><h1>Diaporamas de cours</h1>
+ <p class="hint">Un clic ou la flèche → fait avancer. F : plein écran. B : écran noir. Les élèves ne voient pas cette page.</p>
+ ${Object.entries(DIAPOS).map(([n,l])=>`<h2 class="h2s">${n==='4e'?'4ème':n}</h2><ol class="dpo">${l.map(([t,v],k)=>`<li><a href="cours/diapos/?d=${n}-${k+1}"><b>${k+1}. ${t}</b><small>${v}</small></a></li>`).join('')}</ol>`).join('')}</section>`}
 function renderProf(){if(!profOk())return profLock(renderProf);renderProfFiches()}
 function parseCodes(txt){const out=[],seen={};txt.split(/\n+/).map(l=>l.trim()).filter(Boolean).forEach(line=>{const t=line.split(/\s+/);let c=null;
   for(let k=t.length;k>=1&&!c;k--){c=readCode(t.slice(t.length-k).join(''))}
@@ -658,6 +664,7 @@ function route(){
   keyHandler=null;app.classList.remove('has-plane');const h=location.hash.slice(1);let m;
   if(h==='bilan'){renderMe();return renderBilan()}
   if(h==='prof'){renderMe();return renderProf()}
+  if(h==='prof-diapos'){renderMe();return renderProfDiapos()}
   if(h==='prof-classe'){renderMe();return renderProfClasse()}
   if(h==='prof-suivi'){renderMe();if(typeof renderProfSuivi!=='function')return renderHome();return renderProfSuivi()}
   if(h==='prof-eval'){renderMe();if(!profOk())return profLock(renderProfEval);return renderProfEval()}
