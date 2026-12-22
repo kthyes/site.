@@ -155,7 +155,7 @@ function renderMe(){
   <span class="pill" title="Jours d'affilée"><span class="flame ${st?'':'off'}">${FLAME}</span>${st}</span>
   <span class="pill" title="${S.xp} XP">Niv. ${lvl}<span class="bar"><i style="width:${p}%"></i></span></span>
   <a class="pill cr-pill" href="#hangar" title="Tes crédits : ouvre ton hangar"><span aria-hidden="true">✦</span>${Math.max(0,credits())}</a>
-  <button type="button" class="burger-b" id="burgerB" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mpanel"><span></span></button>`;renderNav();
+  <button type="button" class="burger-b" id="burgerB" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mpanel"><span></span></button>`;renderNav();renderBnav();
 }
 const stars=(n,max=3)=>`<span class="stars" aria-label="${n} étoile${n>1?'s':''} sur ${max}">${Array.from({length:max},(_,i)=>`<span class="st ${i<n?'on':''}">★</span>`).join('')}</span>`;
 
@@ -300,33 +300,110 @@ function renderAvent(open){
 function defiOfDay(){
   const r=mulberry(hashStr(today()));const L=pick(r,LEVELS);const ch=pick(r,ready(L));return{L,ch,q:ch.gen(r)};
 }
+/* ---------- icônes au trait (même famille que l'avion) ---------- */
+const ICO={home:'<path d="M4 11l8-6 8 6v8h-5v-5h-6v5H4z"/>',grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
+ plane:'<path d="M3 12l18-7-7 16-2.5-6.5z"/><path d="M11.5 14.5L21 5"/>',me:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-5.5 7-5.5s6.2 1.7 7 5.5"/>',
+ excl:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.2"/>',spark:'<path d="M12 3l1.8 5.6L19.5 10l-5.7 1.6L12 17l-1.8-5.4L4.5 10l5.7-1.4z"/>',
+ redo:'<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19.5 4v4h-4"/>',play:'<path d="M8 5.5l10.5 6.5L8 18.5z"/>',tree:'<path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v4"/>',
+ chart:'<path d="M4 19h16"/><path d="M6 16l4-5 3 3 5-7"/>',medal:'<circle cx="12" cy="14" r="5"/><path d="M8.5 4h7l-2 5.5h-3z"/>',
+ group:'<circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M14.5 15.2c2.6-.5 5 .9 5.8 3.8"/>',
+ save:'<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 17v2h14v-2"/>',mail:'<rect x="3.5" y="6" width="17" height="12" rx="1.5"/><path d="M4 7l8 6 8-6"/>',
+ pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>'};
+const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
+const cxIn=()=>typeof CX!=='undefined'&&!!CX.token;
+const NIV=()=>{const c=cxIn()&&CX.classes&&CX.classes[0];const id=S.niv||(c&&c.niveau)||S.lastL||'';return LEVELS.find(l=>l.id===id&&ready(l).length)?id:''};
+const PARENTS=`<p class="pa-line">Parent d'élève ? Une question : écrivez-moi à <a href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent("[Carreaux] Message d'un parent")}">kilian.thyes.maths@gmail.com</a></p>`;
+const SKY=`<div class="hero-sky" id="heroSky" aria-hidden="true"><svg><path class="hs-trail" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round" opacity=".38"/><g class="hs-plane"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4"/></g></svg></div>`;
+
+/* ---------- premier passage ---------- */
+function renderAccueil(){
+  const on=typeof cxOn==='function'&&cxOn();
+  app.innerHTML=`<section class="hero hero-s">${SKY}<div><h1>Bienvenue sur Carreaux !</h1><p class="sig">Le site de maths de M. Thyes</p>
+    <p class="sky-hint">Psst : l'avion suit ta souris ou ton doigt. Touche le ciel pour un looping.</p><p class="lead">Une seule question pour commencer :</p></div></section>
+  <section class="sec onb">
+    ${on?`<details class="card onb-c" open><summary><b>Je suis dans une classe de M. Thyes</b><span>J'entre le code donné en classe : mes devoirs et ma progression me suivent sur tous mes appareils.</span></summary><div id="cxCard" data-onb="1"></div></details>`:''}
+    <details class="card onb-c" ${on?'':'open'}><summary><b>Je viens juste m'entraîner</b><span>Je choisis mon niveau, sans compte.</span></summary>
+      <form id="nameForm" class="cx-form"><label>Ton prénom ou ton pseudo<input id="nm" maxlength="18" autocomplete="off" required></label>
+      <div class="lab-s">Ton niveau</div><div class="lv-pick">${LEVELS.filter(l=>ready(l).length).map((L,i)=>`<label class="lv-o" style="--c:${L.hex}"><input type="radio" name="lv" value="${L.id}" ${i===0?'required':''}><span>${L.label}</span></label>`).join('')}</div>
+      <button class="btn" type="submit">C'est parti</button><small class="hint">Ton prénom reste sur ton appareil.</small></form></details>
+    ${PARENTS}</section>`;
+  $('#nameForm').onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim(),l=app.querySelector('input[name=lv]:checked');if(!v||!l)return;S.name=v;S.niv=l.value;S.lastL=l.value;save();renderMe();renderHome();window.scrollTo(0,0)};
+  if(typeof cxHome==='function')cxHome();
+  homeSky();
+}
+
+/* ---------- accueil : à faire + mes chapitres ---------- */
+function todoItems(){
+  const it=[],td=today();
+  if(cxIn())(CX.devoirs||[]).forEach(d=>{const [l,c]=String(d.chap).split('/'),L=LEVELS.find(x=>x.id===l),ch=L&&L.chapters.find(x=>x.id===c&&x.gen);if(!ch)return;
+    const b=S.best[d.chap]||0,ok=b>=d.etoiles,e=d.echeance&&String(d.echeance).slice(0,10),late=!ok&&e&&e<td;
+    const when=e?new Date(e+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
+    it.push({k:ok?'check':'excl',cls:ok?'t-done':late?'t-late':'t-dv',t:`Devoir : ${esc(ch.title)} ${'★'.repeat(Math.min(d.etoiles,3))}${d.etoiles===4?' ◆':''}`,
+      s:ok?'Fait, bravo !':`${when?(late?'était pour '+when:'pour '+when):''}${when?' · ':''}${b?`il te manque ${d.etoiles-b} étoile${d.etoiles-b>1?'s':''}`:'pas encore commencé'}${d.consigne?' · '+esc(d.consigne):''}`,
+      href:`#lecon-${L.id}-${ch.id}`,ok})});
+  if(aventOn()){const D=new Date().getDate(),done=(S[avKey()]||[]).includes(D);it.push({k:done?'check':'tree',cls:done?'t-done':'t-av',t:'Calendrier de l\'Avent',s:done?`case du ${D} ouverte, à demain !`:`la case du ${D} t'attend · +5 crédits`,btn:'defi',ok:done})}
+  else{const done=S.defiDay===td;it.push({k:done?'check':'spark',cls:done?'t-done':'t-df',t:'Défi du jour',s:done?(S.defiOk?'réussi, à demain !':'raté, un nouveau défi demain'):'une question · +5 crédits',btn:'defi',ok:done})}
+  const due=dueList();if(due.length){const n=[...new Set(due.map(k=>findSk(k).sk.t))];it.push({k:'redo',cls:'t-rv',t:`À revoir : ${due.length} compétence${due.length>1?'s':''}`,s:esc(n.slice(0,2).join(', '))+(n.length>2?'…':''),btn:'rv'})}
+  const L=LEVELS.find(l=>l.id===S.lastL),ch=L&&L.chapters.find(c=>c.id===S.lastCh&&c.gen);
+  if(ch&&!it.some(x=>x.href===`#lecon-${L.id}-${ch.id}`))it.push({k:'play',cls:'t-rs',t:`Reprendre : ${esc(ch.title)}`,s:`cahier de ${L.label}`,href:`#lecon-${L.id}-${ch.id}`});
+  return it.sort((a,b)=>(a.ok?1:0)-(b.ok?1:0));
+}
+function todoHTML(){
+  return todoItems().map(x=>{const inner=`<span class="td-i ${x.cls}">${ic(x.k)}</span><span class="td-t"><b>${x.t}</b><small>${x.s}</small></span><span class="td-go" aria-hidden="true">›</span>`;
+    return x.href?`<a class="td ${x.ok?'ok':''}" href="${x.href}">${inner}</a>`:`<button type="button" class="td ${x.ok?'ok':''}" data-act="${x.btn}">${inner}</button>`}).join('');
+}
+function bindTodo(){
+  app.querySelectorAll('.td[data-act]').forEach(b=>b.onclick=()=>{if(b.dataset.act==='rv')return startReview();const w=$('#defiWrap');if(!w)return;w.hidden=!w.hidden;if(!w.hidden){renderDefi();w.scrollIntoView({behavior:'smooth',block:'start'})}});
+}
+function chapsHTML(L){
+  const chs=L.chapters,go=chs.filter(c=>c.gen),started=go.filter(c=>(S.best[L.id+'/'+c.id]||0)>0).length;
+  return`<section class="sec" style="--c:${L.hex}"><div class="ch-h"><h2>Mes chapitres de ${L.label}</h2><a class="lnk" href="#niveau-${L.id}">Le cahier complet ›</a></div>
+  <div class="ch-bar"><i style="width:${go.length?Math.round(100*started/go.length):0}%"></i></div><p class="hint">${started} chapitre${started>1?'s':''} commencé${started>1?'s':''} sur ${go.length}</p>
+  <div class="ch-list">${chs.map((c,i)=>{const b=S.best[L.id+'/'+c.id]||0;return c.gen?`<a class="ch-r" href="#lecon-${L.id}-${c.id}"><span class="ch-n">${i+1}</span><span class="ch-t">${esc(c.title)}</span>${pal(c,b)}</a>`:`<div class="ch-r off"><span class="ch-n">${i+1}</span><span class="ch-t">${esc(c.title)}</span><small>bientôt</small></div>`}).join('')}</div></section>`;
+}
 function renderHome(){
-  const nb=S.badges.length,st=shownStreak();
-  app.innerHTML=`
-  <section class="hero">
-    <div class="hero-sky" id="heroSky" aria-hidden="true"><svg><path class="hs-trail" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 8" stroke-linecap="round" opacity=".38"/><g class="hs-plane"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4"/></g></svg></div>
-    <div>
-      <h1>Les maths, un carreau à la fois.</h1>
-      <p class="sig">Le site de M. Thyes, professeur de maths</p>
-      <p class="sky-hint">Psst : l'avion suit ta souris ou ton doigt. Touche le ciel pour un looping.</p>
-      ${S.name?`<p class="lead">Salut ${esc(S.name)}${TTL()?`<span class="me-ttl">${esc(TTL())}</span>`:''} ! Un défi par jour suffit pour faire grimper ta série.</p>
-      <div class="stats"><div class="stat"><b>${st}</b><span>jour${st>1?'s':''} d'affilée</span></div><div class="stat"><b>${S.xp}</b><span>XP</span></div><div class="stat"><b>${nb}/${BADGES.length}</b><span>badges</span></div></div><a class="btn ghost" href="#bilan" style="margin-top:22px">Voir mon bilan</a>`
-      :`<p class="lead">Un défi chaque jour, des exercices qui se corrigent tout seuls, et ta progression qui grimpe.</p>
-      <form class="name-form" id="nameForm"><label for="nm">Écris ton prénom ou ton pseudo</label><div class="row"><input id="nm" maxlength="18" autocomplete="off" required><button class="btn" type="submit">C'est parti</button></div><small>Il s'affiche sur tes cahiers. Il reste sur ton appareil.</small></form>`}
-    </div>
-  </section>
-  ${(()=>{const L=LEVELS.find(l=>l.id===S.lastL),ch=L&&L.chapters.find(c=>c.id===S.lastCh&&c.gen);if(!ch)return'';const b=S.best[L.id+'/'+ch.id]||0;return`<section class="sec"><a class="card resume" href="#lecon-${L.id}-${ch.id}" style="--c:${L.hex}"><span class="rs-k">Reprendre là où tu t'es arrêté</span><b>${esc(ch.title)}</b><span class="rs-m">Cahier de ${L.label} ${pal(ch,b)}</span></a></section>`})()}
-  <div id="cxDevoirs"></div>
-  <section class="sec defi-sec"><div class="card defi" id="defi"></div></section>
-  ${(()=>{const d=dueList();if(!d.length)return'';const names=[...new Set(d.map(k=>findSk(k).sk.t))];return`<section class="sec"><div class="card review"><h2>À revoir aujourd'hui</h2><p>${d.length} compétence${d.length>1?'s':''} à retravailler : ${names.slice(0,3).join(', ')}${names.length>3?'…':''}.</p><button class="btn" type="button" id="rv">Commencer mes révisions</button></div></section>`})()}
-  <section class="sec" id="cahiers"><svg class="rt-svg" aria-hidden="true"><path class="rt-trail" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" opacity="0"/><g class="rt-plane"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.8"/></g></svg><span class="rt-lab" aria-hidden="true"></span><h2>Choisis ton cahier</h2><div class="cyc"><h3>Collège</h3><span>de la 6e à la 3e</span></div><div class="covers">${LEVELS.filter(L=>L.cycle!=='lycee').map(coverHTML).join('')}</div><div class="cyc"><h3>Lycée</h3><span>seconde et spé maths de première</span></div><div class="covers">${LEVELS.filter(L=>L.cycle==='lycee').map(coverHTML).join('')}</div></section>
-  <section class="sec"><div class="card parents"><svg class="pa-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="38" height="27" rx="4" fill="none" stroke="var(--ink)" stroke-width="2.4"/><path d="M6 13 L24 27 L42 13" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg><div><h2>Parents : une question ? Écrivez-moi</h2><p>Vous êtes parent d'un élève ? Pour une question sur Carreaux, sur le travail de votre enfant en mathématiques ou sur une difficulté particulière, n'hésitez pas à m'écrire. Je réponds personnellement.</p><p class="pa-mail"><a href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Message d\'un parent')}">kilian.thyes.maths@gmail.com</a></p><p class="pa-sig">M. Thyes, professeur de mathématiques</p></div></div></section><section class="sec"><a class="card hg-teaser" href="#hangar"><svg viewBox="-6 -6 92 52" aria-hidden="true"><path d="${PLP}" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4"/></svg><span><b>Ton hangar</b><span>Tu as ${credits()} crédits. Change la forme de ton avion, sa couleur, sa traînée, l'effet quand tu réussis et le fond du site.</span></span></a></section>
-  <section class="sec"><details class="bd-det"><summary><h2>Tes badges <small>${nb} / ${BADGES.length}</small></h2></summary><div class="badges">${BADGES.map(b=>{const has=S.badges.includes(b.id);return`<div class="badge ${has?'':'locked'}" style="--bc:${b.c}"><span class="disc" aria-hidden="true">${b.g}</span><b>${b.t}</b><span>${b.d}</span></div>`}).join('')}</div></details></section>${saveHTML()}<section class="card contact"><div><h2>Une erreur ? Une idée ?</h2><p>Une correction fausse, un exercice mal posé, une idée pour le site : écris-moi, je lis tout.</p></div><div class="cta-row"><a class="btn ghost" href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Erreur')}">Signaler une erreur</a><a class="btn ghost" href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Idée')}">Proposer une idée</a></div></section>`;
+  if(!S.name&&!cxIn())return renderAccueil();
+  const id=NIV(),L=LEVELS.find(l=>l.id===id),cls=cxIn()&&CX.classes&&CX.classes.length?CX.classes.map(c=>c.nom).join(', '):'';
+  app.innerHTML=`<section class="hero hero-s">${SKY}<div><h1>Salut ${esc(S.name||(cxIn()&&CX.prenom)||'')}${TTL()?`<span class="me-ttl">${esc(TTL())}</span>`:''} !</h1>
+    <a class="lv-chip" href="#cahiers">${cls?esc(cls)+' · ':''}${L?`cahier de ${L.label} · changer`:'choisis ton niveau'}</a>
+    <p class="sky-hint">Psst : l'avion suit ta souris ou ton doigt. Touche le ciel pour un looping.</p></div></section>
+  <section class="sec"><h2>À faire aujourd'hui</h2><div class="todo" id="todo">${todoHTML()}</div><div id="defiWrap" class="defi-wrap" hidden><div class="card defi" id="defi"></div></div></section>
+  ${L?chapsHTML(L):`<section class="sec"><h2>Choisis ton niveau</h2><div class="lv-pick">${LEVELS.filter(l=>ready(l).length).map(l=>`<button type="button" class="lv-o" data-l="${l.id}" style="--c:${l.hex}"><span>${l.label}</span></button>`).join('')}</div></section>`}`;
+  bindTodo();
+  app.querySelectorAll('button.lv-o').forEach(b=>b.onclick=()=>{S.niv=b.dataset.l;save();renderHome()});
+  homeSky();setTimeout(()=>{const n=S.badges.length;checkBadges();if(S.badges.length!==n)renderHome()},400);
+}
+
+/* ---------- choisir son cahier ---------- */
+function renderCahiers(){
+  app.innerHTML=`<a class="crumb" href="#">Accueil</a><section class="sec" id="cahiers"><svg class="rt-svg" aria-hidden="true"><path class="rt-trail" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" opacity="0"/><g class="rt-plane"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.8"/></g></svg><span class="rt-lab" aria-hidden="true"></span><h1>Choisis ton cahier</h1><p class="hint">Celui que tu choisis s'affiche sur ton accueil.</p><div class="cyc"><h3>Collège</h3><span>de la 6e à la 3e</span></div><div class="covers">${LEVELS.filter(L=>L.cycle!=='lycee').map(coverHTML).join('')}</div><div class="cyc"><h3>Lycée</h3><span>seconde et spé maths de première</span></div><div class="covers">${LEVELS.filter(L=>L.cycle==='lycee').map(coverHTML).join('')}</div></section>`;
+  app.querySelectorAll('#cahiers a[href^="#niveau-"]').forEach(a=>a.addEventListener('click',()=>{S.niv=a.getAttribute('href').slice(8);save()}));
+  homeRoute();
+}
+
+/* ---------- Moi ---------- */
+function renderMoi(){
+  const nb=S.badges.length,cls=cxIn()&&CX.classes&&CX.classes.length?CX.classes.map(c=>c.nom).join(', '):'',on=typeof cxOn==='function'&&cxOn();
+  const row=(href,k,t,s)=>`<a class="td" href="${href}"><span class="td-i">${ic(k)}</span><span class="td-t"><b>${t}</b><small>${s}</small></span><span class="td-go" aria-hidden="true">›</span></a>`;
+  app.innerHTML=`<section class="sec moi"><h1>Moi</h1><p class="hint">${esc(S.name||'')}${cls?' · '+esc(cls):''} · niveau ${Math.floor(S.xp/100)+1} · ${S.xp} XP</p>
+   <div class="todo">${row('#bilan','chart','Mon bilan','mes points forts, ce que je dois revoir')}${row('#m-badges','medal','Mes badges',`${nb} sur ${BADGES.length}`)}
+   ${on?row('#classe','group','Ma classe',cxIn()?esc(cls)+' · rejoindre un autre groupe':'rejoindre ma classe avec le code de M. Thyes'):''}
+   ${row('#sauvegarde','save','Ma sauvegarde',cxIn()?'enregistrée en ligne':'mon code pour changer d\'appareil')}${row('#m-nom','pen','Mon prénom',esc(S.name||'à choisir'))}${row('#m-contact','mail','Une erreur ? Une idée ?','écrire à M. Thyes')}</div></section>
+  <section class="sec" id="m-badges"><h2>Mes badges <small>${nb} / ${BADGES.length}</small></h2><div class="badges">${BADGES.map(b=>{const has=S.badges.includes(b.id);return`<div class="badge ${has?'':'locked'}" style="--bc:${b.c}"><span class="disc" aria-hidden="true">${b.g}</span><b>${b.t}</b><span>${b.d}</span></div>`}).join('')}</div></section>
+  ${saveHTML()}
+  <section class="sec" id="m-nom"><h2>Mon prénom</h2><form id="nameForm" class="card cx-form"><label>Prénom ou pseudo<input id="nm" maxlength="18" autocomplete="off" value="${esc(S.name||'')}" required></label><button class="btn ghost" type="submit">Enregistrer</button></form></section>
+  <section class="card contact" id="m-contact"><div><h2>Une erreur ? Une idée ?</h2><p>Une correction fausse, un exercice mal posé, une idée pour le site : écris-moi, je lis tout.</p></div><div class="cta-row"><a class="btn ghost" href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Erreur')}">Signaler une erreur</a><a class="btn ghost" href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Idée')}">Proposer une idée</a></div></section>`;
+  app.querySelectorAll('.moi a.td[href^="#m-"],.moi a.td[href="#classe"],.moi a.td[href="#sauvegarde"]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=$(a.getAttribute('href'));if(el)el.scrollIntoView({behavior:'smooth'})});
+  $('#nameForm').onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim();if(!v)return;S.name=v;save();renderMe();toast('Prénom enregistré')};
   bindSave();if(typeof cxHome==='function')cxHome();
-  const rv=$('#rv');if(rv)rv.onclick=startReview;
-  const f=$('#nameForm');
-  if(f)f.onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim();if(!v)return;S.name=v;save();renderMe();renderHome()};
-  renderDefi();homeSky();homeRoute();setTimeout(()=>{const n=S.badges.length;checkBadges();if(S.badges.length!==n)renderHome()},400);
+}
+
+/* ---------- barre du bas (téléphone) ---------- */
+function renderBnav(){
+  let n=document.getElementById('bnav');if(!n){n=document.createElement('nav');n.id='bnav';n.setAttribute('aria-label','Navigation principale');document.body.appendChild(n);document.body.classList.add('has-bnav')}
+  const h=location.hash.slice(1),id=NIV(),cur=!h?'a':/^(niveau|lecon|cours|cahiers|projo)/.test(h)?'c':h==='hangar'?'h':/^(moi|bilan|classe|sauvegarde)$/.test(h)?'m':'';
+  if(/^prof/.test(h)||(!S.name&&!cxIn()&&!h)){n.hidden=true;return}n.hidden=false;
+  n.innerHTML=[['a','#','home','Accueil'],['c',id?'#niveau-'+id:'#cahiers','grid','Chapitres'],['h','#hangar','plane','Hangar'],['m','#moi','me','Moi']].map(([k,href,i,t])=>`<a href="${href}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ic(i)}<span>${t}</span></a>`).join('');
 }
 
 /* ---------- l'avion de l'accueil ---------- */
@@ -574,12 +651,13 @@ function route(){
   if(h==='prof-eval'){renderMe();if(!profOk())return profLock(renderProfEval);return renderProfEval()}
   if(h==='projo'){renderMe();return renderProjo()}
   if(h==='hangar'){renderMe();return renderHangar()}
+  if(h==='moi'||h==='classe'||h==='sauvegarde'){renderMe();renderMoi();if(h!=='moi')setTimeout(()=>{const el=$('#'+h);if(el)el.scrollIntoView()},30);return}
+  if(h==='cahiers'){renderMe();return renderCahiers()}
   if((m=h.match(/^projo-(\w+)-(\w+)$/))){renderMe();return renderProjo(m[1],m[2])}
   if((m=h.match(/^cours-(\w+)-(\w+)(?:-\w+)?$/))){const L=LEVELS.find(l=>l.id===m[1]);const ch=L&&L.chapters.find(c=>c.id===m[2]);if(ch&&hasCours(L,ch)){if(ch.skills){location.hash='#lecon-'+L.id+'-'+ch.id;return}S.lastL=L.id;save();renderMe();renderCours(L,ch);return}}
   if((m=h.match(/^niveau-(\w+)$/))){const L=LEVELS.find(l=>l.id===m[1]);if(L){S.lastL=L.id;save();renderMe();renderLevel(L);if(flightMap(L))return;levelMap(L);return scrollPlane()}}
   if((m=h.match(/^lecon-(\w+)-(\w+)$/))){const L=LEVELS.find(l=>l.id===m[1]);const ch=L&&L.chapters.find(c=>c.id===m[2]&&c.gen);if(ch){S.lastL=L.id;S.lastCh=ch.id;save();renderMe();renderLesson(L,ch);return scrollPlane()}}
   renderMe();renderHome();
-  if(h==='sauvegarde'||h==='cahiers'||h==='classe')setTimeout(()=>{const el=$('#'+h);if(el){const d=el.querySelector('details');if(d)d.open=true;el.scrollIntoView()}},30);
 }
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);route()});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');if(h===location.hash||(h==='#'&&!location.hash.slice(1))){e.preventDefault();window.scrollTo(0,0);route()}});

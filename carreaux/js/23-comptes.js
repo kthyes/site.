@@ -59,7 +59,7 @@ async function cxRefresh() {
   try {
     const r = await cxRpc('eleve_etat', { p_token: CX.token });
     if (r.erreur === 'session') return cxLost();
-    if (r.eleve) { cxMerge(S, r.eleve.etat); save(); cxApply(r.eleve); cxHome() }
+    if (r.eleve) { cxMerge(S, r.eleve.etat); save(); cxApply(r.eleve); if (!location.hash || location.hash === '#') { renderMe(); renderHome() } else cxHome() }
   } catch (e) {}
 }
 
@@ -82,25 +82,25 @@ function cxDevoirsHTML() {
       ${ok ? '<span class="stamp ok">Fait</span>' : `<a class="btn ghost" href="#lecon-${L.id}-${ch.id}">${late ? 'En retard' : 'J\'y vais'}</a>`}</li>`
   }).join('')}</ul></div></section>`;
 }
-function cxCardHTML() {
+function cxCardHTML(onb) {
   if (CX.token) return `<h2>Ma classe</h2><p>Tu es dans : <b>${(CX.classes || []).map(c => esc(c.nom)).join(', ')}</b>, sous le nom <b>${esc(CX.prenom || '')}</b></p>
     <p class="hint">Ta progression est enregistrée en ligne : tu la retrouves sur n'importe quel appareil avec ton code de classe, ton prénom et ton code secret.</p>
     <details><summary>Rejoindre un autre groupe (soutien…)</summary><form id="cxJoin2" class="restore"><label for="cxC2">Code du groupe</label><div class="row"><input id="cxC2" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Rejoindre</button></div><p class="err" id="cxE2"></p></form></details>
     <button class="btn ghost" id="cxOut" type="button">Se déconnecter de cet appareil</button>`;
-  return `<h2>Rejoins ta classe</h2><p>M. Thyes t'a donné un code de classe ? Entre-le ici : ta progression sera enregistrée en ligne et tu verras tes devoirs.</p>
+  return `${onb ? '' : '<h2>Rejoins ta classe</h2><p>M. Thyes t\'a donné un code de classe ? Entre-le ici : ta progression sera enregistrée en ligne et tu verras tes devoirs.</p>'}
     <form id="cxJoin" class="cx-form" autocomplete="off">
       <label>Code de classe<input id="cxC" autocapitalize="characters" spellcheck="false" placeholder="ex. 4B-K7Q" required></label>
       <label>Prénom et initiale du nom<input id="cxN" maxlength="30" placeholder="ex. Léa M." required></label>
       <label>Code secret (4 chiffres)<input id="cxP" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" required></label>
-      <button class="btn" type="submit">Rejoindre ma classe</button>
+      <button class="btn" type="submit">${onb ? 'C\'est parti' : 'Rejoindre ma classe'}</button>
       <p class="hint">La première fois, tu choisis ton code secret : retiens-le bien. Les fois suivantes, les mêmes informations te reconnectent. Code oublié ? M. Thyes peut le changer.</p>
       <p class="err" id="cxE"></p></form>`;
 }
 function cxHome() {
   if (!cxOn()) return;
-  const dv = $('#cxDevoirs'); if (dv) dv.innerHTML = CX.token ? cxDevoirsHTML() : '';
+  const td = $('#todo'); if (td && typeof todoHTML === 'function') { td.innerHTML = todoHTML(); bindTodo() }
   const card = $('#cxCard'); if (!card) return;
-  card.innerHTML = cxCardHTML();
+  card.innerHTML = cxCardHTML(card.dataset.onb === '1');
   const f = $('#cxJoin');
   if (f) f.onsubmit = async e => {
     e.preventDefault(); const err = $('#cxE'); err.textContent = ''; const btn = f.querySelector('button'); btn.disabled = true;
@@ -109,9 +109,11 @@ function cxHome() {
       if (r.erreur) { err.textContent = CX_ERR[r.erreur] || 'Impossible pour le moment.'; return }
       CX = { token: r.eleve.token }; cxApply(r.eleve);
       if (!r.nouveau) cxMerge(S, r.eleve.etat);
+      if (!S.name) S.name = r.eleve.prenom;
+      const cl = (r.eleve.classes || [])[0]; if (!S.niv && cl && LEVELS.find(l => l.id === cl.niveau)) { S.niv = cl.niveau; S.lastL = cl.niveau }
       save(); cxSync(true);
       toast(r.nouveau ? 'Bienvenue ! Ta progression est maintenant enregistrée en ligne.' : 'Content de te revoir : progression récupérée.');
-      cxHome();
+      renderMe(); if (!location.hash || location.hash === '#') { renderHome(); window.scrollTo(0, 0) } else cxHome();
     } catch (e2) { err.textContent = 'Pas de connexion internet pour le moment. Réessaie plus tard.' }
     finally { btn.disabled = false }
   };
@@ -123,7 +125,7 @@ function cxHome() {
       cxApply(r.eleve); toast('Groupe rejoint'); cxHome() } catch (e2) { err.textContent = 'Pas de connexion internet pour le moment.' }
   };
   const o = $('#cxOut');
-  if (o) o.onclick = () => { if (!confirm('Se déconnecter de la classe sur cet appareil ? Ta progression reste enregistrée en ligne.')) return; cxSync(true); CX = {}; cxStore(); cxHome() };
+  if (o) o.onclick = () => { if (!confirm('Se déconnecter de la classe sur cet appareil ? Ta progression reste enregistrée en ligne.')) return; cxSync(true); CX = {}; cxStore(); route() };
 }
 
 /* ============================================================
@@ -257,7 +259,6 @@ function cxEleve(e, C, eleves, L, chs) {
 /* ---------- démarrage ---------- */
 if (cxOn()) {
   const fp = document.getElementById('footPriv'); if (fp) fp.textContent = 'Ta progression reste sur cet appareil. Si tu rejoins ta classe, elle est aussi enregistrée en ligne (prénom, initiale, résultats), visible seulement par M. Thyes et effacée en fin d\'année.';
-  if (location.hash === '#prof-suivi') route();
-  else if (!location.hash || location.hash === '#' || location.hash === '#classe') { if (!document.getElementById('cxCard')) route(); else cxHome() }
+  if (['', '#', '#moi', '#classe', '#sauvegarde', '#prof-suivi'].includes(location.hash)) route();
   if (CX.token) cxRefresh();
 }
