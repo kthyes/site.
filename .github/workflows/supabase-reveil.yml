@@ -1,0 +1,14 @@
+name: Garder la base Carreaux éveillée
+# Le plan gratuit de Supabase met la base en pause après 7 jours sans activité (vacances).
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS -X POST "https://ugtboucvtrznnyzyvfoy.supabase.co/rest/v1/rpc/eleve_etat" \
+            -H "apikey: sb_publishable_Eojc_VLSse2Am3DVjyAkzA_-eosNZTd" -H "Content-Type: application/json" \
+            -d '{"p_token":"reveil"}'

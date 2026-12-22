@@ -3,8 +3,8 @@
    synchronisée, devoirs ; côté prof : classes, suivi, devoirs.
    Rien ne s'active tant que CX_URL et CX_KEY sont vides.
    ============================================================ */
-const CX_URL = '';   // ex. https://xxxx.supabase.co
-const CX_KEY = '';   // clé « anon public » (publique par nature)
+const CX_URL = 'https://ugtboucvtrznnyzyvfoy.supabase.co';   // ex. https://xxxx.supabase.co
+const CX_KEY = 'sb_publishable_Eojc_VLSse2Am3DVjyAkzA_-eosNZTd';   // clé « anon public » (publique par nature)
 const cxOn = () => !!(CX_URL && CX_KEY);
 const CXK = 'carreaux-cx', CXP = 'carreaux-cx-prof';
 let CX = {}; try { CX = JSON.parse(localStorage.getItem(CXK)) || {} } catch (e) {}
@@ -12,7 +12,7 @@ const cxStore = () => { try { localStorage.setItem(CXK, JSON.stringify(CX)) } ca
 
 async function cxRpc(fn, args, jwt) {
   const r = await fetch(`${CX_URL}/rest/v1/rpc/${fn}`, { method: 'POST',
-    headers: { apikey: CX_KEY, Authorization: 'Bearer ' + (jwt || CX_KEY), 'Content-Type': 'application/json' },
+    headers: Object.assign({ apikey: CX_KEY, 'Content-Type': 'application/json' }, jwt ? { Authorization: 'Bearer ' + jwt } : {}),
     body: JSON.stringify(args) });
   if (!r.ok) throw new Error('http ' + r.status);
   return r.json();
