@@ -104,20 +104,9 @@ const CX_ERR = { code: 'Ce code de classe n\'existe pas. Vérifie-le avec M. Thy
   bloque: 'Trop d\'essais : attends 15 minutes, ou demande à M. Thyes un nouveau code.', pin_format: 'Le code secret doit avoir 4 chiffres.',
   prenom: 'Écris ton prénom et l\'initiale de ton nom, par exemple « Léa M. ».', complet: 'Cette classe est complète. Préviens M. Thyes.',
   homonyme: 'Un élève porte déjà ce prénom dans ce groupe. Préviens M. Thyes.', session: 'Reconnecte-toi avec ton code de classe.' };
-const cxChap = k => { const [l, c] = String(k).split('/'), L = LEVELS.find(x => x.id === l), ch = L && L.chapters.find(x => x.id === c); return { L, ch } };
 const cxDate = d => d ? new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
 const cxStars = n => n === 4 ? '◆ Diamant' : '★'.repeat(n) + ' ' + PAL[n].nm;
 
-function cxDevoirsHTML() {
-  const ds = (CX.devoirs || []).filter(d => cxChap(d.chap).ch);
-  if (!ds.length) return '';
-  const td = today();
-  return `<section class="sec"><div class="card cx-dev"><h2>Mes devoirs</h2><ul>${ds.map(d => {
-    const { L, ch } = cxChap(d.chap), b = S.best[d.chap] || 0, ok = b >= d.etoiles, late = !ok && d.echeance && String(d.echeance).slice(0, 10) < td;
-    return `<li class="${ok ? 'ok' : late ? 'late' : ''}"><div><b>${esc(ch.title)}</b> <small>${L.label}</small><br><span class="cx-s">Objectif : ${cxStars(d.etoiles)}${d.echeance ? ` · pour ${cxDate(d.echeance)}` : ''}</span>${d.consigne ? `<br><span class="cx-s">${esc(d.consigne)}</span>` : ''}</div>
-      ${ok ? '<span class="stamp ok">Fait</span>' : `<a class="btn ghost" href="#lecon-${L.id}-${ch.id}">${late ? 'En retard' : 'J\'y vais'}</a>`}</li>`
-  }).join('')}</ul></div></section>`;
-}
 function cxCardHTML(onb) {
   if (CX.token) return `<h2>Ma classe</h2><p>Tu es dans : <b>${(CX.classes || []).map(c => esc(c.nom)).join(', ')}</b>, sous le nom <b>${esc(CX.prenom || '')}</b></p>
     <p class="hint">Ta progression est enregistrée en ligne : tu la retrouves sur n'importe quel appareil avec ton code de classe, ton prénom et ton code secret.</p>
@@ -232,21 +221,23 @@ async function renderProfSuivi() {
   $('#cxNew').onsubmit = async e => { e.preventDefault(); const nom = $('#cxNn').value.trim(); if (!nom) return;
     for (let k = 0; k < 4; k++) { try { const r = await cxDb('classes', { method: 'POST', body: { nom, niveau: $('#cxNl').value, code: cxCode(nom) } }); CXV.classe = r[0].id; CXV.tab = 'vue'; toast('Classe créée'); return renderProfSuivi() } catch (e2) { if (!/duplicate|unique/i.test(e2.message)) { toast('Erreur : ' + e2.message); return } } } };
   if (!C) { $('#cxMain').innerHTML = `<div class="card"><p>Crée ta première classe avec « + Nouvelle classe » : un code sera généré, à donner aux élèves.</p></div>`; return }
-  cxClasse(C, byC(C.id), devs.filter(d => d.classe_id === C.id));
+  cxClasse(C, byC(C.id), devs.filter(d => d.classe_id === C.id), cls);
 }
 
-function cxClasse(C, eleves, devs) {
+function cxClasse(C, eleves, devs, toutes) {
   const L = LEVELS.find(l => l.id === C.niveau) || LEVELS[0], chs = ready(L), tdy = today();
   const best = (e, k) => (e.etat && e.etat.best && e.etat.best[k]) || 0;
   const ago = e => cxAgo(e.vu_le), inact = eleves.filter(e => { const a = ago(e); return a == null || a > 10 });
   const actifs = eleves.filter(e => { const a = ago(e); return a != null && a <= 7 }).length;
   const enCours = devs.filter(d => !d.echeance || String(d.echeance).slice(0, 10) >= tdy);
-  const dvInfo = d => { const fait = eleves.filter(e => best(e, d.chap) >= d.etoiles), reste = eleves.filter(e => best(e, d.chap) < d.etoiles), essai = reste.filter(e => essaye(e.etat, d.chap)), pas = reste.filter(e => !essaye(e.etat, d.chap)); return { fait, essai, pas, pe: eleves.length ? Math.round(100 * essai.length / eleves.length) : 0, pc: eleves.length ? Math.round(100 * fait.length / eleves.length) : 0 } };
-  const dvTitle = d => { const { ch } = cxChap(d.chap); const e = d.echeance && String(d.echeance).slice(0, 10); return `${ch ? esc(ch.title) : esc(d.chap)} <span class="cxp-st">${cxStars(d.etoiles)}</span>${e ? ` · <span class="${e < tdy ? 'koc' : ''}">pour ${cxDate(e)}</span>` : ''}` };
+  const dvInfo = d => { const fait = eleves.filter(e => atteint(e.etat, d.chap) >= d.etoiles), reste = eleves.filter(e => atteint(e.etat, d.chap) < d.etoiles), essai = reste.filter(e => essaye(e.etat, d.chap)), pas = reste.filter(e => !essaye(e.etat, d.chap)); return { fait, essai, pas, pe: eleves.length ? Math.round(100 * essai.length / eleves.length) : 0, pc: eleves.length ? Math.round(100 * fait.length / eleves.length) : 0 } };
+  const dvTitle = d => { const { ch, sk } = cible(d.chap); const e = d.echeance && String(d.echeance).slice(0, 10); return `${ch ? esc(sk ? sk.t : ch.title) : esc(d.chap)}${sk ? ` <small class="cxp-in">(${esc(ch.title)})</small>` : ''} <span class="cxp-st">${cxStars(d.etoiles)}</span>${e ? ` · <span class="${e < tdy ? 'koc' : ''}">pour ${cxDate(e)}</span>` : ''}` };
   const barre = i => `<span class="cxp-pr"><i style="width:${i.pc}%"></i><i class="es" style="width:${i.pe}%"></i></span>`;
   // « Léa (★, 2 essais) » : ce que l'élève a déjà obtenu et le nombre de paliers ratés
-  const essaiTxt = (e, d) => { const b = best(e, d.chap), n = ((e.etat && e.etat.tent) || {})[d.chap] || 0, t = [b ? '★'.repeat(Math.min(b, 3)) : '', n ? `${n} essai${n > 1 ? 's' : ''} raté${n > 1 ? 's' : ''}` : ''].filter(Boolean); return esc(e.prenom) + (t.length ? ` (${t.join(', ')})` : '') };
+  const essaiTxt = (e, d) => { const b = atteint(e.etat, d.chap), n = ((e.etat && e.etat.tent) || {})[d.chap] || 0, t = [b ? '★'.repeat(Math.min(b, 3)) : '', n ? `${n} essai${n > 1 ? 's' : ''} raté${n > 1 ? 's' : ''}` : ''].filter(Boolean); return esc(e.prenom) + (t.length ? ` (${t.join(', ')})` : '') };
   const moins = chs.map(c => ({ c, n: eleves.filter(e => essaye(e.etat, L.id + '/' + c.id)).length })).sort((a, b) => a.n - b.n).slice(0, 3);
+  // notions ratées et pas encore rattrapées (elles attendent dans les révisions de l'élève)
+  const dur = chs.flatMap(c => (c.skills || []).map(s => { const k = L.id + '/' + c.id + '/' + s.id; return { c, s, k, el: eleves.filter(e => ((e.etat && e.etat.rev) || {})[k]) } })).filter(x => x.el.length).sort((a, b) => b.el.length - a.el.length).slice(0, 6);
   const T = CXV.tab;
   let body = '';
   if (T === 'vue') {
@@ -256,16 +247,19 @@ function cxClasse(C, eleves, devs) {
     if (!eleves.length) items.push(`<li><span class="dot b"></span><div><b>Donne le code <span class="cxp-code-in">${esc(C.code)}</span> à tes élèves</b><small>Sur Carreaux, au premier passage : « Je suis dans une classe de M. Thyes ». Ceux qui ont déjà le site : menu ☰ → Moi → Ma classe.</small></div></li>`);
     if (!items.length) items.push('<li><div><b>Rien d\'urgent</b><small>Tous les élèves sont actifs et aucun devoir n\'est en cours.</small></div></li>');
     body = `<div class="cxp-grid"><div class="card"><p class="cxp-k">À faire maintenant</p><ul class="cxp-list">${items.join('')}</ul></div>
-      <div class="card"><p class="cxp-k">Les chapitres les moins commencés</p><ul class="cxp-list">${moins.map(m => `<li><div><b>${esc(m.c.title)}</b><small>${m.n} élève${m.n > 1 ? 's' : ''} sur ${eleves.length} ont commencé</small></div><button class="btn ghost" type="button" data-dv="${L.id}/${m.c.id}">Donner en devoir</button></li>`).join('')}</ul></div></div>`;
+      <div class="card"><p class="cxp-k">Les chapitres les moins commencés</p><ul class="cxp-list">${moins.map(m => `<li><div><b>${esc(m.c.title)}</b><small>${m.n} élève${m.n > 1 ? 's' : ''} sur ${eleves.length} ont commencé</small></div><button class="btn ghost" type="button" data-dv="${L.id}/${m.c.id}">Donner en devoir</button></li>`).join('')}</ul></div></div>
+      <div class="card cxp-dur"><p class="cxp-k">Les difficultés de la classe</p>${dur.length ? `<ul class="cxp-list">${dur.map(x => `<li><span class="cxp-nb">${x.el.length}</span><div><b>${esc(x.s.t)}</b> <small class="cxp-in">(${esc(x.c.title)})</small><small>${x.el.slice(0, 8).map(e => esc(e.prenom)).join(', ')}${x.el.length > 8 ? '…' : ''}</small></div><a class="btn ghost" href="#projo-${L.id}-${x.c.id}">Projeter</a><button class="btn ghost" type="button" data-dv="${x.k}">Donner en devoir</button></li>`).join('')}</ul><p class="hint">Le nombre d'élèves qui ont raté la notion et ne l'ont pas encore rattrapée dans leurs révisions.</p>` : '<p class="hint">Rien pour l\'instant : les notions ratées par les élèves apparaîtront ici.</p>'}</div>`;
   } else if (T === 'eleves') {
     body = eleves.length ? `<div id="cxEl"></div><div class="card"><div class="c-tw"><table class="c-tab pc-tab cxp-tab"><tr><td>Élève</td><td>Dernière visite</td><td>XP</td>${chs.map(c => `<td class="cxp-th"><span>${esc(c.title)}</span></td>`).join('')}</tr>
       ${eleves.map(e => { const a = ago(e); return `<tr class="cx-tr" data-id="${e.id}"><td><b>${esc(e.prenom)}</b>${e.bloque_jusqua && new Date(e.bloque_jusqua) > new Date() ? ' <small>(bloqué 15 min)</small>' : ''}</td><td class="${a == null || a > 10 ? 'koc' : ''}">${cxAgoTxt(a)}</td><td>${e.xp}</td>${chs.map(c => `<td>${best(e, L.id + '/' + c.id) || !essaye(e.etat, L.id + '/' + c.id) ? cxDots(best(e, L.id + '/' + c.id)) : '<span class="pc-b pc-es" title="Essayé, aucun palier validé">essayé</span>'}</td>`).join('')}</tr>` }).join('')}</table></div>
       <p class="hint">Clique sur un élève pour lui donner un nouveau code secret, le renommer, fusionner deux comptes ou le retirer. ★ Bronze, ★★ Argent, ★★★ Or, ◆ Diamant.</p></div>`
       : `<div class="card"><p>Aucun élève pour l'instant. Donne le code <b class="cxp-code-in">${esc(C.code)}</b> à ta classe.</p></div>`;
   } else {
-    body = `<form id="cxDv" class="card cx-form cx-row"><label>Chapitre<select id="cxDc">${chs.map(c => `<option value="${L.id}/${c.id}" ${CXV.chapDv === L.id + '/' + c.id ? 'selected' : ''}>${L.chapters.indexOf(c) + 1}. ${esc(c.title)}</option>`).join('')}</select></label>
+    body = `<form id="cxDv" class="card cx-form cx-row"><label>Chapitre<select id="cxDc">${chs.map(c => `<option value="${L.id}/${c.id}" ${(CXV.chapDv || '').split('/').slice(0, 2).join('/') === L.id + '/' + c.id ? 'selected' : ''}>${L.chapters.indexOf(c) + 1}. ${esc(c.title)}</option>`).join('')}</select></label>
+      <label>Notion<select id="cxDn"></select></label>
       <label>Objectif<select id="cxDe">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${cxStars(n)}</option>`).join('')}</select></label>
       <label>Pour le<input id="cxDd" type="date"></label><label class="cx-wide">Consigne (facultatif)<input id="cxDt" maxlength="200" placeholder="ex. avant le contrôle de jeudi"></label>
+      ${toutes.length > 1 ? `<fieldset class="cx-wide cxp-cl"><legend>Pour quelles classes ?</legend>${toutes.map(c => `<label><input type="checkbox" name="cxDk" value="${c.id}" ${c.id === C.id ? 'checked' : ''}> ${esc(c.nom)}</label>`).join('')}</fieldset>` : ''}
       <button class="btn" type="submit">Donner ce devoir</button></form>
       <div class="card">${devs.length ? `<ul class="cxp-list">${devs.map(d => { const i = dvInfo(d); return `<li><div><b>${dvTitle(d)}</b>${d.consigne ? `<small>${esc(d.consigne)}</small>` : ''}${barre(i)}
         <small class="cxp-et"><b class="f">Réussi (${i.fait.length})</b> ${i.fait.map(e => esc(e.prenom)).join(', ') || 'personne'}</small>
@@ -279,23 +273,32 @@ function cxClasse(C, eleves, devs) {
    <div class="cxp-tabs" role="tablist">${[['vue', 'Vue d\'ensemble'], ['eleves', `Élèves (${eleves.length})`], ['devoirs', `Devoirs (${devs.length})`]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${T === k}" class="${T === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
    ${body}`;
   const M = $('#cxMain');
-  M.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { CXV.tab = b.dataset.tab; cxClasse(C, eleves, devs) });
-  M.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { CXV.tab = 'devoirs'; CXV.chapDv = b.dataset.dv; cxClasse(C, eleves, devs) });
+  M.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { CXV.tab = b.dataset.tab; cxClasse(C, eleves, devs, toutes) });
+  M.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { CXV.tab = 'devoirs'; CXV.chapDv = b.dataset.dv; cxClasse(C, eleves, devs, toutes); scrollTo(0, 0) });
   $('#cxCp').onclick = () => { try { navigator.clipboard.writeText(C.code).then(() => toast('Code copié')) } catch (e) { toast(C.code) } };
   $('#cxRen').onclick = async () => { const n = prompt('Nouveau nom de la classe', C.nom); if (!n || !n.trim()) return; await cxDb('classes?id=eq.' + C.id, { method: 'PATCH', body: { nom: n.trim().slice(0, 40) } }); renderProfSuivi() };
   $('#cxDel').onclick = async () => { if (!confirm(`Supprimer « ${C.nom} » et ses devoirs ? Les comptes des élèves restent (ils peuvent être dans d'autres groupes).`)) return; await cxDb('classes?id=eq.' + C.id, { method: 'DELETE' }); CXV.classe = null; renderProfSuivi() };
   const dv = $('#cxDv');
+  if (dv) {
+    const nots = () => { const { ch } = cible($('#cxDc').value); $('#cxDn').innerHTML = '<option value="">Tout le chapitre</option>' + ((ch && ch.skills) || []).map(s => `<option value="${s.id}">${esc(s.t)}</option>`).join('') };
+    nots(); $('#cxDc').onchange = nots; const s0 = (CXV.chapDv || '').split('/')[2]; if (s0) $('#cxDn').value = s0;
+  }
   if (dv) dv.onsubmit = async e => { e.preventDefault();
-    try { await cxDb('devoirs', { method: 'POST', body: { classe_id: C.id, chap: $('#cxDc').value, etoiles: +$('#cxDe').value, echeance: $('#cxDd').value || null, consigne: $('#cxDt').value.trim() || null } }); CXV.chapDv = null; toast('Devoir donné'); renderProfSuivi() }
-    catch (e2) { toast('Erreur : ' + e2.message) } };
+    const ids = toutes.length > 1 ? [...dv.querySelectorAll('[name=cxDk]:checked')].map(x => x.value) : [C.id];
+    if (!ids.length) return toast('Choisis au moins une classe');
+    const n = $('#cxDn').value, dvs = ids.map(id => ({ classe_id: id, chap: $('#cxDc').value + (n ? '/' + n : ''), etoiles: +$('#cxDe').value, echeance: $('#cxDd').value || null, consigne: $('#cxDt').value.trim() || null }));
+    const bt = dv.querySelector('[type=submit]'); bt.disabled = true;
+    try { await cxDb('devoirs', { method: 'POST', body: dvs }); CXV.chapDv = null; toast(ids.length > 1 ? `Devoir donné à ${ids.length} classes` : 'Devoir donné'); renderProfSuivi() }
+    catch (e2) { bt.disabled = false; toast('Erreur : ' + e2.message) } };
   M.querySelectorAll('.cx-dx').forEach(b => b.onclick = async () => { if (!confirm('Supprimer ce devoir ?')) return; await cxDb('devoirs?id=eq.' + b.dataset.id, { method: 'DELETE' }); renderProfSuivi() });
   M.querySelectorAll('.cx-tr').forEach(tr => tr.onclick = () => cxEleve(eleves.find(e => e.id === tr.dataset.id), C, eleves, L, chs));
 }
 
 function cxEleve(e, C, eleves, L, chs) {
-  const box = $('#cxEl'), sk = (e.etat && e.etat.sk) || {};
-  const weak = Object.entries(sk).filter(([k, v]) => k.startsWith(L.id + '/') && v > 0 && v < 50).sort((a, b) => a[1] - b[1]).slice(0, 6)
-    .map(([k, v]) => { const f = typeof findSk === 'function' ? findSk(k) : null; return f && f.sk ? `${esc(f.sk.t)} (${v} %)` : null }).filter(Boolean);
+  const box = $('#cxEl'), sk = (e.etat && e.etat.sk) || {}, rev = (e.etat && e.etat.rev) || {};
+  // à 0 % : seulement si la notion a été ratée, pas si elle n'a jamais été travaillée
+  const weak = [...new Set([...Object.keys(sk), ...Object.keys(rev)])].map(k => [k, sk[k] || 0]).filter(([k, v]) => k.startsWith(L.id + '/') && v < 50 && (v > 0 || rev[k])).sort((a, b) => a[1] - b[1]).slice(0, 6)
+    .map(([k, v]) => { const f = typeof findSk === 'function' ? findSk(k) : null; return f && f.sk ? `${esc(f.sk.t)} (${esc(f.ch.title)}, ${v} %)` : null }).filter(Boolean);
   box.innerHTML = `<div class="cx-panel"><h3>${esc(e.prenom)}</h3>
    <p class="hint">Inscrit le ${new Date(e.created_at).toLocaleDateString('fr-FR')} · dernière activité : ${cxAgoTxt(cxAgo(e.vu_le))} · ${e.xp} XP</p>
    ${weak.length ? `<p><b>Compétences fragiles :</b> ${weak.join(', ')}.</p>` : ''}

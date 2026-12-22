@@ -334,15 +334,18 @@ function renderAccueil(){
 
 /* ---------- accueil : à faire + mes chapitres ---------- */
 /* un chapitre a-t-il déjà été travaillé, même sans palier validé ? */
-function essaye(e,k){e=e||{};return((e.best||{})[k]||0)>0||((e.tent||{})[k]||0)>0||Object.entries(e.sk||{}).some(([s,v])=>v>0&&s.startsWith(k+'/'))||Object.keys(e.rev||{}).some(s=>s.startsWith(k+'/'))}
+function essaye(e,k){e=e||{};if(k.split('/').length>2)return((e.nv||{})[k]||0)>0||((e.tent||{})[k]||0)>0||((e.sk||{})[k]||0)>0||!!(e.rev||{})[k];return((e.best||{})[k]||0)>0||((e.tent||{})[k]||0)>0||Object.entries(e.sk||{}).some(([s,v])=>v>0&&s.startsWith(k+'/'))||Object.keys(e.rev||{}).some(s=>s.startsWith(k+'/'))}
+/* un devoir porte sur un chapitre (« 5e/relatifs ») ou sur une notion (« 5e/relatifs/addsub ») */
+function cible(k){const [l,c,s]=String(k).split('/'),L=LEVELS.find(x=>x.id===l),ch=L&&L.chapters.find(x=>x.id===c&&x.gen),sk=ch&&s?(ch.skills||[]).find(x=>x.id===s):null;return ch&&(!s||sk)?{L,ch,sk}:{}}
+const atteint=(e,k)=>((e&&(k.split('/').length>2?e.nv:e.best)||{})[k])||0;
 function todoItems(){
   const it=[],td=today();
-  if(cxIn())(CX.devoirs||[]).forEach(d=>{const [l,c]=String(d.chap).split('/'),L=LEVELS.find(x=>x.id===l),ch=L&&L.chapters.find(x=>x.id===c&&x.gen);if(!ch)return;
-    const b=S.best[d.chap]||0,ok=b>=d.etoiles,e=d.echeance&&String(d.echeance).slice(0,10),late=!ok&&e&&e<td;
+  if(cxIn())(CX.devoirs||[]).forEach(d=>{const {L,ch,sk}=cible(d.chap);if(!ch)return;
+    const b=atteint(S,d.chap),ok=b>=d.etoiles,e=d.echeance&&String(d.echeance).slice(0,10),late=!ok&&e&&e<td;
     const when=e?new Date(e+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
-    it.push({k:ok?'check':'excl',cls:ok?'t-done':late?'t-late':'t-dv',t:`Devoir : ${esc(ch.title)} ${'★'.repeat(Math.min(d.etoiles,3))}${d.etoiles===4?' ◆':''}`,
-      s:ok?'Fait, bravo !':`${when?(late?'était pour '+when:'pour '+when):''}${when?' · ':''}${b?`il te manque ${d.etoiles-b} étoile${d.etoiles-b>1?'s':''}`:essaye(S,d.chap)?'déjà essayé, retente ta chance':'pas encore commencé'}${d.consigne?' · '+esc(d.consigne):''}`,
-      href:`#lecon-${L.id}-${ch.id}`,ok})});
+    it.push({k:ok?'check':'excl',cls:ok?'t-done':late?'t-late':'t-dv',t:`Devoir : ${esc(sk?sk.t:ch.title)} ${'★'.repeat(Math.min(d.etoiles,3))}${d.etoiles===4?' ◆':''}`,
+      s:ok?'Fait, bravo !':`${sk?esc(ch.title)+' · ':''}${when?(late?'était pour '+when:'pour '+when):''}${when?' · ':''}${b?`il te manque ${d.etoiles-b} étoile${d.etoiles-b>1?'s':''}`:essaye(S,d.chap)?'déjà essayé, retente ta chance':'pas encore commencé'}${d.consigne?' · '+esc(d.consigne):''}`,
+      href:sk&&!ok?`#notion-${L.id}-${ch.id}-${sk.id}-${d.etoiles}`:`#lecon-${L.id}-${ch.id}`,ok})});
   if(aventOn()){const D=new Date().getDate(),done=(S[avKey()]||[]).includes(D);it.push({k:done?'check':'tree',cls:done?'t-done':'t-av',t:'Calendrier de l\'Avent',s:done?`case du ${D} ouverte, à demain !`:`la case du ${D} t'attend · +5 crédits`,btn:'defi',ok:done})}
   else{const done=S.defiDay===td;it.push({k:done?'check':'spark',cls:done?'t-done':'t-df',t:'Défi du jour',s:done?(S.defiOk?'réussi, à demain !':'raté, un nouveau défi demain'):'une question · +5 crédits',btn:'defi',ok:done})}
   const due=dueList();if(due.length){const n=[...new Set(due.map(k=>findSk(k).sk.t))];it.push({k:'redo',cls:'t-rv',t:`À revoir : ${due.length} compétence${due.length>1?'s':''}`,s:esc(n.slice(0,2).join(', '))+(n.length>2?'…':''),btn:'rv'})}
@@ -410,7 +413,7 @@ function renderMoi(){
 /* ---------- barre du bas (téléphone) ---------- */
 function renderBnav(){
   let n=document.getElementById('bnav');if(!n){n=document.createElement('nav');n.id='bnav';n.setAttribute('aria-label','Navigation principale');document.body.appendChild(n);document.body.classList.add('has-bnav')}
-  const h=location.hash.slice(1),id=NIV(),cur=!h?'a':/^(niveau|lecon|cours|cahiers|projo)/.test(h)?'c':h==='hangar'?'h':/^(moi|bilan|classe|sauvegarde)$/.test(h)?'m':'';
+  const h=location.hash.slice(1),id=NIV(),cur=!h?'a':/^(niveau|lecon|notion|cours|cahiers|projo)/.test(h)?'c':h==='hangar'?'h':/^(moi|bilan|classe|sauvegarde)$/.test(h)?'m':'';
   if(/^prof/.test(h)||(!S.name&&!cxIn()&&!h)){n.hidden=true;return}n.hidden=false;
   n.innerHTML=[['a','#','home','Accueil'],['c',id?'#niveau-'+id:'#cahiers','grid','Chapitres'],['h','#hangar','plane','Hangar'],['m','#moi','me','Moi']].map(([k,href,i,t])=>`<a href="${href}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ic(i)}<span>${t}</span></a>`).join('');
 }
@@ -665,6 +668,9 @@ function route(){
   if((m=h.match(/^projo-(\w+)-(\w+)$/))){renderMe();return renderProjo(m[1],m[2])}
   if((m=h.match(/^cours-(\w+)-(\w+)(?:-\w+)?$/))){const L=LEVELS.find(l=>l.id===m[1]);const ch=L&&L.chapters.find(c=>c.id===m[2]);if(ch&&hasCours(L,ch)){if(ch.skills){location.hash='#lecon-'+L.id+'-'+ch.id;return}S.lastL=L.id;save();renderMe();renderCours(L,ch);return}}
   if((m=h.match(/^niveau-(\w+)$/))){const L=LEVELS.find(l=>l.id===m[1]);if(L){S.lastL=L.id;save();renderMe();renderLevel(L);if(flightMap(L))return;levelMap(L);return scrollPlane()}}
+  if((m=h.match(/^notion-(\w+)-(\w+)-(\w+)-([1-4])$/))){const {L,ch,sk}=cible(m.slice(1,4).join('/'));if(sk){S.lastL=L.id;S.lastCh=ch.id;save();renderMe();
+    const x=srInfo(),y=srGet();if(x&&x.ch===ch&&y.k==='skill'&&y.mode.skill===sk.id&&y.lvl===+m[4])return x.go();
+    return startSkillSession(L,ch,{skill:sk.id,lvl:+m[4]})}}
   if((m=h.match(/^lecon-(\w+)-(\w+)$/))){const L=LEVELS.find(l=>l.id===m[1]);const ch=L&&L.chapters.find(c=>c.id===m[2]&&c.gen);if(ch){S.lastL=L.id;S.lastCh=ch.id;save();renderMe();renderLesson(L,ch);return scrollPlane()}}
   renderMe();renderHome();
 }

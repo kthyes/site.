@@ -9,6 +9,13 @@ function schedRev(k,ok,lvl){
 const dueList=()=>Object.entries(S.rev||{}).filter(([k,v])=>v.due<=today()&&findSk(k)).map(([k])=>k);
 const frDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
 
+/* ---------- pas deux fois la même question dans une série ---------- */
+const qKey=q=>hashStr((q.text||'')+(q.visual||'')+(q.lines?q.lines.flat().join(''):'')+(q.choices?q.choices.slice().sort().join('|'):''));
+/* tire une question absente de vu ; à partir d'une même graine et d'un même vu, le tirage est le même (reprise d'une série) */
+function neuve(gen,seed,vu){let q,k;for(let t=0;t<25;t++){q=gen(mulberry(seed+t*7919));k=qKey(q);if(!vu.includes(k))break}vu.push(k);return q}
+/* la correction d'une question, repliée ; r = {q,ok,v}, t = titre, s = notion */
+const corrItem=(r,t,s,open)=>`<details class="ci"${open?' open':''}><summary><span class="mk ${r.ok?'ok':'ko'}">${r.ok?'✓':'✗'}</span><span>${t}<small>${s}</small></span></summary><div class="ci-in"><div class="q-text small">${SAN(r.q.text)}</div>${r.q.visual||''}${r.q.type==='cloze'?`<p class="cr-h">Rédaction attendue :</p>${filledQ(r.q)}`:`<p>Ta réponse : <strong class="${r.ok?'okc':'koc'}">${r.q.type==='choice'?SAN(r.v):esc(r.v)}</strong>${r.ok?'':`<br>Bonne réponse : <strong class="okc">${SAN(r.q.display)}</strong>`}</p>`}<div class="explain">${r.q.meth?`<p class="meth"><b>La méthode</b>${r.q.meth}</p>`:''}${fmtExplain(SAN(r.q.explain))}</div>${repLink(r.q)}</div></details>`;
+
 /* ---------- série interrompue : gardée sur l'appareil jusqu'au soir ---------- */
 const SRK='carreaux-serie',srSeed=()=>Math.floor(Math.random()*2**31);
 function srGet(){try{const s=JSON.parse(localStorage.getItem(SRK));return s&&s.d===today()?s:null}catch(e){return null}}
@@ -34,12 +41,13 @@ function runSet(o){
   <div class="segs" style="grid-template-columns:repeat(${N},1fr)">${'<i></i>'.repeat(N)}</div><div class="combo" id="combo" aria-live="polite">${o.exam?'Contrôle : la correction arrive à la fin.':''}</div><div class="card" id="qh"></div></section>`;
   $('#quit').onclick=o.quit;window.scrollTo(0,0);
   const segs=[...app.querySelectorAll('.segs i')];
+  const vu=res.map(r=>qKey(r.q));
   segs.forEach((s,k)=>{if(res[k])s.classList.add(o.exam?'done':res[k].ok?'ok':'ko')});
   function next(){
     if(i>=N){keyHandler=null;srDel();return o.done(res,gained)}
     segs.forEach((s,k)=>s.classList.toggle('cur',k===i));
     $('#combo').textContent=o.exam?`Question ${i+1} sur ${N}. La correction arrive à la fin.`:(combo>=3?`Série de ${combo} : bonus +5 XP`:'');
-    const it=o.items[i],q=it.gen(sr?mulberry(sr.sd[i]):Math.random);
+    const it=o.items[i],q=neuve(it.gen,sr?sr.sd[i]:srSeed(),vu);
     mountQ($('#qh'),q,{exam:o.exam,onAnswer(ok,v){res.push({q,ok,v,it});segs[i].classList.remove('cur');segs[i].classList.add(o.exam?'done':ok?'ok':'ko');
         const k=skKey(it.L,it.ch,it.sk);updMastery(k,ok,it.lvl);schedRev(k,ok,it.lvl);const g=award(ok,5*(it.lvl-1));gained+=g;i++;if(sr){sr.res.push({q,ok,v});sr.gained=gained;srPut(sr)}return g},
       nextLabel:i<N-1?'Question suivante':(o.exam?'Voir ma note et la correction':'Voir mon résultat'),onNext:next});
@@ -68,7 +76,7 @@ function startExam(L,ch,R){
       const msg=note>=16?'Excellent travail.':note>=12?'C\'est solide. Regarde les erreurs ci-dessous.':note>=8?'Les bases sont là. Retravaille les compétences ratées.':'Reprends le cours et les paliers Bronze, puis réessaie.';
       app.innerHTML=`<section class="card results exam-res"><p class="note-big"><b>${note}</b>/20</p><h1>${msg}</h1><p>${good} bonne${good>1?'s':''} réponse${good>1?'s':''} sur 10, +${gained} XP.${prev!=null?` Meilleure note : ${S.exams[key]}/20.`:''} Les compétences ratées sont ajoutées à tes révisions.</p>
       <h2 class="h2s" style="text-align:left">La correction</h2>
-      <div class="corr-list">${res.map((r,n)=>`<details class="ci"><summary><span class="mk ${r.ok?'ok':'ko'}">${r.ok?'✓':'✗'}</span><span>Question ${n+1}<small>${r.it.sk.t}</small></span></summary><div class="ci-in"><div class="q-text small">${r.q.text}</div>${r.q.visual||''}<p>Ta réponse : <strong class="${r.ok?'okc':'koc'}">${esc(r.v)}</strong>${r.ok?'':`<br>Bonne réponse : <strong class="okc">${r.q.display}</strong>`}</p><div class="explain">${fmtExplain(r.q.explain)}</div>${repLink(r.q)}</div></details>`).join('')}</div>
+      <div class="corr-list">${res.map((r,n)=>corrItem(r,`Question ${n+1}`,r.it.sk.t)).join('')}</div>
       <div class="row"><button class="btn" type="button" id="again">Refaire un contrôle</button><a class="btn ghost" href="#lecon-${L.id}-${ch.id}">Retour au chapitre</a></div></section>`;
       $('#again').onclick=()=>startExam(L,ch);window.scrollTo(0,0);}});
 }
@@ -91,7 +99,7 @@ function startSujet(L,rep){
    if(note>=80)unlock('sujet');save();checkBadges();
    const msg=note>=80?'Excellent, tu es prêt.':note>=60?'C\'est solide. Regarde les erreurs ci-dessous.':note>=40?'Les bases sont là, les questions difficiles résistent encore.':'Sujet exigeant : reprends les paliers Or des chapitres ratés, puis réessaie.';
    const blocks=chs.map((ch,e)=>{const rs=res.filter(r=>r.it.ex===e+1),p=rs.filter(r=>r.ok).length*5;
-    return`<h3 class="sj-ex">Exercice ${e+1} : ${ch.title} <small>${p}/20</small></h3><div class="corr-list">${rs.map((r,n)=>`<details class="ci"><summary><span class="mk ${r.ok?'ok':'ko'}">${r.ok?'✓':'✗'}</span><span>Question ${n+1}<small>${r.it.sk.t}</small></span></summary><div class="ci-in"><div class="q-text small">${r.q.text}</div>${r.q.visual||''}${r.q.meth?`<p class="cr-m"><b>Méthode :</b> ${r.q.meth}</p>`:''}${r.q.type==='cloze'?`<p class="cr-h">Rédaction attendue :</p>${filledQ(r.q)}`:`<p>Ta réponse : <strong class="${r.ok?'okc':'koc'}">${esc(r.v)}</strong>${r.ok?'':`<br>Bonne réponse : <strong class="okc">${r.q.display}</strong>`}</p>`}<div class="explain">${fmtExplain(r.q.explain)}</div>${repLink(r.q)}</div></details>`).join('')}</div>`}).join('');
+    return`<h3 class="sj-ex">Exercice ${e+1} : ${ch.title} <small>${p}/20</small></h3><div class="corr-list">${rs.map((r,n)=>corrItem(r,`Question ${n+1}`,r.it.sk.t)).join('')}</div>`}).join('');
    app.innerHTML=`<section class="card results exam-res"><p class="note-big"><b>${note}</b>/100</p><h1>${msg}</h1><p>${good} bonne${good>1?'s':''} réponse${good>1?'s':''} sur 20, +${gained} XP.${prev!=null?` Meilleur score : ${S.sujets[key]}/100.`:''} Les compétences ratées sont ajoutées à tes révisions.</p>
    <h2 class="h2s" style="text-align:left">La correction</h2>${blocks}
    <div class="row"><button class="btn" type="button" id="again">Nouveau sujet</button><a class="btn ghost" href="#niveau-${L.id}">Retour au cahier</a></div></section>`;

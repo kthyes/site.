@@ -844,3 +844,7 @@ select option{color:#111;background:#fff}
 .sndbar .dsn{width:18px;height:18px}
 @media (max-width:700px){body:has(.onb) .sndbar{position:absolute;top:128px;bottom:auto}}
 .onb{grid-template-columns:minmax(0,1fr)}.onb .cx-form{grid-template-columns:minmax(0,1fr)}.onb .cx-form input{width:100%;min-width:0;box-sizing:border-box}
+/* erreurs corrigées après une série ; difficultés de la classe ; devoirs à plusieurs classes */
+.err-c{max-width:720px;margin:16px auto 0;padding:20px}.err-c h2{margin:0 0 12px;font-size:1.3rem}.err-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.err-b .btn{white-space:normal;text-align:left}
+.cxp-dur{margin-top:12px}.cxp-nb{flex:none;min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--orange);font-weight:700}.cxp-list small.cxp-in{display:inline;font-weight:400;color:var(--soft)}
+.cxp-cl{border:1px solid var(--rule);border-radius:4px;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 18px}.cx-form .cxp-cl label{display:flex;gap:8px;align-items:center;font-weight:500}.cx-form .cxp-cl input{min-height:0;width:18px;height:18px}
