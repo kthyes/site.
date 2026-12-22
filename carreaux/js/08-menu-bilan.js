@@ -1,6 +1,6 @@
 /* ---------- menu ---------- */
 const NAVL=[['','Accueil'],['cahiers','Mes cahiers','cahiers'],['bilan','Mon bilan'],['hangar','Hangar'],['sauvegarde','Sauvegarde']];
-const PROFL=[['prof-eval','Évaluations'],['prof','Fiches d\'exercices'],['projo','Projection en classe'],['prof-classe','Suivi de classe']];
+const PROFL=[['prof-eval','Évaluations'],['prof','Fiches d\'exercices'],['projo','Projection en classe'],['prof-suivi','Classes en ligne'],['prof-classe','Suivi par codes']];
 function navCur(){const h=location.hash.slice(1);if(/^(niveau|lecon|cours)-/.test(h))return'cahiers';if(/^prof|^projo/.test(h))return'prof';return h}
 function renderNav(){const n=$('#mnav');if(!n)return;const cur=navCur(),po=profOk();
  n.innerHTML=NAVL.map(([h,t,dd])=>dd?`<button type="button" class="nv-b${cur===h?' on':''}" data-dd="${dd}" aria-haspopup="true" aria-expanded="false">${t} <span aria-hidden="true">▾</span></button>`:`<a class="nv-a" href="#${h}"${cur===h?' aria-current="page"':''}>${t}</a>`).join('')+(po?`<button type="button" class="nv-b nv-prof${cur==='prof'?' on':''}" data-dd="prof" aria-haspopup="true" aria-expanded="false">Espace prof <span aria-hidden="true">▾</span></button>`:'');

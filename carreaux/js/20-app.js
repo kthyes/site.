@@ -75,7 +75,7 @@ function checkBadges(){const b=S.best||{},v=Object.values(b),U=(c,id)=>{if(c&&!S
 const KEY='carreaux-v1';
 let S={name:'',xp:0,streak:0,lastDay:'',best:{},sk:{},badges:[],defiDay:'',defiOk:false,played:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cxSync==='function')cxSync()};
 
 /* ---------- code de sauvegarde ---------- */
 function b5to36(s){let n=0n;for(const c of s)n=n*5n+BigInt(+c);return n.toString(36)}
@@ -120,7 +120,7 @@ function restoreFrom(c){
 }
 const fmtCode=c=>c.match(/.{1,4}/g).join(' ');
 function saveHTML(){
-  return`<section class="sec" id="sauvegarde"><h2>Garde ta progression</h2><div class="card save">
+  return`${typeof cxOn==='function'&&cxOn()?'<section class="sec" id="classe"><div class="card cx-card" id="cxCard"></div></section>':''}<section class="sec" id="sauvegarde"><h2>Garde ta progression</h2><div class="card save">
   <p>Ta progression est enregistrée sur cet appareil. Garde ce code dans tes notes ou en photo : il te permet de retrouver ton niveau, tes étoiles et tes badges sur un autre téléphone, ou si ton navigateur est effacé.</p>
   <div class="code" id="code">${fmtCode(makeCode())}</div>
   <button class="btn ghost" id="copy" type="button">Copier mon code</button>
@@ -316,12 +316,13 @@ function renderHome(){
     </div>
   </section>
   ${(()=>{const L=LEVELS.find(l=>l.id===S.lastL),ch=L&&L.chapters.find(c=>c.id===S.lastCh&&c.gen);if(!ch)return'';const b=S.best[L.id+'/'+ch.id]||0;return`<section class="sec"><a class="card resume" href="#lecon-${L.id}-${ch.id}" style="--c:${L.hex}"><span class="rs-k">Reprendre là où tu t'es arrêté</span><b>${esc(ch.title)}</b><span class="rs-m">Cahier de ${L.label} ${pal(ch,b)}</span></a></section>`})()}
+  <div id="cxDevoirs"></div>
   <section class="sec defi-sec"><div class="card defi" id="defi"></div></section>
   ${(()=>{const d=dueList();if(!d.length)return'';const names=[...new Set(d.map(k=>findSk(k).sk.t))];return`<section class="sec"><div class="card review"><h2>À revoir aujourd'hui</h2><p>${d.length} compétence${d.length>1?'s':''} à retravailler : ${names.slice(0,3).join(', ')}${names.length>3?'…':''}.</p><button class="btn" type="button" id="rv">Commencer mes révisions</button></div></section>`})()}
   <section class="sec" id="cahiers"><svg class="rt-svg" aria-hidden="true"><path class="rt-trail" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" opacity="0"/><g class="rt-plane"><path d="M6.4 20 L75.2 20 L8 4.8 L17.6 20 L8 35.2 L75.2 20" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.8"/></g></svg><span class="rt-lab" aria-hidden="true"></span><h2>Choisis ton cahier</h2><div class="cyc"><h3>Collège</h3><span>de la 6e à la 3e</span></div><div class="covers">${LEVELS.filter(L=>L.cycle!=='lycee').map(coverHTML).join('')}</div><div class="cyc"><h3>Lycée</h3><span>seconde et spé maths de première</span></div><div class="covers">${LEVELS.filter(L=>L.cycle==='lycee').map(coverHTML).join('')}</div></section>
   <section class="sec"><div class="card parents"><svg class="pa-ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="38" height="27" rx="4" fill="none" stroke="var(--ink)" stroke-width="2.4"/><path d="M6 13 L24 27 L42 13" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/></svg><div><h2>Parents : une question ? Écrivez-moi</h2><p>Vous êtes parent d'un élève ? Pour une question sur Carreaux, sur le travail de votre enfant en mathématiques ou sur une difficulté particulière, n'hésitez pas à m'écrire. Je réponds personnellement.</p><p class="pa-mail"><a href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Message d\'un parent')}">kilian.thyes.maths@gmail.com</a></p><p class="pa-sig">M. Thyes, professeur de mathématiques</p></div></div></section><section class="sec"><a class="card hg-teaser" href="#hangar"><svg viewBox="-6 -6 92 52" aria-hidden="true"><path d="${PLP}" fill="none" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.4"/></svg><span><b>Ton hangar</b><span>Tu as ${credits()} crédits. Change la forme de ton avion, sa couleur, sa traînée, l'effet quand tu réussis et le fond du site.</span></span></a></section>
   <section class="sec"><details class="bd-det"><summary><h2>Tes badges <small>${nb} / ${BADGES.length}</small></h2></summary><div class="badges">${BADGES.map(b=>{const has=S.badges.includes(b.id);return`<div class="badge ${has?'':'locked'}" style="--bc:${b.c}"><span class="disc" aria-hidden="true">${b.g}</span><b>${b.t}</b><span>${b.d}</span></div>`}).join('')}</div></details></section>${saveHTML()}<section class="card contact"><div><h2>Une erreur ? Une idée ?</h2><p>Une correction fausse, un exercice mal posé, une idée pour le site : écris-moi, je lis tout.</p></div><div class="cta-row"><a class="btn ghost" href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Erreur')}">Signaler une erreur</a><a class="btn ghost" href="mailto:kilian.thyes.maths@gmail.com?subject=${encodeURIComponent('[Carreaux] Idée')}">Proposer une idée</a></div></section>`;
-  bindSave();
+  bindSave();if(typeof cxHome==='function')cxHome();
   const rv=$('#rv');if(rv)rv.onclick=startReview;
   const f=$('#nameForm');
   if(f)f.onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim();if(!v)return;S.name=v;save();renderMe();renderHome()};
@@ -474,7 +475,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.c
 
 /* ---------- Espace prof : mot de passe + suivi de classe ---------- */
 const PROF_H=1027348691,profOk=()=>{try{return localStorage.getItem('carreaux_prof')==='1'}catch(e){return!!window._profOk}};
-const profTabs=on=>`<div class="c-seg prof-tabs"><a href="#prof" class="${on==='fiches'?'on':''}">Fiches d'exercices</a><a href="#prof-classe" class="${on==='classe'?'on':''}">Suivi de classe</a><a href="#prof-eval" class="${on==='eval'?'on':''}">Évaluations</a><a href="#projo" class="${on==='projo'?'on':''}">Projection</a></div>`;
+const profTabs=on=>`<div class="c-seg prof-tabs"><a href="#prof" class="${on==='fiches'?'on':''}">Fiches d'exercices</a>${typeof cxOn==='function'&&cxOn()?`<a href="#prof-suivi" class="${on==='suivi'?'on':''}">Classes en ligne</a>`:''}<a href="#prof-classe" class="${on==='classe'?'on':''}">Suivi par codes</a><a href="#prof-eval" class="${on==='eval'?'on':''}">Évaluations</a><a href="#projo" class="${on==='projo'?'on':''}">Projection</a></div>`;
 function profLock(next){app.innerHTML=`<a class="crumb" href="#">Accueil</a><section class="card prof-ui" style="max-width:520px"><h1>Espace prof</h1><p class="hint">Cet espace est réservé à M. Thyes : il contient les corrigés des fiches.</p>
  <form id="pfLock" class="restore"><label for="pfPw">Mot de passe</label><div class="row"><input id="pfPw" type="password" autocomplete="current-password"><button class="btn" type="submit">Entrer</button></div><p class="err" id="pfErr"></p></form></section>`;
  $('#pfLock').onsubmit=e=>{e.preventDefault();if(hashStr('carreaux|'+$('#pfPw').value.trim().toLowerCase())===PROF_H){try{localStorage.setItem('carreaux_prof','1')}catch(e){window._profOk=1}next()}else{$('#pfErr').textContent='Mot de passe incorrect.';$('#pfPw').select()}};$('#pfPw').focus()}
@@ -569,6 +570,7 @@ function route(){
   if(h==='bilan'){renderMe();return renderBilan()}
   if(h==='prof'){renderMe();return renderProf()}
   if(h==='prof-classe'){renderMe();return renderProfClasse()}
+  if(h==='prof-suivi'){renderMe();if(typeof renderProfSuivi!=='function')return renderHome();return renderProfSuivi()}
   if(h==='prof-eval'){renderMe();if(!profOk())return profLock(renderProfEval);return renderProfEval()}
   if(h==='projo'){renderMe();return renderProjo()}
   if(h==='hangar'){renderMe();return renderHangar()}

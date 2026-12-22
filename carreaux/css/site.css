@@ -758,3 +758,18 @@ select option{color:#111;background:#fff}
 .rad{position:relative;display:inline-block;padding-left:.62em;white-space:nowrap;vertical-align:baseline}
 .rad .rs{position:absolute;left:0;top:0;width:.64em;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.1px;stroke-linejoin:round}
 .rad .rc{display:inline-block;border-top:1.1px solid currentColor;padding:.12em .1em 0 .04em;line-height:1.1}
+
+/* comptes élèves en ligne */
+.cx-form{display:grid;gap:12px;margin-top:10px}.cx-form label{display:grid;gap:6px;font-weight:700}.cx-form input,.cx-form select{font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--card2);color:var(--ink);min-height:46px}
+.cx-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.cx-row label{flex:1 1 160px}.cx-row .cx-wide{flex:2 1 280px}
+.cx-card details{margin:10px 0}.cx-card summary{cursor:pointer;font-weight:600;color:var(--soft)}
+.cx-dev ul,.cx-dl{list-style:none;margin:8px 0 0;padding:0}.cx-dev li,.cx-dl li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.cx-dev li .btn,.cx-dl li .btn{min-height:40px;padding:0 14px;font-size:.95rem;flex:none}.cx-dev li.late b{color:var(--red)}.cx-dev li.ok{opacity:.75}.cx-s{color:var(--soft);font-size:.92rem}
+.cx-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.cx-top .btn{min-height:40px;font-size:.95rem}
+.cx-cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:12px 0}
+.cx-cl{display:grid;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--rule);border-radius:4px;background:var(--card2);color:var(--ink);font:inherit;cursor:pointer}
+.cx-cl.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.cx-cl small{color:var(--soft)}.cx-code{font-family:ui-monospace,monospace;letter-spacing:1px;font-weight:700}
+.cx-big{font-size:1.05rem}.cx-big b{font-family:ui-monospace,monospace;letter-spacing:2px;font-size:1.3rem}
+.cx-alert{background:var(--card2);border-left:3px solid var(--red);padding:8px 12px;margin:10px 0}
+.cx-tr{cursor:pointer}.cx-tr:hover td{background:var(--card2)}.cx-panel{border:1px solid var(--rule);border-radius:4px;padding:14px;margin:6px 0 14px}.cx-panel h3{margin:0 0 4px}.cx-panel .btn{min-height:40px;font-size:.95rem}
+.cx-new{margin-top:6px}.cx-new summary{cursor:pointer;font-weight:600}
