@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Diaporama, espace prof de Carreaux</title>
+<title>Diaporama, Carreaux</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <style>
 @font-face{font-family:'Caveat';font-weight:700;src:url(polices/caveat-latin-700-normal.woff2)}
@@ -53,7 +53,7 @@ body{font:32px/1.2 Inter,Arial,sans-serif}
 <script>
 const $=s=>document.querySelector(s),scene=$('#scene'),barre=$('#v-barre'),msg=$('#v-msg'),plan=$('#v-plan'),noir=$('#v-noir');
 const id=(location.search.match(/[?&]d=([a-z0-9-]+)/)||[])[1]||'';
-let ok=false;try{ok=localStorage.getItem('carreaux_prof')==='1'}catch(e){}
+const eleve=id.startsWith('eleve-');let ok=eleve;if(!ok)try{ok=localStorage.getItem('carreaux_prof')==='1'}catch(e){}
 let D,i=0,pas=0,F=[],T;
 const taille=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);scene.style.transform=`scale(${k}) translate(-50%,-50%)`};
 const garde=()=>{try{sessionStorage.setItem('diapo-'+id,i)}catch(e){}};
@@ -67,8 +67,8 @@ function bouge(){barre.classList.remove('off');document.body.style.cursor='';cle
 let veille;async function eveil(){try{if(document.visibilityState==='visible')veille=await navigator.wakeLock.request('screen')}catch(e){}}
 async function lance(){
  if(!ok){msg.innerHTML='Ce diaporama est dans l’espace prof.<a href="../../#prof-diapos">Ouvrir l’espace prof</a>';return}
- try{const r=await fetch(id+'.json');if(!r.ok)throw 0;D=await r.json()}catch(e){msg.innerHTML='Impossible de charger ce diaporama. Vérifie la connexion, puis recharge la page.<a href="../../#prof-diapos">Retour aux diaporamas</a>';return}
- document.title=D.titre+', diaporama';[...new Set((D.s.join('').match(/img\/[\w-]+\.webp/g)||[]))].forEach(u=>{const i=new Image();i.src=u});$('#v-css').textContent=D.css;
+ try{const r=await fetch(id+'.json');if(!r.ok)throw 0;D=await r.json()}catch(e){msg.innerHTML='Impossible de charger ce diaporama. Vérifie la connexion, puis recharge la page.<a href="../../'+(eleve?'">Retour à Carreaux':'#prof-diapos">Retour aux diaporamas')+'</a>';return}
+ document.title=D.titre+', diaporama';if(eleve){const x=barre.querySelector('a');x.href='../../#'+D.retour;x.title='Retour au chapitre';x.setAttribute('aria-label','Retour au chapitre')}[...new Set((D.s.join('').match(/img\/[\w-]+\.webp/g)||[]))].forEach(u=>{const i=new Image();i.src=u});$('#v-css').textContent=D.css;
  let n=0;try{n=+sessionStorage.getItem('diapo-'+id)||0}catch(e){}
  try{await Promise.race([Promise.all([document.fonts.load('700 84px Caveat'),document.fonts.load('400 40px Inter'),document.fonts.load('700 40px Inter')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  msg.hidden=true;scene.hidden=barre.hidden=false;taille();va(Math.min(n,D.s.length-1));bouge();eveil();

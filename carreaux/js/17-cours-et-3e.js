@@ -45,8 +45,16 @@ const FEUILLES={
 };
 const feuillesCard=(L,ch)=>{if(!CN[L.id]||CN[L.id][ch.id]==null)return'';const k=L.id+'-'+CN[L.id][ch.id],F=FEUILLES[k];if(!F||!F.length)return'';return`<div class="card cours-card" style="--c:${L.hex}"><div><span class="cc-k">Les feuilles d'exercices</span><p>Les feuilles distribuées en classe, à retrouver ici si tu l'as perdue.</p></div><div class="cc-btns">${F.map(x=>`<a class="btn" href="cours/feuilles/${x.f}-eleve.pdf" download="${esc(x.t)} - ${L.label}.pdf" target="_blank" rel="noopener">${esc(x.t)} (PDF)</a>${x.corrige?`<a class="btn ghost" href="cours/feuilles/${x.f}-prof.pdf" download="${esc(x.t)} - corrige.pdf" target="_blank" rel="noopener">Corrigé</a>`:''}`).join('')}</div></div>`};
 const coursCard=(L,ch)=>`<div class="card cours-card" style="--c:${L.hex}"><div><span class="cc-k">Le cours de M. Thyes</span><p>Ton cours du livret en PDF : la version à compléter, et la version corrigée pour vérifier ou rattraper une absence.</p></div><div class="cc-btns"><a class="btn" href="${pdfU(L,ch,'eleve')}" data-pdf="Cours ${L.label} - ${esc(ch.title)} - a completer.pdf" download="Cours ${L.label} - ${esc(ch.title)} - a completer.pdf" target="_blank" rel="noopener">Cours à compléter (PDF)</a><a class="btn ghost" href="${pdfU(L,ch,'prof')}" data-pdf="Cours ${L.label} - ${esc(ch.title)} - corrige.pdf" download="Cours ${L.label} - ${esc(ch.title)} - corrige.pdf" target="_blank" rel="noopener">Cours corrigé (PDF)</a></div></div>`;
+/* Diaporamas ouverts aux élèves une fois le chapitre terminé en classe. {escales:n} = seulement les n premières parties.
+   Après tout changement : node .github/outils/diapos-eleves.mjs */
+const DIAPOS_ELEVES={
+ '6e-1':{},'6e-2':{},'6e-3':{},'6e-4':{},'6e-6':{},'6e-7':{},'6e-9':{},
+ '5e-1':{escales:2},'5e-8':{},
+ '4e-1':{},'4e-2':{},'4e-5':{},'4e-6':{},'4e-8':{},'4e-9':{}
+};
+const diapoCard=(L,ch)=>{const k=L.id+'-'+(CN[L.id]&&CN[L.id][ch.id]),o=DIAPOS_ELEVES[k];if(!o)return'';return`<div class="card cours-card" style="--c:${L.hex}"><div><span class="cc-k">Revoir le cours en images</span><p>Le diaporama projeté en classe${o.escales?', pour les parties déjà vues':''}. Cherche les « À toi ! » avant de toucher l'écran : la réponse apparaît ensuite. Sur téléphone, tourne l'écran.</p></div><div class="cc-btns"><a class="btn" href="cours/diapos/?d=eleve-${k}">Ouvrir le diaporama</a></div></div>`};
 function renderCours(L,ch){const idx=L.chapters.indexOf(ch)+1;
- app.innerHTML=`<a class="crumb" href="#niveau-${L.id}">Cahier de ${L.label}</a><section class="ch-head" style="--c:${L.hex}"><span class="ch-num">Chapitre ${idx}</span><h1>${ch.title}</h1></section>${coursCard(L,ch)}${feuillesCard(L,ch)}${LESSONS[ch.id]?`<article class="card lesson">${LESSONS[ch.id]}</article>`:''}<p class="hint">Pas encore d'exercices en ligne pour ce chapitre : travaille avec ton cours.</p>`}
+ app.innerHTML=`<a class="crumb" href="#niveau-${L.id}">Cahier de ${L.label}</a><section class="ch-head" style="--c:${L.hex}"><span class="ch-num">Chapitre ${idx}</span><h1>${ch.title}</h1></section>${coursCard(L,ch)}${diapoCard(L,ch)}${feuillesCard(L,ch)}${LESSONS[ch.id]?`<article class="card lesson">${LESSONS[ch.id]}</article>`:''}<p class="hint">Pas encore d'exercices en ligne pour ce chapitre : travaille avec ton cours.</p>`}
 /* ======================= 3e : programme et brevet ======================= */
 const SK3={};
 const r1t=x=>+x.toFixed(1),dg3=x=>Math.round(x);
